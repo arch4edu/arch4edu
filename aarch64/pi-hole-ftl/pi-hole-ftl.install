@@ -1,16 +1,20 @@
 post_install() {
   echo -e "\e[1;33m==>\e[0m Possible configurations in \e[1;31m/etc/pihole/pihole.toml\e[0m file"
   echo -e "\e[1;33m==>\e[0m Please read the instructions on the project page: \e[1;36mhttps://docs.pi-hole.net/ftldns/configfile/\e[0m"
+  # the service is not enabled by default
+  echo -e "\e[1;33m==>\e[0m FTL is not started automatically. Start it now and at every boot: \e[1;36msystemctl enable --now pihole-FTL.service\e[0m"
 }
 
+# /opt/pihole/updatecheck.sh is not run from here on purpose: it queries GitHub
+# for Core/Web/FTL versions, which stalls or errors during the pacman
+# transaction when DNS is unavailable - likely, since Pi-hole serves it.
+# /etc/pihole/versions is refreshed by the periodic update check instead.
 post_upgrade() {
-  # NOTE: /opt/pihole/updatecheck.sh is deliberately not run here. It queries
-  # GitHub for Core/Web/FTL versions, which stalls or errors during the pacman
-  # transaction when DNS is unavailable - likely, since Pi-hole serves it.
-  # /etc/pihole/versions is refreshed by the periodic update check instead.
-  post_install $1
-}
-
-post_remove() {
-  /bin/true
+  # 6.9-1 and older shipped an enable symlink: keep FTL on for those installs.
+  # With that symlink "systemctl disable" never kept FTL from starting, only
+  # "mask" did, so everything but masked counts as enabled.
+  if [ "$(vercmp "$2" 6.9-2)" -lt 0 ] &&
+     [ "$(systemctl is-enabled pihole-FTL.service 2>/dev/null)" != masked ]; then
+    systemctl enable pihole-FTL.service
+  fi
 }
