@@ -1,7 +1,7 @@
 # Maintainer: Pekka Ristola <pekkarr [at] protonmail [dot] com>
 
 _pkgname=DBItest
-_pkgver=1.8.3
+_pkgver=1.9.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -12,6 +12,7 @@ license=('LGPL-2.1-or-later')
 depends=(
   r-blob
   r-callr
+  r-cli
   r-dbi
   r-desc
   r-hms
@@ -24,6 +25,7 @@ depends=(
   r-withr
 )
 optdepends=(
+  r-bit64
   r-clipr
   r-constructive
   r-debugme
@@ -35,8 +37,8 @@ optdepends=(
   r-vctrs
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('2caccc00b2ce721cb0e44e160cad7747')
-b2sums=('7969702bfe9283d65121cd84ac5b7a28d0e91f255e9c50fae3ee0d827e0e6dc236622d1f47dded0d8a25edf4cd9197735b1c596c27f4ac75cc746ef8e8c63b20')
+md5sums=('1e8ba30a6b4ae447fd259ba4a72e79c1')
+b2sums=('1026a033f9e00f9bbf0d1886bf001127591c479d403e58dd0a50b3761fd810c060d8768e77de942346c19d024f08b5aed7291e67b1c6272a46d0b023dee46d52')
 
 build() {
   mkdir build
