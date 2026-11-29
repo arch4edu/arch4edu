@@ -5,7 +5,7 @@
 _name=manimpango
 
 pkgname=python-manimpango
-pkgver=0.7.0
+pkgver=0.7.1
 pkgrel=1
 pkgdesc="C binding for Pango using Cython used in Manim to render (non-LaTeX) text."
 
@@ -14,7 +14,7 @@ license=("MIT")
 url="https://github.com/ManimCommunity/ManimPango"
 
 source=("$url/releases/download/v$pkgver/$_name-$pkgver.tar.gz")
-sha512sums=('f73ac8b396a416a14658349a6e689b4cad9d39109bd55070a26f51dd7ea6161868af7f20dfcacfa72a3e40a66fada7035c303fbb70f6597d0ac88c4b04955399')
+sha512sums=('4bf19a7ded68363715ce0183f384cd151200b32ff0c63c68f90b92621819864a4f6970cac0d06033e50e21acd916b923e9e5fa5ecfc7fa67a9437b95c601c9d8')
 
 depends=(
     "cairo"
