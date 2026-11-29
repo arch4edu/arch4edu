@@ -3,7 +3,7 @@
 
 _name=conda-libmamba-solver
 pkgname=python-$_name
-pkgver=26.7.0
+pkgver=26.10.1
 pkgrel=1
 pkgdesc='The libmamba based solver for conda.'
 arch=(any)
@@ -23,7 +23,7 @@ makedepends=(
 	python-wheel
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz")
-sha256sums=('785d6035eedf511c6755d53a5ff34634a56427be49fd337bb6433c2270b4fdb6')
+sha256sums=('7cf8b8aa80316147ccc9ff1d512e5620ce4bf6ed1a3bb69f3d7da644708213cc')
 
 build() {
 	cd "$_name-$pkgver"
