@@ -5,7 +5,7 @@
 # Contributor: Alex Branham <branham@utexas.edu>
 
 _pkgname=xfun
-_pkgver=0.62
+_pkgver=0.63
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -37,8 +37,8 @@ optdepends=(
   r-yaml
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('93bc01d797fcdf1e4014998e4c248bd7')
-b2sums=('9a0a186f0b07b356249af81a37ae63e79ce2f4a338b56728b56118b89c46a4265b043975522a1c3376bcf626a5fb70be67f6a9dfc056ce1d6b687958f90a2ee7')
+md5sums=('7cd98bde947d959ebede747698411d85')
+b2sums=('1886a31289c68cd877ef9e44b881a1d33e5ba4edd4ea2968bdfe3ddc9edbbe06077966dfed18b19e0a2655e06218a82c5da15cd8ab3d379abe8293aea227765b')
 
 build() {
   mkdir build
