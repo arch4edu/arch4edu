@@ -5,7 +5,7 @@
 # Contributor: Soo-Hyun Yoo <yoos117 at gmail dot com>
 
 pkgname=octomap
-pkgver=1.10.1
+pkgver=2.0.1
 pkgrel=1
 pkgdesc="Efficient probabilistic 3D mapping framework based on octrees"
 arch=('i686' 'x86_64')
@@ -16,29 +16,25 @@ makedepends=('cmake')
 provides=('octomap')
 conflicts=('octomap-git')
 options=('staticlibs')
-source=("${pkgname}-${pkgver}.tar.gz"::"https://github.com/OctoMap/octomap/archive/v${pkgver}.tar.gz"
-        "https://github.com/OctoMap/octomap/commit/c5c714139a82969915b84cd5548dedcd257ebf1e.patch"
-        "https://github.com/OctoMap/octomap/commit/d7e54ca1c4074f88381c07bfdd685bd4fced0636.patch")
-sha256sums=('b6b6c10c99ab15701dd105840e7d4cf18e226eb68714dd4bdfe049dede5cd489'
-            'ee2393dec3ba526f4de40320173eff38da9ace61eb8cee483775c57d9456ff1b'
-            '5ae89bad114f493a321aaa2347b48bb1641a0e5ccf21b190d6b8fd04e834b0cc')
+source=("${pkgname}-${pkgver}.tar.gz"::"https://github.com/OctoMap/octomap/archive/v${pkgver}.tar.gz")
+sha256sums=('b3bbadf9ee9f05792d08f626dd0e784489fdad662eb2fbf311683241706bf60f')
+
+_builddir="build-${pkgver}"
 
 prepare() {
   cd "${pkgname}-${pkgver}"
-  patch --batch --forward -p1 < "${srcdir}/c5c714139a82969915b84cd5548dedcd257ebf1e.patch" && \
-  patch --batch --forward -p1 < "${srcdir}/d7e54ca1c4074f88381c07bfdd685bd4fced0636.patch"
 }
 
 build() {
-  cmake -B build -S "${pkgname}-${pkgver}/octomap" \
+  cmake -B ${_builddir} -S "${pkgname}-${pkgver}/octomap" \
     -DCMAKE_BUILD_TYPE='None' \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_LIBDIR=lib
 
-  cmake --build build
+  cmake --build ${_builddir}
 }
 
 package() {
-    DESTDIR="${pkgdir}" cmake --install build
+    DESTDIR="${pkgdir}" cmake --install ${_builddir}
     install -Dm644 "${pkgname}-${pkgver}/octomap/LICENSE.txt" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }
