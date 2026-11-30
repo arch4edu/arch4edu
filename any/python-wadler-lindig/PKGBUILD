@@ -2,7 +2,7 @@
 
 pkgname=python-wadler-lindig
 _pkgname=wadler_lindig
-pkgver=0.1.7
+pkgver=0.1.8
 pkgrel=1
 pkgdesc='A Wadler–Lindig pretty-printer for Python.'
 arch=('any')
@@ -13,10 +13,15 @@ makedepends=('python-build' 'python-hatchling' 'python-installer'
              'python-wheel')
 optdepends=()
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('75521559dce2e639ace6b52ba37dc5a04c7fbd47399edfd6f7186ef0f114ab76')
+sha256sums=('999e1b4c7249531e46e2026a73603616d83159187d793124fb484358d292ebc6')
 
 build() {
     python -m build -nw $srcdir/$_pkgname-$pkgver
+}
+
+check() {
+  cd "$_pkgname-$pkgver"
+  PYTHONPATH=$PWD/src python -c 'import wadler_lindig'
 }
 
 package() {
