@@ -6,7 +6,7 @@
 # Contributor: Lydgate <archlinux@vo.racio.us>
 
 _pkgname=DBI
-_pkgver=1.3.0
+_pkgver=1.4.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -45,8 +45,8 @@ optdepends=(
   r-xml2
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('ce5e3153cc7395a2aac452db1099d003')
-b2sums=('7dab9b801ef28a8a24c3c59823812f9061037604136d796d0920b5f479a871ca1b46f5c716e8514c10352d9cea5500ad08bc4b194f89807af19bc24f476fbadc')
+md5sums=('ef3752140770dafc063a8fbd35ee18f8')
+b2sums=('12c03b30e936d4510c73e0b53258a1001a56fb9337c41b1650a4f391db96580e3fbf214984b6fb17ac83a83859751f58d5a46f908ad004692d44f5a1f591bbe9')
 
 build() {
   mkdir build
