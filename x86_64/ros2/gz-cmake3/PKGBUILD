@@ -1,7 +1,7 @@
 # Maintainer: oysstu <oysstu at gmail dot com>
 
 pkgname=gz-cmake3
-pkgver=3.6.0
+pkgver=3.7.0
 pkgrel=1
 _pkgmaj=${pkgver%%.*}
 _pkgbase=${pkgname::-${#_pkgmaj}}
@@ -12,7 +12,7 @@ license=('Apache-2.0')
 makedepends=('cmake' 'doxygen')
 provides=("${_pkgbase}=${_pkgmaj}")
 source=("https://github.com/gazebosim/${_pkgbase}/archive/${pkgname}_${pkgver}.tar.gz")
-sha256sums=('d713b5750b4768d45623917852bccecf30dbc6471df6a9d780eef06cb53b6283')
+sha256sums=('1a97a750e9260ae0b6224d762cae06f79bb0f2cbb0d5cc5f404acd52dafccf49')
 
 build() {
   cmake -B build -S "${_pkgbase}-${pkgname}_${pkgver}" \
