@@ -2,7 +2,7 @@
 # Contributor: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=mice
-_pkgver=3.19.0
+_pkgver=3.20.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -13,13 +13,10 @@ license=('GPL-2.0-or-later')
 depends=(
   r-broom
   r-dplyr
-  r-glmnet
-  r-mitml
   r-rcpp
   r-tidyr
 )
 makedepends=(
-  r-cpp11
 )
 checkdepends=(
   r-testthat
@@ -28,13 +25,19 @@ optdepends=(
   r-broom.mixed
   r-furrr
   r-future
+  r-future.apply
+  r-glmnet
+  r-globals
   r-haven
+  r-kernlab
   r-knitr
   r-literanger
   r-lme4
   r-miceadds
+  r-mitml
   r-pan
   r-parallelly
+  r-progressr
   r-purrr
   r-randomforest
   r-ranger
@@ -43,8 +46,8 @@ optdepends=(
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('644ce5b607f5040154453b57df584372')
-b2sums=('f12e2b6121f8aa3b046cb46d82c6708a3383a3c794b0c5b149ae06643080068abd3458b3d60ae1e8354a8b5fc9feedaa1a893c97d7cf2a09b4a1f2c92258401b')
+md5sums=('a5d9a91cd3d8bde9bd1403d1749b248b')
+b2sums=('787e596e42cc9c9f956a514d2ffa804824fdb3c7d080a9ece26c8eb0f00964e5001fcc13d36eacd535c47728334b759d5cdc835f621587ec51a2576585608222')
 
 build() {
   mkdir build
