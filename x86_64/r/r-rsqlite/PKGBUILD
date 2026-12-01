@@ -2,7 +2,7 @@
 # Contributor: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=RSQLite
-_pkgver=3.53.3
+_pkgver=3.54.1
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -15,7 +15,6 @@ depends=(
   r-blob
   r-dbi
   r-memoise
-  r-pkgconfig
   r-rlang
   sqlite
 )
@@ -38,40 +37,28 @@ optdepends=(
   r-httpuv
   r-knitr
   r-magrittr
+  r-pkgconfig
   r-rmarkdown
   r-rvest
   r-testthat
   r-withr
   r-xml2
 )
-source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz"
-        "system-libs.patch")
-md5sums=('82267c88d52a98b0a3b988bc63d4fefd'
-         'a4e9a6c34e49e6e36edcf7d46e4841af')
-b2sums=('219976da99c753fd2b59bf96d856f2ce629f4bf7ef39e420cb96232aa95bff5b180490e7a12111e39f1dddf261415b49dcf1594bd411483efba493a06ee4a1ef'
-        '76af4e4ba5f59cd12b616357df87aec8a1906b673b086aac5155a3c0486fddbf8bb7c591f099ce05bbce05e905901d46372a81b01ecd03600fb71df8da0674cd')
+source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
+md5sums=('f173842da4ab0f5fb9099a3fa60b41ce')
+b2sums=('5aa6d91355e0b48128bacd62a7f35ea59ab983f9176343b6d3246ec50a15d139562ddee99fcc2a64074c9ce912e0464fc4c9d3276355825cafb9e35d46c65107')
 
 prepare() {
-  cd "$_pkgname"
+  cd "$_pkgname/src"
 
-  # Skip source code formatting check
-  sed -i '/"source code formatting"/a\ \ skip("Do not check code formatting")' \
-    tests/testthat/test-astyle.R
-
-  # Link against the system SQLite library
+  # Use the system SQLite library instead of the bundled copy
+  rm vendor/sqlite3/sqlite3.c
+  echo '#include <sqlite3.h>' > vendor/sqlite3/sqlite3.h
+  echo '#include <sqlite3ext.h>' > vendor/extensions/sqlite3ext.h
   sed -i \
-    's|^PKG_LIBS = vendor/sqlite3/sqlite3\.o$|PKG_LIBS = -lsqlite3|' \
-    src/Makevars
-
-  # Use the system SQLite header in the RSQLite source
-  sed -i \
-    's|^#include "vendor/sqlite3/sqlite3\.h"$|#include <sqlite3.h>|' \
-    src/import-file.c
-
-  # Use the system SQLite header in the HTTP extension
-  sed -i \
-    's|^#include "sqlite3/sqlite3\.h"$|#include <sqlite3.h>|' \
-    src/vendor/extensions/http.c
+    -e '/^\$(SHLIB): vendor\/sqlite3\/sqlite3\.o$/d' \
+    -e 's|^PKG_LIBS = vendor/sqlite3/sqlite3\.o|PKG_LIBS = -lsqlite3|' \
+    Makevars
 }
 
 build() {
