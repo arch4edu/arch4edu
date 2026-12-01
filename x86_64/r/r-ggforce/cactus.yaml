@@ -6,6 +6,7 @@ depends:
   - x86_64/r/r-ggplot2
   - x86_64/r/r-gtable
   - x86_64/r/r-lifecycle
+  - x86_64/r/r-marquee
   - x86_64/r/r-polyclip
   - x86_64/r/r-rcpp
   - x86_64/r/r-rcppeigen
