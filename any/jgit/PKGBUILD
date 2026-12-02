@@ -1,7 +1,7 @@
 # Maintainer: Kenneth Endfinger <kaendfinger@gmail.com>
 
 pkgname=jgit
-pkgver=8.0.0.202611241458_rc1
+pkgver=8.0.0.202612020050_r
 pkgrel=1
 pkgdesc="A 100% pure java implementation of git"
 arch=('any')
@@ -13,7 +13,7 @@ source=("jgit-${pkgver}.sh::https://repo.eclipse.org/content/groups/releases//or
 )
 noextract=("org.eclipse.${pkgname}.pgm-${pkgver//_/-}.sh")
 
-sha512sums=('8ea4f503787b32351d6e858e285aab6c03b693147fffeb5fa6116eeca6cfa758b07bb0c3676f48aed941e3dc31e0b080b3d7cf8811eb4154910833a773f06389'
+sha512sums=('f1e163b7b24fd7c8b544c1428ecf338bb07aa9192211ec6088fa529c80ffa0ad8dec8e56edd1d2f8abd61005e7d05cb4157481f7e87640d24f7c5bf8959d6bca'
             '289185bead9328258444210c1bfc1867f54ebb3cd6112b7b8e05da8e1aee32ceab0a8da3c99aaf5615cb00fe0bd174a0dca43922baa53775688bbef0b86ceadb')
 
 package() {
