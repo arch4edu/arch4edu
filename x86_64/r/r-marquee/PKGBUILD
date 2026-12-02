@@ -1,10 +1,10 @@
 # Maintainer: Adityarup Laha <me@adityaruplaha.me>
 
 _pkgname=marquee
-_pkgver=1.3.0
+_pkgver=1.4.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
-pkgrel=2
+pkgrel=1
 pkgdesc="Markdown Parser and Renderer for R Graphics"
 arch=(x86_64)
 url="https://cran.r-project.org/package=$_pkgname"
@@ -36,8 +36,8 @@ optdepends=(
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('e399558ca833a7606a75d3ef048b28e3')
-b2sums=('13ccc61e77cbb8a94ec9bb7c6605e57e771470c91d3559897bd21f1729c02f95737b98bb7775e32a165508f96cb0145b0e8488a32687bb5859229da44b1af660')
+md5sums=('3c87e45ca0e0bd44987bdfa9bc63b2d4')
+b2sums=('191f60e8ca73244c4c2b8afabf3c6db25ff37189c84e98cd7d6b83f7f6a93f5b24dc9b64653ee17eb96d4ac3ba36629b29e5157e7266c26096c787c345cbfa98')
 
 build() {
   mkdir build
