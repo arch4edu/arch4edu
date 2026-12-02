@@ -5,9 +5,9 @@
 # Contributor: Alex Branham <branham@utexas.edu>
 
 _pkgname=roxygen2
-_pkgver=8.1.1
+_pkgver=8.1.2
 pkgname=r-${_pkgname,,}
-pkgver=8.1.1
+pkgver=8.1.2
 pkgrel=1
 pkgdesc='In-Line Documentation for R'
 arch=('x86_64')
@@ -40,7 +40,7 @@ optdepends=(
   r-yaml
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('9647718fc8f1ff31f5aee8e8cc0648a28c65d14f2e4f69019fe5f4e43728ed21')
+sha256sums=('bb14988abbeb2732fa2f36ee70088ad38ea9fe3e2e0ebe5cf7cc14d598a55e42')
 
 build() {
   R CMD INSTALL ${_pkgname}_${_pkgver}.tar.gz -l "${srcdir}"
