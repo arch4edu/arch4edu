@@ -1,1 +1,10 @@
-../../template/x86_64-simple.yaml
+nvchecker:
+  - source: aur
+    aur:
+build_prefix: extra-x86_64
+pre_build: |
+  aur-pre-build
+  # The AUR package configures the octomap/ subproject, where add_library follows
+  # BUILD_SHARED_LIBS (unset -> static). Force shared libs so dependents can link.
+  sed -i "s|-DCMAKE_INSTALL_LIBDIR=lib|-DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON|" PKGBUILD
+post_build: aur-post-build
