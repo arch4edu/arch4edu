@@ -16,7 +16,7 @@ export FVM_CACHE_PATH
 _pkgname="localsend"
 pkgname="$_pkgname"
 pkgver=1.19.0
-pkgrel=1
+pkgrel=2
 pkgdesc="An open source cross-platform alternative to AirDrop"
 url="https://github.com/localsend/localsend"
 license=('Apache-2.0')
@@ -83,13 +83,22 @@ prepare() {
   _rust_setup
 
   cd "$_pkgsrc"
+
+  # fix resource class capitalization
+  # see https://github.com/GNOME/gtk/blob/v3.22.20/gdk/gdk.c#L303-L305
+  patch -Nfp1 << 'END'
+--- a/app/linux/my_application.cc
++++ b/app/linux/my_application.cc
+@@ -263,1 +263,2 @@
+ static void my_application_activate(GApplication* application) {
++  gdk_set_program_class(APPLICATION_ID);
+END
+
   cargo fetch --locked --target host-tuple
 }
 
 build() {
   _rust_setup
-
-  export CXXFLAGS+=' -Wno-error=deprecated-declarations'
 
   cd "$_pkgsrc"
   cargo build --frozen --release --all-features
@@ -168,7 +177,7 @@ Exec=$_pkgname
 Icon=$_pkgname
 Terminal=false
 Categories=Utility;Network;
-StartupWMClass=Org.localsend.localsend_app
+StartupWMClass=org.localsend.localsend_app
 END
 
   # license
