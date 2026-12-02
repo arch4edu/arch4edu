@@ -3,7 +3,7 @@
 
 pkgname=python-transformers
 _pkgname=${pkgname#python-}
-pkgver=5.24.1
+pkgver=5.25.0
 pkgrel=1
 pkgdesc='State-of-the-art pretrained models for inference and training'
 arch=('any')
@@ -35,7 +35,7 @@ optdepends=(
 source=(
   "python-transformers-$pkgver.tar.gz"::"https://github.com/huggingface/transformers/archive/refs/tags/v$pkgver.tar.gz"
 )
-sha256sums=('ad7a5b4b3d408762bcdd467ee7e97b77dc85ab8aaa564a4105fcbb0044e901a5')
+sha256sums=('d52e5e967d71df17e62ad4f25784d7ae3e4ecb4b7a88dca2386aad2e268ce9da')
 
 prepare() {
   cd "transformers-$pkgver"
