@@ -9,7 +9,7 @@
 # Contributor: Daffa Haj Tsaqif <narutohaj00@gmail.com>
 
 pkgname=cloudflare-warp-bin
-pkgver=2026.8.2115.0
+pkgver=2026.9.3927.0
 pkgrel=1
 pkgdesc="Cloudflare Warp Client"
 arch=('x86_64')
@@ -47,7 +47,7 @@ conflicts=("${pkgname%-bin}")
 options=('!strip')
 install="${pkgname}.install"
 source=("${pkgname}-${pkgver}.deb::https://pkg.cloudflareclient.com/pool/resolute/main/c/cloudflare-warp/cloudflare-warp_${pkgver}_amd64.deb")
-sha256sums=('021bfd4741366ee8cb24b71609bbfdf2df4182c7b72fd63fd1520f43092f5747')
+sha256sums=('5287d98df7ba9d24f3e4b58e56595e3ce3cb48a0c80b45a7b4f3b76b7b072707')
 
 prepare() {
     mkdir -p build
