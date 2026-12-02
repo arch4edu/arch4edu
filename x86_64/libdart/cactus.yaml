@@ -2,6 +2,7 @@ nvchecker:
   - source: aur
     aur:
   - alias: boost
+  - alias: octomap
 depends:
   - x86_64/coin-or-ipopt
   - x86_64/fcl
