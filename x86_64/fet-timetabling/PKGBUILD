@@ -1,7 +1,7 @@
 # Maintainer: Thibaud Kehler <thibaud.kehler at gmx dot net>
 pkgname='fet-timetabling'
 _module='fet'
-pkgver=7.13.0
+pkgver=7.14.0
 pkgrel=1
 pkgdesc="A software for automatically scheduling the timetable of a school, high-school or university."
 arch=('x86_64')
@@ -10,7 +10,7 @@ license=('AGPL3')
 depends=('qt6-base' 'hicolor-icon-theme')
 makedepends=('cmake')
 source=("https://lalescu.ro/liviu/fet/download/fet-${pkgver}.tar.xz")
-sha256sums=('5384438f2c3f12eeed311fa1fa2ec9ee42626c5dcb5255429894461e4009bc98')
+sha256sums=('989557008fd32aa5b441d073274f701c15931aa876f104cfcd93acbe8b5f0f85')
 
 build() {
 	cd "$srcdir/$_module-$pkgver"
