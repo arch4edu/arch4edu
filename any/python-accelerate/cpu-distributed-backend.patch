@@ -1,0 +1,545 @@
+diff --git a/src/accelerate/state.py b/src/accelerate/state.py
+--- a/src/accelerate/state.py
++++ b/src/accelerate/state.py
+@@ -32,7 +32,6 @@
+     check_cuda_fp8_capability,
+     check_cuda_p2p_ib_support,
+     deepspeed_required,
+-    get_cpu_distributed_information,
+     get_distributed_backend,
+     get_int_from_env,
+     get_torch_accelerator_backend,
+@@ -47,9 +46,11 @@
+     is_torch_xla_available,
+     parse_choice_from_env,
+     parse_flag_from_env,
++    patch_environment,
+     set_numa_affinity,
+ )
+ from .utils.dataclasses import SageMakerDistributedType
++from .utils.environment import CPUInformation, _resolve_cpu_launch
+ 
+ 
+ if is_torch_xla_available():
+@@ -180,7 +181,6 @@
+             self.device = torch.device(env_device) if env_device is not None else None
+             self.debug = parse_flag_from_env("ACCELERATE_DEBUG_MODE")
+             use_sagemaker_dp = kwargs.pop("_use_sagemaker_dp", None)
+-            dist_information = None
+             if use_sagemaker_dp is None:
+                 use_sagemaker_dp = (
+                     os.environ.get("ACCELERATE_USE_SAGEMAKER", "false").lower() == "true"
+@@ -189,9 +189,17 @@
+ 
+             # Sets up self.backend + imports
+             original_backend = kwargs.pop("backend", None)
+-            backend, distributed_type = self._prepare_backend(cpu, use_sagemaker_dp, original_backend)
+-            if original_backend is not None and backend != original_backend:
+-                raise ValueError(f"Your assigned backend {original_backend} is not available, please use {backend}")
++            try:
++                backend, distributed_type, dist_information = self._prepare_backend(
++                    cpu, use_sagemaker_dp, original_backend
++                )
++                if original_backend is not None and backend != original_backend:
++                    raise ValueError(
++                        f"Your assigned backend {original_backend} is not available, please use {backend}"
++                    )
++            except BaseException:
++                self._reset_state()
++                raise
+             self.backend = backend
+             self.distributed_type = distributed_type
+             use_deepspeed = False
+@@ -240,46 +248,9 @@
+                             self.backend = "xpu:xccl,cpu:gloo"
+                         torch.distributed.init_process_group(backend=self.backend, **kwargs)
+ 
+-            # CPU require special env configs to be set
+             if self.distributed_type == DistributedType.MULTI_CPU:
+-                dist_information = get_cpu_distributed_information()
+-                os.environ["RANK"] = str(dist_information.rank)
+-                os.environ["WORLD_SIZE"] = str(dist_information.world_size)
+-                os.environ["LOCAL_RANK"] = str(dist_information.local_rank)
+-                os.environ["LOCAL_WORLD_SIZE"] = str(dist_information.local_world_size)
+-                if not os.environ.get("MASTER_PORT", None):
+-                    os.environ["MASTER_PORT"] = "29500"
+-                if (
+-                    not os.environ.get("MASTER_ADDR", None)
+-                    and dist_information.local_world_size != dist_information.world_size
+-                    and self.backend != "mpi"
+-                ):
+-                    raise ValueError(
+-                        "Tried to launch on distributed with multinode, but `MASTER_ADDR` env was not set, "
+-                        "please try exporting rank 0's hostname as `MASTER_ADDR`"
+-                    )
+-                kwargs["rank"] = dist_information.rank
+-                kwargs["world_size"] = dist_information.world_size
+-
+-                if (
+-                    self.distributed_type == DistributedType.MULTI_CPU
+-                    and get_int_from_env(["OMP_NUM_THREADS"], 0) == 0
+-                ):
+-                    import psutil
+-
+-                    num_cpu_threads_per_process = int(
+-                        psutil.cpu_count(logical=False) / dist_information.local_world_size
+-                    )
+-                    if num_cpu_threads_per_process == 0:
+-                        num_cpu_threads_per_process = 1
+-                    torch.set_num_threads(num_cpu_threads_per_process)
+-                    warnings.warn(
+-                        f"OMP_NUM_THREADS/MKL_NUM_THREADS unset, we set it at {num_cpu_threads_per_process} to improve oob"
+-                        " performance."
+-                    )
+-
+-                if not torch.distributed.is_initialized():
+-                    torch.distributed.init_process_group(backend=self.backend, **kwargs)
++                assert dist_information is not None
++                self._initialize_cpu_process_group(dist_information, kwargs)
+ 
+             # No backend == no distributed training
+             if self.backend is None:
+@@ -321,6 +292,14 @@
+                         "will do this automatically."
+                     )
+ 
++            if dist_information is not None:
++                self._cpu_topology = (
++                    dist_information.rank,
++                    dist_information.world_size,
++                    dist_information.local_rank,
++                    dist_information.local_world_size,
++                )
++
+         # Important: This should be the *only* code outside of `self.initialized!`
+         self.fork_launched = parse_flag_from_env("FORK_LAUNCHED", 0)
+ 
+@@ -730,11 +709,66 @@
+         else:
+             return torch.device(device_type)
+ 
++    def _initialize_cpu_process_group(self, information: CPUInformation, kwargs: dict[str, Any]) -> None:
++        group_initialized = torch.distributed.is_initialized()
++        environment = {
++            "RANK": str(information.rank),
++            "WORLD_SIZE": str(information.world_size),
++            "LOCAL_RANK": str(information.local_rank),
++            "LOCAL_WORLD_SIZE": str(information.local_world_size),
++        }
++        try:
++            if not group_initialized:
++                if (
++                    not os.environ.get("MASTER_ADDR")
++                    and information.local_world_size != information.world_size
++                    and self.backend != "mpi"
++                    and kwargs.get("init_method") is None
++                    and kwargs.get("store") is None
++                ):
++                    raise ValueError(
++                        "Tried to launch on distributed with multinode, but `MASTER_ADDR` env was not set, "
++                        "please try exporting rank 0's hostname as `MASTER_ADDR`"
++                    )
++                environment["MASTER_PORT"] = os.environ.get("MASTER_PORT") or "29500"
++                kwargs["rank"] = information.rank
++                kwargs["world_size"] = information.world_size
++
++            # Publish the normalized environment only after initialization and validation succeed.
++            with patch_environment(**environment):
++                if not group_initialized:
++                    torch.distributed.init_process_group(backend=self.backend, **kwargs)
++                rank = torch.distributed.get_rank()
++                world_size = torch.distributed.get_world_size()
++                if rank != information.rank or world_size != information.world_size:
++                    raise RuntimeError(
++                        f"Distributed rank/world size {rank}/{world_size} does not match the launcher "
++                        f"rank/world size {information.rank}/{information.world_size}."
++                    )
++                if get_int_from_env(["OMP_NUM_THREADS"], 0) == 0:
++                    import psutil
++
++                    num_cpu_threads_per_process = max(
++                        1, (psutil.cpu_count(logical=False) or 1) // information.local_world_size
++                    )
++                    warnings.warn(
++                        f"OMP_NUM_THREADS/MKL_NUM_THREADS unset, we set it at {num_cpu_threads_per_process} to improve oob"
++                        " performance."
++                    )
++                    torch.set_num_threads(num_cpu_threads_per_process)
++            os.environ.update(environment)
++        except BaseException:
++            self._reset_state()
++            if not group_initialized and torch.distributed.is_initialized():
++                torch.distributed.destroy_process_group()
++            raise
++
+     def _prepare_backend(
+         self, cpu: bool = False, sagemaker_dp=False, backend: str | None = None
+-    ) -> tuple[str, DistributedType]:
++    ) -> tuple[str | None, DistributedType, CPUInformation | None]:
+         "Prepares any imports needed before initializing the distributed backend and sets `self.backend` properly"
+         distributed_type = None
++        dist_information = None
+         if sagemaker_dp:
+             import smdistributed.dataparallel.torch.torch_smddp  # noqa
+ 
+@@ -744,7 +778,7 @@
+             backend = "xla"
+             distributed_type = DistributedType.XLA
+ 
+-        elif int(os.environ.get("LOCAL_RANK", -1)) != -1 and not cpu:
++        elif not cpu and int(os.environ.get("LOCAL_RANK", "-1")) != -1:
+             device_type, _ = get_torch_accelerator_backend()
+             default_backend = get_distributed_backend(device_type)
+             if default_backend is not None:
+@@ -758,24 +792,37 @@
+                     # Importing HCCL registers Habana's distributed backend.
+                     import habana_frameworks.torch.distributed.hccl  # noqa: F401
+ 
+-        if (
+-            distributed_type is None
+-            and cpu
+-            and (
+-                int(os.environ.get("LOCAL_RANK", -1)) != -1
+-                or get_int_from_env(["PMI_SIZE", "OMPI_COMM_WORLD_SIZE", "MV2_COMM_WORLD_SIZE", "WORLD_SIZE"], 1) > 1
++        if distributed_type is None and cpu:
++            available = torch.distributed.is_available()
++            initialized = available and torch.distributed.is_initialized()
++            active_backend = torch.distributed.get_backend() if initialized else None
++            metadata_backend = backend
++            if initialized:
++                # MPI identifies its launcher; other existing backends do not.
++                metadata_backend = active_backend if active_backend == "mpi" or backend == active_backend else None
++            launch = _resolve_cpu_launch(
++                backend=metadata_backend,
++                group_rank=torch.distributed.get_rank() if initialized else None,
++                group_size=torch.distributed.get_world_size() if initialized else None,
+             )
+-        ):
+-            distributed_type = DistributedType.MULTI_CPU
+-
+-            if backend in (None, "mpi") and torch.distributed.is_mpi_available():
+-                backend = "mpi"
++            if launch.distributed:
++                if not available:
++                    raise RuntimeError("PyTorch was built without distributed support")
++                distributed_type = DistributedType.MULTI_CPU
++                dist_information = launch.information
++                if initialized:
++                    backend = active_backend
++                elif backend is None:
++                    backend = "mpi" if launch.is_mpi and torch.distributed.is_mpi_available() else "gloo"
++                elif backend not in ("mpi", "gloo") or (backend == "mpi" and not torch.distributed.is_mpi_available()):
++                    backend = "gloo"
+             else:
+-                backend = "gloo"
++                backend = None
++
+         if distributed_type is None:
+             distributed_type = DistributedType.NO
+ 
+-        return backend, distributed_type
++        return backend, distributed_type, dist_information
+ 
+     def set_device(self):
+         """
+diff --git a/src/accelerate/utils/environment.py b/src/accelerate/utils/environment.py
+--- a/src/accelerate/utils/environment.py
++++ b/src/accelerate/utils/environment.py
+@@ -18,6 +18,7 @@
+ import platform
+ import subprocess
+ import sys
++from collections.abc import Iterator, MutableMapping
+ from contextlib import contextmanager
+ from dataclasses import dataclass, field
+ from functools import lru_cache, wraps
+@@ -224,24 +225,168 @@
+     local_world_size: int = field(default=1, metadata={"help": "The total number of processes on the local node."})
+ 
+ 
++_CPURankKeys = tuple[str, str, str, str]
++_CPURankValues = tuple[int | None, int | None, int | None, int | None]
++_CPU_RANK_KEYS = ("RANK", "WORLD_SIZE", "LOCAL_RANK", "LOCAL_WORLD_SIZE")
++_MPI_RANK_KEYS = (
++    ("OMPI_COMM_WORLD_RANK", "OMPI_COMM_WORLD_SIZE", "OMPI_COMM_WORLD_LOCAL_RANK", "OMPI_COMM_WORLD_LOCAL_SIZE"),
++    ("MV2_COMM_WORLD_RANK", "MV2_COMM_WORLD_SIZE", "MV2_COMM_WORLD_LOCAL_RANK", "MV2_COMM_WORLD_LOCAL_SIZE"),
++    ("PMI_RANK", "PMI_SIZE", "MPI_LOCALRANKID", "MPI_LOCALNRANKS"),
++)
++_CPU_LAUNCHER_METADATA_KEYS = (
++    *_CPU_RANK_KEYS,
++    *(key for keys in _MPI_RANK_KEYS for key in keys),
++    "GROUP_RANK",
++    "GROUP_WORLD_SIZE",
++    "ROLE_RANK",
++    "ROLE_WORLD_SIZE",
++    "ROLE_NAME",
++    "TORCHELASTIC_RUN_ID",
++    "TORCHELASTIC_RESTART_COUNT",
++    "TORCHELASTIC_MAX_RESTARTS",
++    "TORCHELASTIC_USE_AGENT_STORE",
++    "TORCHELASTIC_ERROR_FILE",
++    "FORK_LAUNCHED",
++    "ACCELERATE_DEBUG_RDV_FILE",
++)
++
++
++def _remove_cpu_launcher_metadata(environment: MutableMapping[str, str]) -> None:
++    for key in _CPU_LAUNCHER_METADATA_KEYS:
++        environment.pop(key, None)
++
++
++@contextmanager
++def _without_cpu_launcher_metadata() -> Iterator[None]:
++    # A new launcher owns its worker metadata, not the metadata of its parent.
++    previous = {key: os.environ[key] for key in _CPU_LAUNCHER_METADATA_KEYS if key in os.environ}
++    _remove_cpu_launcher_metadata(os.environ)
++    try:
++        yield
++    finally:
++        _remove_cpu_launcher_metadata(os.environ)
++        os.environ.update(previous)
++
++
++@dataclass(frozen=True)
++class _CPULaunch:
++    information: CPUInformation
++    is_mpi: bool
++    distributed: bool
++
++
++def _read_cpu_rank(key: str) -> int | None:
++    value = os.environ.get(key)
++    if value is None or value == "-1":
++        return None
++    try:
++        rank = int(value)
++    except ValueError:
++        raise ValueError(f"{key} must be an integer") from None
++    if rank < 0:
++        raise ValueError(f"{key} must be non-negative")
++    return rank
++
++
++def _read_generic_cpu_ranks() -> _CPURankValues:
++    return (
++        _read_cpu_rank("RANK"),
++        _read_cpu_rank("WORLD_SIZE"),
++        _read_cpu_rank("LOCAL_RANK"),
++        _read_cpu_rank("LOCAL_WORLD_SIZE"),
++    )
++
++
++def _select_cpu_rank_metadata(backend: str | None) -> tuple[_CPURankKeys, _CPURankValues, bool]:
++    if "TORCHELASTIC_RUN_ID" in os.environ:
++        if backend == "gloo":
++            return _CPU_RANK_KEYS, _read_generic_cpu_ranks(), False
++        if backend != "mpi" and any(
++            os.environ.get(key) not in (None, "-1") for keys in _MPI_RANK_KEYS for key in keys[:2]
++        ):
++            # Rank values may coincide on only some workers; every worker must use the same selection rule.
++            raise ValueError(
++                "Ambiguous CPU launcher metadata: both TorchElastic and MPI are present. "
++                "Specify backend='mpi' for MPI or backend='gloo' for TorchElastic, "
++                "or remove inherited launcher metadata."
++            )
++
++    selected: _CPURankKeys | None = None
++    selected_values: _CPURankValues | None = None
++    for keys in _MPI_RANK_KEYS:
++        rank, size = (_read_cpu_rank(key) for key in keys[:2])
++        if rank is None and size is None:
++            continue
++        if rank is None or size is None or not 0 <= rank < size:
++            raise ValueError(f"Invalid MPI rank/world size: set consistent {keys[0]} and {keys[1]}")
++        values = (rank, size, _read_cpu_rank(keys[2]), _read_cpu_rank(keys[3]))
++        if selected_values is not None and any(
++            a is not None and b is not None and a != b for a, b in zip(selected_values, values)
++        ):
++            raise ValueError("Conflicting MPI launcher metadata")
++        # Prefer a complete family; never combine local rank and size from different launchers.
++        if selected_values is None or (None in selected_values[2:] and None not in values[2:]):
++            selected, selected_values = keys, values
++    if selected is not None and selected_values is not None:
++        return selected, selected_values, True
++    return _CPU_RANK_KEYS, _read_generic_cpu_ranks(), False
++
++
++def _resolve_cpu_launch(
++    *, backend: str | None = None, group_rank: int | None = None, group_size: int | None = None
++) -> _CPULaunch:
++    keys, values, is_mpi = _select_cpu_rank_metadata(backend)
++    if backend == "mpi" and not is_mpi and group_size is None:
++        raise ValueError("The MPI backend requires MPI launcher metadata. Launch with mpirun or select Gloo.")
++    rank, size, local_rank, local_size = values
++    elastic = not is_mpi and "TORCHELASTIC_RUN_ID" in os.environ
++
++    if rank is None and size is None and group_size is not None:
++        rank, size = group_rank, group_size
++    elif rank is None or size is None:
++        if (
++            is_mpi
++            or elastic
++            or group_size is not None
++            or rank not in (None, 0)
++            or size not in (None, 1)
++            or local_rank not in (None, 0)
++            or local_size not in (None, 1)
++        ):
++            raise ValueError(f"Incomplete CPU rank/world size: set {keys[0]} and {keys[1]}")
++        rank, size = 0, 1
++
++    if not 0 <= rank < size:
++        raise ValueError(f"Invalid CPU rank/world size: {keys[0]}={rank}, {keys[1]}={size}")
++
++    distributed = (
++        group_size is not None
++        or size > 1
++        or (is_mpi and backend == "mpi")
++        or (not is_mpi and (local_rank is not None or elastic))
++    )
++    if size == 1:
++        local_rank = 0 if local_rank is None else local_rank
++        local_size = 1 if local_size is None else local_size
++    if local_rank is None or local_size is None or not 0 <= local_rank < local_size <= size:
++        raise ValueError(
++            f"Invalid or unknown local CPU topology: set consistent {keys[2]} and {keys[3]} for every process"
++        )
++
++    return _CPULaunch(CPUInformation(rank, size, local_rank, local_size), is_mpi, distributed)
++
++
+ def get_cpu_distributed_information() -> CPUInformation:
+     """
+-    Returns various information about the environment in relation to CPU distributed training as a `CPUInformation`
+-    dataclass.
+-    """
+-    information = {}
+-    information["rank"] = get_int_from_env(["RANK", "PMI_RANK", "OMPI_COMM_WORLD_RANK", "MV2_COMM_WORLD_RANK"], 0)
+-    information["world_size"] = get_int_from_env(
+-        ["WORLD_SIZE", "PMI_SIZE", "OMPI_COMM_WORLD_SIZE", "MV2_COMM_WORLD_SIZE"], 1
+-    )
+-    information["local_rank"] = get_int_from_env(
+-        ["LOCAL_RANK", "MPI_LOCALRANKID", "OMPI_COMM_WORLD_LOCAL_RANK", "MV2_COMM_WORLD_LOCAL_RANK"], 0
+-    )
+-    information["local_world_size"] = get_int_from_env(
+-        ["LOCAL_WORLD_SIZE", "MPI_LOCALNRANKS", "OMPI_COMM_WORLD_LOCAL_SIZE", "MV2_COMM_WORLD_LOCAL_SIZE"],
+-        1,
+-    )
+-    return CPUInformation(**information)
++    Returns the validated CPU topology if Accelerate has initialized a process group, otherwise the launcher topology.
++    Multi-process jobs must provide both local rank and local world size.
++    """
++    from ..state import PartialState
++
++    topology = PartialState._shared_state.get("_cpu_topology")
++    if topology is not None and torch.distributed.is_available() and torch.distributed.is_initialized():
++        return CPUInformation(*topology)
++    return _resolve_cpu_launch().information
+ 
+ 
+ def _parse_cpu_list(cpu_list_str: str) -> list[int]:
+diff --git a/src/accelerate/utils/launch.py b/src/accelerate/utils/launch.py
+--- a/src/accelerate/utils/launch.py
++++ b/src/accelerate/utils/launch.py
+@@ -36,6 +36,7 @@
+ from ..utils.versions import compare_versions
+ from . import str_to_bool
+ from .dataclasses import DistributedType, SageMakerDistributedType
++from .environment import _remove_cpu_launcher_metadata
+ 
+ 
+ def _filter_args(args, parser, default_args=[]):
+@@ -124,6 +125,8 @@
+     cmd.extend(args.training_script_args)
+ 
+     current_env = os.environ.copy()
++    if args.mpirun_hostfile is not None:
++        _remove_cpu_launcher_metadata(current_env)
+     current_env["ACCELERATE_USE_CPU"] = str(args.cpu or args.use_cpu)
+     if args.debug:
+         current_env["ACCELERATE_DEBUG_MODE"] = "true"
+@@ -763,6 +766,9 @@
+     def __call__(self, index, *args):
+         if self.debug:
+             world_size = int(os.environ.get("WORLD_SIZE"))
++            os.environ["RANK"] = str(index)
++            os.environ["LOCAL_RANK"] = str(index)
++            os.environ["LOCAL_WORLD_SIZE"] = str(world_size)
+             rdv_file = os.environ.get("ACCELERATE_DEBUG_RDV_FILE")
+             torch.distributed.init_process_group(
+                 "gloo",
+diff --git a/src/accelerate/commands/launch.py b/src/accelerate/commands/launch.py
+--- a/src/accelerate/commands/launch.py
++++ b/src/accelerate/commands/launch.py
+@@ -56,6 +56,7 @@
+     str_to_bool,
+ )
+ from accelerate.utils.constants import DEEPSPEED_MULTINODE_LAUNCHERS, TORCH_DYNAMO_MODES
++from accelerate.utils.environment import _without_cpu_launcher_metadata
+ 
+ 
+ if is_rich_available():
+@@ -1071,7 +1072,8 @@
+         ["--training_script", args.training_script, "--training_script_args", args.training_script_args],
+     )
+     try:
+-        distrib_run.run(args)
++        with _without_cpu_launcher_metadata():
++            distrib_run.run(args)
+     except KeyboardInterrupt:
+         sys.exit(130)
+     except SignalException as error:
+diff --git a/src/accelerate/launchers.py b/src/accelerate/launchers.py
+--- a/src/accelerate/launchers.py
++++ b/src/accelerate/launchers.py
+@@ -31,6 +31,7 @@
+     is_rocm_available,
+     patch_environment,
+ )
++from .utils.environment import _without_cpu_launcher_metadata
+ 
+ 
+ def test_launch():
+@@ -188,6 +189,7 @@
+                 nproc=num_processes,
+                 node_rank=node_rank,
+                 world_size=num_nodes * num_processes,
++                local_world_size=num_processes,
+                 master_addr=master_addr,
+                 master_port=use_port,
+                 accelerate_mixed_precision=mixed_precision.value,
+@@ -200,7 +202,7 @@
+ 
+             # torch.distributed will expect a few environment variable to be here. We set the ones common to each
+             # process here (the other ones will be set be the launcher).
+-            with patch_environment(**patched_env):
++            with _without_cpu_launcher_metadata(), patch_environment(**patched_env):
+                 # First dummy launch
+                 # Determine device type without initializing any device (which would break fork)
+                 device_type, distributed_type = get_current_device_type()
+@@ -304,14 +306,17 @@
+         # torch.distributed will expect a few environment variable to be here. We set the ones common to each
+         # process here (the other ones will be set be the launcher).
+         # gloo's default interface selection (hostname-based) is flaky on CI runners, pin it to loopback
+-        with patch_environment(
+-            world_size=num_processes,
+-            master_addr="127.0.0.1",
+-            master_port="29500",
+-            accelerate_mixed_precision="no",
+-            accelerate_debug_rdv_file=tmp_file.name,
+-            accelerate_use_cpu="yes",
+-            gloo_socket_ifname="lo",
++        with (
++            _without_cpu_launcher_metadata(),
++            patch_environment(
++                world_size=num_processes,
++                master_addr="127.0.0.1",
++                master_port="29500",
++                accelerate_mixed_precision="no",
++                accelerate_debug_rdv_file=tmp_file.name,
++                accelerate_use_cpu="yes",
++                gloo_socket_ifname="lo",
++            ),
+         ):
+             launcher = PrepareForLaunch(function, debug=True)
+             start_processes(launcher, args=args, nprocs=num_processes, start_method="fork")

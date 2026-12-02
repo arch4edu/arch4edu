@@ -1,0 +1,37 @@
+diff --git a/src/accelerate/commands/estimate.py b/src/accelerate/commands/estimate.py
+--- a/src/accelerate/commands/estimate.py
++++ b/src/accelerate/commands/estimate.py
+@@ -29,14 +29,6 @@
+ )
+ 
+ 
+-if is_transformers_available():
+-    import transformers
+-    from transformers import AutoConfig, AutoModel
+-
+-if is_timm_available():
+-    import timm
+-
+-
+ def verify_on_hub(repo: str, token: Optional[str] = None):
+     "Verifies that the model is on the hub and returns the model info."
+     try:
+@@ -124,6 +116,9 @@
+             raise ImportError(
+                 f"To check `{model_name}`, `transformers` must be installed. Please install it via `pip install transformers`"
+             )
++        import transformers
++        from transformers import AutoConfig, AutoModel
++
+         print(f"Loading pretrained config for `{model_name}` from `transformers`...")
+         if model_info.config is None:
+             raise RuntimeError(f"Tried to load `{model_name}` with `transformers` but it does not have any metadata.")
+@@ -148,6 +143,8 @@
+             raise ImportError(
+                 f"To check `{model_name}`, `timm` must be installed. Please install it via `pip install timm`"
+             )
++        import timm
++
+         print(f"Loading pretrained config for `{model_name}` from `timm`...")
+         with init_empty_weights():
+             model = timm.create_model(add_timm_hub_prefix(model_name), pretrained=False)
