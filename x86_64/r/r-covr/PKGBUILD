@@ -5,10 +5,10 @@
 # Contributor: Alex Branham <alex.branham@gmail.com>
 
 _pkgname=covr
-_pkgver=4.0.0
+_pkgver=4.1.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
-pkgrel=2
+pkgrel=1
 pkgdesc="Test Coverage for Packages"
 arch=(x86_64)
 url="https://cran.r-project.org/package=$_pkgname"
@@ -56,8 +56,8 @@ optdepends=(
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz"
         )
-md5sums=('1ec88f503a5f9e8cf9f42dc45b313fec')
-b2sums=('4d3ed7d2869275da92e565c013597993851798df5dc58082d49ea9cf060ac9c68656c73d50faae5a3abdcc9a089e8e105f4187c7a9a3337e19463618e75a0fa7')
+md5sums=('cb56193aa3c00d4777258d2c0054fa97')
+b2sums=('e9b0ae19a518a6fcbfbd1cbfb3fc0bd804a6d5e92abf2e469e677f941f581ef0e57d0de8fde4b6245d97db65dbf7ece1e6bd3567a051dbb2e4e4e0c7fa4fc3d7')
 
 # prepare() {
 #   # skip failing test
