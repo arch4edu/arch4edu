@@ -1,7 +1,7 @@
 # Maintainer: Hu Butui <hot123tea123@gmail.com>
 
 _pkgname=parameters
-_pkgver=0.30.0
+_pkgver=0.31.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -149,8 +149,8 @@ optdepends=(
   r-wrs2
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('eb9d4f17f1187acc3af0f577fe7319b2')
-b2sums=('f7decbf2011fb35069f146f2a5e8ecead092c08c1591b5f83bcf254dcec878586a7f58b9b6948848e1b2c696984294083bda32f538d479bf33602353612a4ce3')
+md5sums=('3db6949ea7ab2c8afd4c7383b2fbf5c3')
+b2sums=('a077c0494cd5d18829931944beef077ec08a753918a93754b90f91fd828031ff842834b6cb0d69c674d674ef96016a9dbce2aa40f2f6d27bccb5e0c5875ca426')
 
 build() {
   mkdir build
