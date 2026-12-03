@@ -1,7 +1,7 @@
 # Maintainer: Serene-Arc <https://aur.archlinux.org/account/serene-arc>
 
 _cranname=otel
-_cranver=0.2.0
+_cranver=0.3.0
 pkgname=r-${_cranname,,}
 pkgver=${_cranver//[:-]/.}
 pkgrel=1
@@ -27,7 +27,7 @@ optdepends=(
     r-withr
 )
 source=("https://cran.r-project.org/src/contrib/${_cranname}_${_cranver}.tar.gz")
-sha256sums=('ef8afe5a1bc8074bbeb8a84134699ef348a1f8ac629ffba25ee43ea7bcd8dd17')
+sha256sums=('3fcfca6f950dadeb9448bcf17ba51d21a0f891130d5196e469085e6cc78c9a31')
 
 build() {
   R CMD INSTALL ${_cranname}_${_cranver}.tar.gz -l "${srcdir}"
