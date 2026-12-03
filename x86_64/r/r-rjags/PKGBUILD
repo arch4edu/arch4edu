@@ -1,7 +1,7 @@
 # Maintainer: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=rjags
-_pkgver=5-5
+_pkgver=5-6
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -14,8 +14,8 @@ depends=(
   r-coda
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('14406a1ba4c0d3af38eff48c393fa25c')
-b2sums=('f40d71b56e309abf104930e2e3f55a408f34743c7a7c17ab11dc9c981a521330a0859e42973b97aa47a3b83113ba8c46665070f4d6e62cf8d510d252340cfaaf')
+md5sums=('83054db7f321df161b45ca0befcd3e94')
+b2sums=('3f2c4d763d1288198d4e91d2d208220dc08507d29a372e9f7c88d73fb9ec1269d39a726970d154e87bc8feea8658aa854c3c584a24226ec8eee500702fc477dc')
 
 build() {
   mkdir build
