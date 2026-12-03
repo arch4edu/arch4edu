@@ -5,7 +5,7 @@
 
 pkgbase=gradle
 pkgname=('gradle' 'gradle-doc' 'gradle-src')
-pkgver=9.9.0
+pkgver=9.9.3
 pkgrel=1
 pkgdesc='Powerful build system for the JVM'
 url='https://gradle.org/'
@@ -32,11 +32,11 @@ makedepends=(
 source=(https://services.gradle.org/distributions/${pkgbase}-${pkgver}-src.zip
         https://services.gradle.org/distributions/${pkgbase}-${pkgver}-all.zip
         ${pkgbase}.sh)
-sha256sums=('c16d860198430fd8fd1c6914c4ca8283820d181ed0c5efa6fcce2275819a7bb4'
-            '7aaba33a6aa7d03e0c7890869da1f1b5e1765c4d71db981a9d5db5cc47a10a6d'
+sha256sums=('323a8bd94850672413cb4961d2172aa54bc3786193d8ee66edc133c9b143c4d5'
+            '5b28389b6ce6c651f4b04d7d190462e436afca9282d16c2c646ca416fd9e2747'
             '4728dbdbe9fe416b82977cb7e456457e3ff0b88129291ee28e0d874ce8cc4891')
-sha512sums=('45485b4b3c707b6473ead1408190343033208d405894832dbe71dc7952ff42078f56d24cd634c03f9468b41317032b77acd5f2a3e2eb63cc65c5ae4897d2d653'
-            '40468c2bd953b4057319cd2144d1a7e7a65f6b021186d051461785dda9ddda8ea7175d57d2348c3b73ab08359d4773ca8f5ea7d7bdfecd4b6e94bd6f44ceca62'
+sha512sums=('002745369c5bdc604b21d81dd2bd56a6683f97c418e7cb6e6239559ed9ef438021b0beb42517ff23dd7fc34e9834d30ec47d881ecc0284f546e1975e5d9d3146'
+            '5a6df1ee6cb5ec52d429488f9b02c20106dfb3bbd623f2e9efc8f751e5d5bf329c42cb9fa0d3a4391ec02b6ee9aadbc847094af466a9ce8d5d96fcae47b4abbe'
             '9054a13f13a0d04bffefb2e5c1bcabfcd7b11e4d83d9180f65e0a09eeb8fea407d8c4e1e1e9b79191ba99e4eb372dbbb3189dd30833170c64cdb4484ca559441')
 
 prepare() {
