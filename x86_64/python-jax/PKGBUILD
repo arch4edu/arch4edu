@@ -1,18 +1,18 @@
 # Maintainer: Daniel Bershatsky <bepshatsky@yandex.ru>
 
 pkgname='python-jax'
-pkgver=0.9.0
+pkgver=0.12.1
 pkgrel=1
 pkgdesc='Composable transformations of Python+NumPy programs'
 arch=('any')
-url='https://github.com/jax-ml/jax/'
+url='https://github.com/jax-ml/jax'
 license=('Apache-2.0')
 depends=(
-    'python-jaxlib>=0.9.0'
-    'python-ml-dtypes'
-    'python-numpy'
+    "python-jaxlib=$pkgver"
+    'python-ml-dtypes>=0.5.0'
+    'python-numpy>=2.2'
     'python-opt_einsum'
-    'python-scipy'
+    'python-scipy>=1.15'
 )
 optdepends=(
     'python-protobuf: Australis'
@@ -22,7 +22,7 @@ optdepends=(
 makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
 source=("jax-${pkgver}.tar.gz::$url/archive/refs/tags/jax-v${pkgver}.tar.gz"
         'python-jax.diff')
-sha256sums=('8525c72ac7ea01851297df5b25ca4622c65299c265c87dfe78420bb29e7b1bb3'
+sha256sums=('be61de89ec651bd896544cab1bfb458286625c1749a73b0d143971eb5291d96a'
             'SKIP')
 
 prepare() {
