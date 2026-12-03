@@ -1,10 +1,10 @@
 # Maintainer: Serene-Arc <https://aur.archlinux.org/account/serene-arc>
 
 _cranname=otelsdk
-_cranver=0.2.4
+_cranver=0.3.0
 pkgname=r-${_cranname,,}
 pkgver=${_cranver//[:-]/.}
-pkgrel=2
+pkgrel=1
 pkgdesc="'OpenTelemetry' is a collection of tools, 'APIs', and 'SDKs' used to instrument, generate, collect, and export telemetry data (metrics, logs, and traces) for analysis in order to understand your software's performance and behavior. "
 arch=('any')
 url="https://cran.r-project.org/package=${_cranname}"
@@ -29,7 +29,7 @@ optdepends=(
     r-withr
     )
 source=("https://cran.r-project.org/src/contrib/${_cranname}_${_cranver}.tar.gz")
-sha256sums=('e4839bf6f3dd934f9c8d61d8d646a00c04447b6b304d531def40efab5a8ffab8')
+sha256sums=('7228d7a8bcdfc8c181f39bf2e52030c726620400372cb690aacd32eba7936067')
 
 build() {
   R CMD INSTALL ${_cranname}_${_cranver}.tar.gz -l "${srcdir}"
