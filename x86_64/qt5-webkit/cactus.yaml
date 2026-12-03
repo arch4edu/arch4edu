@@ -1,6 +1,7 @@
 nvchecker:
   - source: aur
     aur:
+  - alias: woff2
 depends:
   - x86_64/qt5-location
   - x86_64/qt5-sensors
