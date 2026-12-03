@@ -3,7 +3,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=systemfonts
-_pkgver=1.3.4
+_pkgver=1.3.5
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -37,8 +37,8 @@ optdepends=(
 
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('46aabda9e6a407fc69582746c9d389a1')
-b2sums=('e7df0c79965668336979ba8658f396c818d22b2e9a0ce27cb53fa25d98622c646fbf11be8d0d019be0f824cd81e56a5fa054f7df4291c853aad5825be94432fd')
+md5sums=('1ce6a378b694f9c5f0ed9e0289ec7fdc')
+b2sums=('aedcdde294bc7af185b5e82b7b8ce8683ff4fec5e4b6a0edc63c534b06d78325975550021f6053e0c1c9c88012fb096cf1a22c5facc963802bce1a17759f8a7e')
 
 build() {
   mkdir build
