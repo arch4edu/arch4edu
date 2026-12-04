@@ -4,7 +4,7 @@
 
 _name=google_crc32c
 pkgname=python-google-crc32c
-pkgver=1.9.0
+pkgver=1.9.1
 pkgrel=1
 pkgdesc="Wraps Google's crc32c library into a Python wrapper"
 arch=('x86_64')
@@ -15,8 +15,8 @@ makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel
 checkdepends=('python-pytest')
 source=("https://files.pythonhosted.org/packages/source/${_name::1}/${_name}/${_name}-${pkgver}.tar.gz"
          fix-pyproject-toml.patch)
-sha256sums=('7b8c84c3d159ab6817fe3f74e6e6cef099c3f95dcec3abc0d8afb1404642efbe'
-            '543ddd6ea3e976d96930fa9cd5b3d993410fd230fdbc2c541c732997b9582509')
+sha256sums=('e47d676744bbfbabe31c9d05f3edb826456b0f38a2522709c10f75975c628c08'
+            '0c1d3fa7e9d737af8f80095a0c58214cbb8bdf0083eb749aaf50a0ba7d9de53c')
 
 prepare() {
 	## remove lib64 from runpath
