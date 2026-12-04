@@ -23,10 +23,3 @@ path = [
 ]
 SPDX-FileCopyrightText = "Arch Linux contributors"
 SPDX-License-Identifier = "0BSD"
-
-[[annotations]]
-path = [
-    "fix-cffi-verify-chdir-relative-source-paths.patch",
-]
-SPDX-FileCopyrightText = "pypy3 contributors"
-SPDX-License-Identifier = "MIT"
