@@ -2,7 +2,7 @@
 
 pkgname=python-orbax-checkpoint
 _pkgname=${pkgname#python-}
-pkgver=0.12.9
+pkgver=0.12.13
 pkgrel=1
 pkgdesc='Common utility libraries for JAX users (checkpoint).'
 arch=('any')
@@ -34,7 +34,7 @@ conflicts=('python-orbax')
 replaces=('python-orbax')
 source=("$_pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
     'python-orbax-checkpoint.diff')
-sha256sums=('f6fa81b7c8dbbad554cbb02d765660a2f0a9cd79306c240af5416e2205477455'
+sha256sums=('28de638c93debdbd26b05fd9d0b9d2bba40d55596c4b1b431952956045e448fb'
             'SKIP')
 
 prepare() {
@@ -57,3 +57,4 @@ package() {
     python -m installer --compile-bytecode=1 --destdir=$pkgdir \
         checkpoint/dist/orbax_checkpoint-$pkgver-*.whl
 }
+makedepends+=("python-grpcio-tools" "python-grpcio")
