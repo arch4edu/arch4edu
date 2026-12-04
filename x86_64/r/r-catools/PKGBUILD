@@ -5,7 +5,7 @@
 # Contributor: fordprefect <fordprefect@dukun.de>
 
 _pkgname=caTools
-_pkgver=1.18.4
+_pkgver=1.18.5
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -17,8 +17,8 @@ depends=(
   r-bitops
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('e8e44f4da77b1d95935b0683f2944628')
-b2sums=('00df3dfcf1232f6743d6b33d1fec2cb2e202b821ba7f1d810099881667401509d1f76e316d1a57ac6becf0252778c5bf87ed825985fc859a9d4c6c0f1128776a')
+md5sums=('96a5b90202d8a563d8ea3f7c75de443e')
+b2sums=('556fb084187ac77ed2fcf079eb63779bda9438052dd85067ecfcf1cbc9989166db2f00a7800757966c121203194f3bc55505fc8eaf0575366a50178688b30066')
 
 build() {
   mkdir build
