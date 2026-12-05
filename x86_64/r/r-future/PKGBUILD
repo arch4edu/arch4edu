@@ -3,7 +3,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=future
-_pkgver=1.82.0
+_pkgver=1.83.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -23,8 +23,8 @@ optdepends=(
   r-rhpcblasctl
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('3d882bed5abca47103c949f4b4b27624')
-b2sums=('51a01906535739a6f2a9e7460dc4c33bae3176f6575865961622bed39f314b48653719c3025e9c6ced047562a39f8b679ac5df20255e77a4601fca2d3b3d8d2b')
+md5sums=('9069c7533f572cb8a243ed26b0e51b8f')
+b2sums=('272affc4883f2916f6e1ad345727f4c6ebf340be3fd46d2ed3f240f5947c47093216261ea6df7a07df3459a5c4bdccd0481d0ef0532f736e18f026bec788651d')
 
 build() {
   mkdir build
