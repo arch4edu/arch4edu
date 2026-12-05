@@ -1,7 +1,7 @@
 # Maintainer: Pekka Ristola <pekkarr [at] protonmail [dot] com>
 
 _pkgname=estimatr
-_pkgver=2.0.1
+_pkgver=2.1.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -48,8 +48,8 @@ optdepends=(
   r-texreg
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('01c3802204417161962a6557030ec383')
-b2sums=('86b13eccfc6885db211a29f7edb3e2f4640d1de847347c033fb237d80632e88b5a5f0ee1520a6909244e70236b55a535ba506daf5f5f021cad7e4da397858956')
+md5sums=('a7a7b788e7b2d3ddbb07768c4ad1ff88')
+b2sums=('e3ccfa0198ba1dfab4a5acc66a209f20deeaa75b0400d8c9dcd7351ebf98abe54f315275c9f1482f2d3da45c6b998d5e8cf3418902892c53b8b2a9e5370f5b2c')
 
 build() {
   mkdir build
