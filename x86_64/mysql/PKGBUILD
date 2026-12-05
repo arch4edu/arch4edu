@@ -7,7 +7,7 @@
 pkgname=('mysql' 'libmysqlclient' 'mysql-clients')
 pkgbase=mysql
 pkgver=26.10.0.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Fast SQL database server, community edition"
 arch=('x86_64')
 makedepends=('openssl' 'zlib' 'cmake' 'systemd-tools' 'systemd-libs' 'libaio'
@@ -169,6 +169,12 @@ package_mysql(){
   rm "${pkgdir}/usr/lib/libmysqlclient.so.24"
   rm "${pkgdir}/usr/lib/libmysqlclient.so.24.2.0"
   rm "${pkgdir}/usr/lib/libmysqlservices.a"
+  rm "${pkgdir}/usr/lib/mysql/plugin/authentication_kerberos_client.so"
+  rm "${pkgdir}/usr/lib/mysql/plugin/authentication_ldap_sasl_client.so"
+  rm "${pkgdir}/usr/lib/mysql/plugin/authentication_oci_client.so"
+  rm "${pkgdir}/usr/lib/mysql/plugin/authentication_openid_connect_client.so"
+  rm "${pkgdir}/usr/lib/mysql/plugin/authentication_webauthn_client.so"
+  rm "${pkgdir}/usr/lib/mysql/plugin/mysql_native_password.so"
   rm "${pkgdir}/usr/lib/pkgconfig/mysqlclient.pc"
   rmdir "${pkgdir}/usr/lib/pkgconfig"
   rm -r "${pkgdir}/usr/include"
