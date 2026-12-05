@@ -1,9 +1,9 @@
 # Maintainer: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=Hmisc
-_pkgver=5.3-1
+_pkgver=5.3-2
 pkgname=r-${_pkgname,,}
-pkgver=5.3.1
+pkgver=5.3.2
 pkgrel=1
 pkgdesc='Harrell Miscellaneous'
 arch=('x86_64')
@@ -60,7 +60,7 @@ makedepends=(
   gcc-fortran
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('75d4511e715227516a38322f4b7a21dd01e0731ab0658f04900d59f87dabcdbb')
+sha256sums=('870bf9d2316592231b159ed74f0f7b600275009a62dfa945ebfa47ce6bb66310')
 
 build() {
   R CMD INSTALL ${_pkgname}_${_pkgver}.tar.gz -l "${srcdir}"
