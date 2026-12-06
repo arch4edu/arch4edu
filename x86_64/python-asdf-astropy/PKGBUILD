@@ -6,7 +6,7 @@ _pyname=${_pname/-/_}
 #_pyname=${_pname}
 pkgname=("python-${_pname}")
 #"python-${_pname}-doc")
-pkgver=0.11.0
+pkgver=0.12.0
 pkgrel=1
 pkgdesc="ASDF serialization support for astropy"
 arch=('any')
@@ -16,6 +16,7 @@ makedepends=('python-setuptools-scm'
              'python-build'
              'python-installer')
 #             'python-sphinx-astropy'
+#             'python-sphinx-copybutton'
 ##            'python-astropy'
 #             'python-sphinx-asdf'
 ##            'python-matplotlib'
@@ -24,17 +25,17 @@ makedepends=('python-setuptools-scm'
 #             'python-asdf_coordinates_schemas'
 #             'graphviz'
 #            )    # avoid cascading dep of sphinx-asdf; wheel required by new setuptools
-checkdepends=('python-pytest-astropy-header'
+#checkdepends=('python-pytest-astropy-header'
+checkdepends=('python-pytest-asdf-plugin'
 #             'python-pytest-xdist'
-              'python-pytest-doctestplus'
-              'python-pytest-asdf-plugin'
+##            'python-pytest-doctestplus'
               'python-astropy'
               'python-scipy'
 #             'python-gwcs'
               'python-asdf_transform_schemas'
               'python-asdf_coordinates_schemas')   # 'python-asdf' 'python-astropy' by sphinx-asdf
 source=("https://files.pythonhosted.org/packages/source/${_pyname:0:1}/${_pyname}/${_pyname}-${pkgver}.tar.gz")
-md5sums=('b7e97f14427821c37c19c70fc4e5b499')
+md5sums=('bae71a3354b5448648e8f3601e95c572')
 
 get_pyver() {
     python -c "import sys; print('$1'.join(map(str, sys.version_info[:2])))"
@@ -54,13 +55,14 @@ check() {
     cd ${srcdir}/${_pyname}-${pkgver}
 
     pytest || warning "Tests failed" # -vv -l -ra --color=yes -o console_output_style=count -p xdist -n 4 #
+#       --deselect=asdf_astropy/converters/coordinates/tests/test_frame.py::test_serialization
 }
 
 package_python-asdf-astropy() {
     depends=('python>=3.11'
-             'python-astropy>=6.0'
+             'python-astropy>=6.1'
              'python-asdf>=3.3.0'
-             'python-asdf_coordinates_schemas>=0.4'
+             'python-asdf_coordinates_schemas>=0.5'
              'python-asdf_transform_schemas>=0.6'
              'python-packaging>=19')
     optdepends=('python-asdf-astropy-doc: Documentation for Python ASDF-AstroPy')
