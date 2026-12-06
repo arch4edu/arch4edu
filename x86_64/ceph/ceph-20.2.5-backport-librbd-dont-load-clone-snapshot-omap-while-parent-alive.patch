@@ -1,0 +1,1433 @@
+From 88b5d772a70fc9412e59c51b5a2e64340563dfc0 Mon Sep 17 00:00:00 2001
+From: Mykola Golub <mykola.golub@clyso.com>
+Date: Tue, 7 Jul 2026 17:50:09 +0300
+Subject: [PATCH 1/6] librbd: add regression test for opened snapshot flatten
+ refresh
+
+Keep a clone snapshot open across flatten and verify reads still
+return the original parent data before and after refresh.
+
+This reproduces the stale snapshot object-map behavior behind
+tracker #74554 without including the fix itself.
+
+Assisted-by: Claude <claude.ai>
+Signed-off-by: Mykola Golub <mykola.golub@clyso.com>
+---
+ src/test/librbd/test_fixture.cc  | 11 ++++-
+ src/test/librbd/test_fixture.h   |  2 +
+ src/test/librbd/test_internal.cc | 84 ++++++++++++++++++++++++++++++++
+ 3 files changed, 95 insertions(+), 2 deletions(-)
+
+diff --git a/src/test/librbd/test_fixture.cc b/src/test/librbd/test_fixture.cc
+index 29d77b40f391..a7bac7ab06cf 100644
+--- a/src/test/librbd/test_fixture.cc
++++ b/src/test/librbd/test_fixture.cc
+@@ -81,13 +81,20 @@ void TestFixture::TearDown() {
+ }
+ 
+ int TestFixture::open_image(const std::string &image_name,
+-			    librbd::ImageCtx **ictx) {
+-  *ictx = new librbd::ImageCtx(image_name.c_str(), "", nullptr, m_ioctx, false);
++                            const std::string &snap_name,
++                            librbd::ImageCtx **ictx) {
++  *ictx = new librbd::ImageCtx(image_name.c_str(), {}, snap_name.c_str(),
++                               m_ioctx, false);
+   m_ictxs.insert(*ictx);
+ 
+   return (*ictx)->state->open(0);
+ }
+ 
++int TestFixture::open_image(const std::string &image_name,
++			    librbd::ImageCtx **ictx) {
++  return open_image(image_name, {}, ictx);
++}
++
+ int TestFixture::snap_create(librbd::ImageCtx &ictx,
+                              const std::string &snap_name) {
+   librbd::NoOpProgressContext prog_ctx;
+diff --git a/src/test/librbd/test_fixture.h b/src/test/librbd/test_fixture.h
+index 0369fc7c8d61..0738091ca45d 100644
+--- a/src/test/librbd/test_fixture.h
++++ b/src/test/librbd/test_fixture.h
+@@ -24,6 +24,8 @@ class TestFixture : public ::testing::Test {
+   void SetUp() override;
+   void TearDown() override;
+ 
++  int open_image(const std::string &image_name, const std::string &snap_name,
++                 librbd::ImageCtx **ictx);
+   int open_image(const std::string &image_name, librbd::ImageCtx **ictx);
+   void close_image(librbd::ImageCtx *ictx);
+ 
+diff --git a/src/test/librbd/test_internal.cc b/src/test/librbd/test_internal.cc
+index 4c4434d21398..3de0aabe53f1 100644
+--- a/src/test/librbd/test_internal.cc
++++ b/src/test/librbd/test_internal.cc
+@@ -2025,6 +2025,90 @@ TEST_F(TestInternal, FlattenNoEmptyObjects)
+   rados_ioctx_destroy(d_ioctx);
+ }
+ 
++TEST_F(TestInternal, FlattenWhenOpenedSnap)
++{
++  REQUIRE_FEATURE(RBD_FEATURE_LAYERING | RBD_FEATURE_DEEP_FLATTEN);
++
++  bool object_map = is_feature_enabled(RBD_FEATURE_OBJECT_MAP);
++
++  librbd::ImageCtx *parent_ictx;
++  ASSERT_EQ(0, open_image(m_image_name, &parent_ictx));
++
++  bufferlist bl;
++  bl.append(std::string(TEST_IO_SIZE, '1'));
++  ASSERT_EQ(TEST_IO_SIZE, api::Io<>::write(*parent_ictx, 0, bl.length(),
++                                           bufferlist{bl}, 0));
++  ASSERT_EQ(0, flush_writeback_cache(parent_ictx));
++
++  ASSERT_EQ(0, snap_create(*parent_ictx, "parent_snap"));
++  ASSERT_EQ(0, snap_protect(*parent_ictx, "parent_snap"));
++
++  uint64_t features;
++  ASSERT_EQ(0, librbd::get_features(parent_ictx, &features));
++
++  std::string clone_name = get_temp_image_name();
++  int order = parent_ictx->order;
++  ASSERT_EQ(0, librbd::clone(m_ioctx, m_image_name.c_str(), "parent_snap",
++                             m_ioctx, clone_name.c_str(), features, &order, 0,
++                             0));
++
++  TestInternal *parent = this;
++  librbd::ImageCtx *clone_ictx = nullptr;
++  librbd::ImageCtx *snap_ictx = nullptr;
++  BOOST_SCOPE_EXIT( (&m_ioctx) (clone_name) (parent) (&clone_ictx) (&snap_ictx) ) {
++    if (snap_ictx != nullptr) {
++      parent->close_image(snap_ictx);
++    }
++    if (clone_ictx != nullptr) {
++      clone_ictx->operations->snap_remove(cls::rbd::UserSnapshotNamespace(),
++                                          "clone_snap");
++      parent->close_image(clone_ictx);
++    }
++
++    librbd::NoOpProgressContext no_op;
++    ASSERT_EQ(0, librbd::api::Image<>::remove(m_ioctx, clone_name, no_op));
++  } BOOST_SCOPE_EXIT_END;
++
++  ASSERT_EQ(0, open_image(clone_name, &clone_ictx));
++  ASSERT_EQ(0, snap_create(*clone_ictx, "clone_snap"));
++
++  ASSERT_EQ(0, open_image(clone_name, "clone_snap", &snap_ictx));
++  ASSERT_EQ(object_map, snap_ictx->object_map != nullptr);
++
++  bufferptr read_ptr(bl.length());
++  bufferlist read_bl;
++  read_bl.push_back(read_ptr);
++  librbd::io::ReadResult read_result{&read_bl};
++
++  ASSERT_EQ(TEST_IO_SIZE,
++            api::Io<>::read(*snap_ictx, 0, read_bl.length(),
++                            librbd::io::ReadResult{read_result}, 0));
++  ASSERT_TRUE(bl.contents_equal(read_bl));
++
++  librbd::NoOpProgressContext no_op;
++  ASSERT_EQ(0, clone_ictx->operations->flatten(no_op));
++  // flatten's header-update notification only marks snap_ictx as needing
++  // a refresh; it doesn't reload any state itself, so the explicit
++  // refresh() below is required, not redundant
++  ASSERT_EQ(0, snap_ictx->state->refresh());
++
++  ASSERT_EQ(TEST_IO_SIZE,
++            api::Io<>::read(*snap_ictx, 0, read_bl.length(),
++                            librbd::io::ReadResult{read_result}, 0));
++  ASSERT_TRUE(bl.contents_equal(read_bl));
++
++  librbd::ImageCtx *reopened_snap_ictx;
++  ASSERT_EQ(0, open_image(clone_name, "clone_snap", &reopened_snap_ictx));
++  BOOST_SCOPE_EXIT(parent, reopened_snap_ictx) {
++    parent->close_image(reopened_snap_ictx);
++  } BOOST_SCOPE_EXIT_END;
++
++  ASSERT_EQ(TEST_IO_SIZE,
++            api::Io<>::read(*reopened_snap_ictx, 0, read_bl.length(),
++                            librbd::io::ReadResult{read_result}, 0));
++  ASSERT_TRUE(bl.contents_equal(read_bl));
++}
++
+ TEST_F(TestInternal, FlattenInconsistentObjectMap)
+ {
+   REQUIRE_FEATURE(RBD_FEATURE_LAYERING | RBD_FEATURE_OBJECT_MAP);
+
+From 468e0135294511ee920799f3b49b960657141244 Mon Sep 17 00:00:00 2001
+From: Mykola Golub <mykola.golub@clyso.com>
+Date: Fri, 28 Aug 2026 14:44:51 +0300
+Subject: [PATCH 2/6] librbd: open a private object map for object-map check
+ and rebuild
+
+"rbd object-map check" and "rbd object-map rebuild" reach for
+ImageCtx::object_map and assert that it is there -- ObjectMapIterate in
+C_VerifyObjectCallback::object_map_action() and RebuildObjectMapRequest
+in send_resize_object_map().  For a snapshot-pinned image that map is
+whatever SetSnapRequest happened to load, so neither operation survives
+it not being loaded, which the next commit makes the norm for a clone
+snapshot whose parent is still live.
+
+Neither operation actually wants the map the read path is serving from;
+it wants the on-disk object map of the pinned snapshot.  Open a private
+instance for the duration of the operation, the way
+SnapshotRollbackRequest already does for a snapshot.
+
+When the image context does have a map loaded it is used as before, so
+this is a no-op for HEAD and for a snapshot without a parent.
+
+Assisted-by: Claude <claude.ai>
+Signed-off-by: Mykola Golub <mykola.golub@clyso.com>
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+---
+ src/librbd/CMakeLists.txt                     |   1 +
+ src/librbd/Operations.cc                      |  30 +---
+ src/librbd/Operations.h                       |   6 +-
+ src/librbd/operation/CheckObjectMapRequest.cc | 138 ++++++++++++++++++
+ src/librbd/operation/CheckObjectMapRequest.h  |  75 ++++++++++
+ src/librbd/operation/ObjectMapIterate.cc      |  14 +-
+ src/librbd/operation/ObjectMapIterate.h       |   9 +-
+ .../operation/RebuildObjectMapRequest.cc      |  78 ++++++++--
+ .../operation/RebuildObjectMapRequest.h       |  10 ++
+ src/test/librbd/test_librbd.cc                |  56 +++++++
+ 10 files changed, 367 insertions(+), 50 deletions(-)
+ create mode 100644 src/librbd/operation/CheckObjectMapRequest.cc
+ create mode 100644 src/librbd/operation/CheckObjectMapRequest.h
+
+diff --git a/src/librbd/CMakeLists.txt b/src/librbd/CMakeLists.txt
+index aa99aa426e8a..91ee72d96913 100644
+--- a/src/librbd/CMakeLists.txt
++++ b/src/librbd/CMakeLists.txt
+@@ -186,6 +186,7 @@ set(librbd_internal_srcs
+   operation/MetadataRemoveRequest.cc
+   operation/MetadataSetRequest.cc
+   operation/MigrateRequest.cc
++  operation/CheckObjectMapRequest.cc
+   operation/ObjectMapIterate.cc
+   operation/RebuildObjectMapRequest.cc
+   operation/RenameRequest.cc
+diff --git a/src/librbd/Operations.cc b/src/librbd/Operations.cc
+index 3130a42b0e04..985b098a3aac 100644
+--- a/src/librbd/Operations.cc
++++ b/src/librbd/Operations.cc
+@@ -26,8 +26,8 @@
+ #include "librbd/operation/FlattenRequest.h"
+ #include "librbd/operation/MetadataRemoveRequest.h"
+ #include "librbd/operation/MetadataSetRequest.h"
++#include "librbd/operation/CheckObjectMapRequest.h"
+ #include "librbd/operation/MigrateRequest.h"
+-#include "librbd/operation/ObjectMapIterate.h"
+ #include "librbd/operation/RebuildObjectMapRequest.h"
+ #include "librbd/operation/RenameRequest.h"
+ #include "librbd/operation/ResizeRequest.h"
+@@ -386,18 +386,6 @@ struct C_InvokeAsyncRequest : public Context {
+   }
+ };
+ 
+-template <typename I>
+-bool needs_invalidate(I& image_ctx, uint64_t object_no,
+-		     uint8_t current_state, uint8_t new_state) {
+-  if ( (current_state == OBJECT_EXISTS ||
+-	current_state == OBJECT_EXISTS_CLEAN) &&
+-       (new_state == OBJECT_NONEXISTENT ||
+-	new_state == OBJECT_PENDING)) {
+-    return false;
+-  }
+-  return true;
+-}
+-
+ } // anonymous namespace
+ 
+ template <typename I>
+@@ -627,9 +615,8 @@ int Operations<I>::check_object_map(ProgressContext &prog_ctx) {
+ }
+ 
+ template <typename I>
+-void Operations<I>::object_map_iterate(ProgressContext &prog_ctx,
+-				       operation::ObjectIterateWork<I> handle_mismatch,
+-				       Context *on_finish) {
++void Operations<I>::check_object_map(ProgressContext &prog_ctx,
++				     Context *on_finish) {
+   ceph_assert(ceph_mutex_is_locked(m_image_ctx.owner_lock));
+   ceph_assert(m_image_ctx.exclusive_lock == nullptr ||
+               m_image_ctx.exclusive_lock->is_lock_owner());
+@@ -639,18 +626,11 @@ void Operations<I>::object_map_iterate(ProgressContext &prog_ctx,
+     return;
+   }
+ 
+-  operation::ObjectMapIterateRequest<I> *req =
+-    new operation::ObjectMapIterateRequest<I>(m_image_ctx, on_finish,
+-					      prog_ctx, handle_mismatch);
++  operation::CheckObjectMapRequest<I> *req =
++    new operation::CheckObjectMapRequest<I>(m_image_ctx, on_finish, prog_ctx);
+   req->send();
+ }
+ 
+-template <typename I>
+-void Operations<I>::check_object_map(ProgressContext &prog_ctx,
+-				     Context *on_finish) {
+-  object_map_iterate(prog_ctx, needs_invalidate, on_finish);
+-}
+-
+ template <typename I>
+ int Operations<I>::rename(const char *dstname) {
+   CephContext *cct = m_image_ctx.cct;
+diff --git a/src/librbd/Operations.h b/src/librbd/Operations.h
+index 14186814ed59..016a45c3c855 100644
+--- a/src/librbd/Operations.h
++++ b/src/librbd/Operations.h
+@@ -5,9 +5,9 @@
+ #define CEPH_LIBRBD_OPERATIONS_H
+ 
+ #include "cls/rbd/cls_rbd_types.h"
++#include "common/ceph_mutex.h"
+ #include "include/int_types.h"
+ #include "librbd/exclusive_lock/Policy.h"
+-#include "librbd/operation/ObjectMapIterate.h"
+ #include <atomic>
+ #include <string>
+ #include <list>
+@@ -58,10 +58,6 @@ class Operations {
+   int check_object_map(ProgressContext &prog_ctx);
+   void check_object_map(ProgressContext &prog_ctx, Context *on_finish);
+ 
+-  void object_map_iterate(ProgressContext &prog_ctx,
+-			  operation::ObjectIterateWork<ImageCtxT> handle_mismatch,
+-			  Context* on_finish);
+-
+   int rename(const char *dstname);
+   void execute_rename(const std::string &dest_name, Context *on_finish);
+ 
+diff --git a/src/librbd/operation/CheckObjectMapRequest.cc b/src/librbd/operation/CheckObjectMapRequest.cc
+new file mode 100644
+index 000000000000..f2e175e226f3
+--- /dev/null
++++ b/src/librbd/operation/CheckObjectMapRequest.cc
+@@ -0,0 +1,138 @@
++// -*- mode:C++; tab-width:8; c-basic-offset:2; indent-tabs-mode:nil -*-
++// vim: ts=8 sw=2 sts=2 expandtab
++
++#include "librbd/operation/CheckObjectMapRequest.h"
++#include "common/dout.h"
++#include "common/errno.h"
++#include "include/rbd/object_map_types.h"
++#include "librbd/ImageCtx.h"
++#include "librbd/ObjectMap.h"
++#include "librbd/operation/ObjectMapIterate.h"
++
++#include <shared_mutex> // for std::shared_lock
++
++#define dout_subsys ceph_subsys_rbd
++#undef dout_prefix
++#define dout_prefix *_dout << "librbd::CheckObjectMapRequest: "
++
++namespace librbd {
++namespace operation {
++
++namespace {
++
++template <typename I>
++bool needs_invalidate(I& image_ctx, ObjectMap<I> &object_map,
++		      uint64_t object_no, uint8_t current_state,
++		      uint8_t new_state) {
++  if ( (current_state == OBJECT_EXISTS ||
++	current_state == OBJECT_EXISTS_CLEAN) &&
++       (new_state == OBJECT_NONEXISTENT ||
++	new_state == OBJECT_PENDING)) {
++    return false;
++  }
++  return true;
++}
++
++} // anonymous namespace
++
++template <typename I>
++CheckObjectMapRequest<I>::~CheckObjectMapRequest() {
++  if (m_opened_object_map != nullptr) {
++    m_opened_object_map->put();
++    m_opened_object_map = nullptr;
++  }
++}
++
++template <typename I>
++void CheckObjectMapRequest<I>::send() {
++  uint64_t snap_id;
++  {
++    std::shared_lock image_locker{m_image_ctx.image_lock};
++    m_object_map = m_image_ctx.object_map;
++    snap_id = m_image_ctx.snap_id;
++  }
++
++  if (m_object_map == nullptr) {
++    if (snap_id == CEPH_NOSNAP) {
++      // the HEAD object map is loaded when the exclusive lock is acquired
++      lderr(m_image_ctx.cct) << "object map is not loaded" << dendl;
++      this->async_complete(-EINVAL);
++      return;
++    }
++
++    send_open_object_map(snap_id);
++    return;
++  }
++
++  send_verify_objects();
++}
++
++template <typename I>
++bool CheckObjectMapRequest<I>::should_complete(int r) {
++  CephContext *cct = m_image_ctx.cct;
++  ldout(cct, 5) << this << " should_complete: " << " r=" << r << dendl;
++
++  std::shared_lock owner_lock{m_image_ctx.owner_lock};
++  switch (m_state) {
++  case STATE_OPEN_OBJECT_MAP:
++    ldout(cct, 5) << "OPEN_OBJECT_MAP" << dendl;
++    if (r == 0) {
++      send_verify_objects();
++      return false;
++    }
++    break;
++
++  case STATE_VERIFY_OBJECTS:
++    ldout(cct, 5) << "VERIFY_OBJECTS" << dendl;
++    break;
++
++  default:
++    ceph_abort();
++    break;
++  }
++
++  if (r < 0) {
++    lderr(cct) << "check object map encountered an error: " << cpp_strerror(r)
++               << dendl;
++  }
++  return true;
++}
++
++template <typename I>
++void CheckObjectMapRequest<I>::send_open_object_map(uint64_t snap_id) {
++  ceph_assert(ceph_mutex_is_locked(m_image_ctx.owner_lock));
++  CephContext *cct = m_image_ctx.cct;
++
++  ldout(cct, 5) << this << " send_open_object_map" << dendl;
++  m_state = STATE_OPEN_OBJECT_MAP;
++
++  // a clone snapshot's object map isn't loaded into the image context while
++  // the snapshot still has a live parent overlap -- it can be invalidated by
++  // a copyup at any time and must not be trusted by the read path.  Open a
++  // private instance for the duration of the operation instead.
++  m_opened_object_map = m_image_ctx.create_object_map(snap_id);
++  m_object_map = m_opened_object_map;
++  m_opened_object_map->open(this->create_callback_context());
++}
++
++template <typename I>
++void CheckObjectMapRequest<I>::send_verify_objects() {
++  ceph_assert(ceph_mutex_is_locked(m_image_ctx.owner_lock));
++  CephContext *cct = m_image_ctx.cct;
++
++  ldout(cct, 5) << this << " send_verify_objects" << dendl;
++  m_state = STATE_VERIFY_OBJECTS;
++
++  ObjectMapIterateRequest<I> *req =
++    new ObjectMapIterateRequest<I>(m_image_ctx,
++				   this->create_callback_context(),
++				   m_prog_ctx, *m_object_map,
++				   needs_invalidate);
++
++  req->send();
++}
++
++} // namespace operation
++} // namespace librbd
++
++template class librbd::operation::CheckObjectMapRequest<librbd::ImageCtx>;
+diff --git a/src/librbd/operation/CheckObjectMapRequest.h b/src/librbd/operation/CheckObjectMapRequest.h
+new file mode 100644
+index 000000000000..492241bec1ed
+--- /dev/null
++++ b/src/librbd/operation/CheckObjectMapRequest.h
+@@ -0,0 +1,75 @@
++// -*- mode:C++; tab-width:8; c-basic-offset:2; indent-tabs-mode:nil -*-
++// vim: ts=8 sw=2 sts=2 expandtab
++
++#ifndef CEPH_LIBRBD_OPERATION_CHECK_OBJECT_MAP_REQUEST_H
++#define CEPH_LIBRBD_OPERATION_CHECK_OBJECT_MAP_REQUEST_H
++
++#include "include/int_types.h"
++#include "librbd/AsyncRequest.h"
++
++namespace librbd {
++
++class ImageCtx;
++class ProgressContext;
++template <typename> class ObjectMap;
++
++namespace operation {
++
++template <typename ImageCtxT = ImageCtx>
++class CheckObjectMapRequest : public AsyncRequest<ImageCtxT> {
++public:
++
++  CheckObjectMapRequest(ImageCtxT &image_ctx, Context *on_finish,
++                        ProgressContext &prog_ctx)
++    : AsyncRequest<ImageCtxT>(image_ctx, on_finish), m_image_ctx(image_ctx),
++      m_prog_ctx(prog_ctx)
++  {
++  }
++  ~CheckObjectMapRequest() override;
++
++  void send() override;
++
++protected:
++  bool should_complete(int r) override;
++
++private:
++  /**
++   * Check object map goes through the following state machine to verify
++   * per-object state:
++   *
++   * <start>
++   *    |
++   *    v
++   * STATE_OPEN_OBJECT_MAP (skip if the object map is already loaded)
++   *    |
++   *    v
++   * STATE_VERIFY_OBJECTS
++   *    |
++   *    v
++   * <finish>
++   *
++   * The object map is not loaded into the image context for a snapshot that
++   * still has a live parent overlap, so in that case a private instance is
++   * opened for the duration of the operation.
++   */
++  enum State {
++    STATE_OPEN_OBJECT_MAP,
++    STATE_VERIFY_OBJECTS
++  };
++
++  ImageCtxT &m_image_ctx;
++  ProgressContext &m_prog_ctx;
++  ObjectMap<ImageCtxT> *m_object_map = nullptr;
++  ObjectMap<ImageCtxT> *m_opened_object_map = nullptr;
++  State m_state = STATE_VERIFY_OBJECTS;
++
++  void send_open_object_map(uint64_t snap_id);
++  void send_verify_objects();
++};
++
++} // namespace operation
++} // namespace librbd
++
++extern template class librbd::operation::CheckObjectMapRequest<librbd::ImageCtx>;
++
++#endif // CEPH_LIBRBD_OPERATION_CHECK_OBJECT_MAP_REQUEST_H
+diff --git a/src/librbd/operation/ObjectMapIterate.cc b/src/librbd/operation/ObjectMapIterate.cc
+index f74c20c3f837..5e9b27fc363b 100644
+--- a/src/librbd/operation/ObjectMapIterate.cc
++++ b/src/librbd/operation/ObjectMapIterate.cc
+@@ -32,11 +32,12 @@ template <typename I>
+ class C_VerifyObjectCallback : public C_AsyncObjectThrottle<I> {
+ public:
+   C_VerifyObjectCallback(AsyncObjectThrottle<I> &throttle, I *image_ctx,
+-			 uint64_t snap_id, uint64_t object_no,
++			 ObjectMap<I> *object_map, uint64_t snap_id,
++			 uint64_t object_no,
+ 			 ObjectIterateWork<I> handle_mismatch,
+ 			 std::atomic_flag *invalidate)
+     : C_AsyncObjectThrottle<I>(throttle, *image_ctx),
+-    m_snap_id(snap_id), m_object_no(object_no),
++    m_object_map(*object_map), m_snap_id(snap_id), m_object_no(object_no),
+     m_oid(image_ctx->get_object_name(m_object_no)),
+     m_handle_mismatch(handle_mismatch),
+     m_invalidate(invalidate)
+@@ -64,6 +65,7 @@ class C_VerifyObjectCallback : public C_AsyncObjectThrottle<I> {
+ 
+ private:
+   librados::IoCtx m_io_ctx;
++  ObjectMap<I> &m_object_map;
+   uint64_t m_snap_id;
+   uint64_t m_object_no;
+   std::string m_oid;
+@@ -159,9 +161,8 @@ class C_VerifyObjectCallback : public C_AsyncObjectThrottle<I> {
+                 image_ctx.exclusive_lock->is_lock_owner());
+ 
+     std::shared_lock image_locker{image_ctx.image_lock};
+-    ceph_assert(image_ctx.object_map != nullptr);
+ 
+-    uint8_t state = (*image_ctx.object_map)[m_object_no];
++    uint8_t state = m_object_map[m_object_no];
+     ldout(cct, 10) << "C_VerifyObjectCallback::object_map_action"
+ 		   << " object " << image_ctx.get_object_name(m_object_no)
+ 		   << " state " << (int)state
+@@ -171,7 +172,8 @@ class C_VerifyObjectCallback : public C_AsyncObjectThrottle<I> {
+       int r = 0;
+ 
+       ceph_assert(m_handle_mismatch);
+-      r = m_handle_mismatch(image_ctx, m_object_no, state, new_state);
++      r = m_handle_mismatch(image_ctx, m_object_map, m_object_no, state,
++			    new_state);
+       if (r) {
+ 	lderr(cct) << "object map error: object "
+ 		   << image_ctx.get_object_name(m_object_no)
+@@ -265,7 +267,7 @@ void ObjectMapIterateRequest<I>::send_verify_objects() {
+ 
+   typename AsyncObjectThrottle<I>::ContextFactory context_factory(
+     boost::lambda::bind(boost::lambda::new_ptr<C_VerifyObjectCallback<I> >(),
+-			boost::lambda::_1, &m_image_ctx, snap_id,
++			boost::lambda::_1, &m_image_ctx, &m_object_map, snap_id,
+ 			boost::lambda::_2, m_handle_mismatch, &m_invalidate));
+   AsyncObjectThrottle<I> *throttle = new AsyncObjectThrottle<I>(
+     this, m_image_ctx, context_factory, this->create_callback_context(),
+diff --git a/src/librbd/operation/ObjectMapIterate.h b/src/librbd/operation/ObjectMapIterate.h
+index 09e1b7180cca..8e083ff6865c 100644
+--- a/src/librbd/operation/ObjectMapIterate.h
++++ b/src/librbd/operation/ObjectMapIterate.h
+@@ -15,11 +15,13 @@ namespace librbd {
+ 
+ class ImageCtx;
+ class ProgressContext;
++template <typename> class ObjectMap;
+ 
+ namespace operation {
+ 
+ template <typename ImageCtxT = ImageCtx>
+ using ObjectIterateWork = bool(*)(ImageCtxT &image_ctx,
++				  ObjectMap<ImageCtxT> &object_map,
+ 				  uint64_t object_no,
+ 				  uint8_t current_state,
+ 				  uint8_t new_state);
+@@ -27,11 +29,15 @@ using ObjectIterateWork = bool(*)(ImageCtxT &image_ctx,
+ template <typename ImageCtxT = ImageCtx>
+ class ObjectMapIterateRequest : public AsyncRequest<ImageCtxT> {
+ public:
++  // the object map to verify against is owned by the caller and must stay
++  // valid for the lifetime of the request
+   ObjectMapIterateRequest(ImageCtxT &image_ctx, Context *on_finish,
+ 			  ProgressContext &prog_ctx,
++			  ObjectMap<ImageCtxT> &object_map,
+ 			  ObjectIterateWork<ImageCtxT> handle_mismatch)
+     : AsyncRequest<ImageCtxT>(image_ctx, on_finish), m_image_ctx(image_ctx),
+-    m_prog_ctx(prog_ctx), m_handle_mismatch(handle_mismatch)
++    m_prog_ctx(prog_ctx), m_object_map(object_map),
++    m_handle_mismatch(handle_mismatch)
+   {
+   }
+ 
+@@ -48,6 +54,7 @@ class ObjectMapIterateRequest : public AsyncRequest<ImageCtxT> {
+ 
+   ImageCtxT &m_image_ctx;
+   ProgressContext &m_prog_ctx;
++  ObjectMap<ImageCtxT> &m_object_map;
+   ObjectIterateWork<ImageCtxT> m_handle_mismatch;
+   std::atomic_flag m_invalidate = ATOMIC_FLAG_INIT;
+   State m_state = STATE_VERIFY_OBJECTS;
+diff --git a/src/librbd/operation/RebuildObjectMapRequest.cc b/src/librbd/operation/RebuildObjectMapRequest.cc
+index abdc754439ff..174650873b6e 100644
+--- a/src/librbd/operation/RebuildObjectMapRequest.cc
++++ b/src/librbd/operation/RebuildObjectMapRequest.cc
+@@ -28,11 +28,55 @@ namespace operation {
+ 
+ using util::create_context_callback;
+ 
++template <typename I>
++RebuildObjectMapRequest<I>::~RebuildObjectMapRequest() {
++  if (m_opened_object_map != nullptr) {
++    m_opened_object_map->put();
++    m_opened_object_map = nullptr;
++  }
++}
++
+ template <typename I>
+ void RebuildObjectMapRequest<I>::send() {
++  uint64_t snap_id;
++  {
++    std::shared_lock image_locker{m_image_ctx.image_lock};
++    m_object_map = m_image_ctx.object_map;
++    snap_id = m_image_ctx.snap_id;
++  }
++
++  if (m_object_map == nullptr) {
++    if (snap_id == CEPH_NOSNAP) {
++      // the HEAD object map is loaded when the exclusive lock is acquired
++      lderr(m_image_ctx.cct) << "object map is not loaded" << dendl;
++      this->async_complete(-EINVAL);
++      return;
++    }
++
++    send_open_object_map(snap_id);
++    return;
++  }
++
+   send_resize_object_map();
+ }
+ 
++template <typename I>
++void RebuildObjectMapRequest<I>::send_open_object_map(uint64_t snap_id) {
++  ceph_assert(ceph_mutex_is_locked(m_image_ctx.owner_lock));
++  CephContext *cct = m_image_ctx.cct;
++
++  ldout(cct, 5) << this << " send_open_object_map" << dendl;
++  m_state = STATE_OPEN_OBJECT_MAP;
++
++  // a clone snapshot's object map isn't loaded into the image context while
++  // the snapshot still has a live parent overlap -- it can be invalidated by
++  // a copyup at any time and must not be trusted by the read path.  Open a
++  // private instance for the duration of the operation instead.
++  m_opened_object_map = m_image_ctx.create_object_map(snap_id);
++  m_object_map = m_opened_object_map;
++  m_opened_object_map->open(this->create_callback_context());
++}
++
+ template <typename I>
+ bool RebuildObjectMapRequest<I>::should_complete(int r) {
+   CephContext *cct = m_image_ctx.cct;
+@@ -40,6 +84,13 @@ bool RebuildObjectMapRequest<I>::should_complete(int r) {
+ 
+   std::shared_lock owner_lock{m_image_ctx.owner_lock};
+   switch (m_state) {
++  case STATE_OPEN_OBJECT_MAP:
++    ldout(cct, 5) << "OPEN_OBJECT_MAP" << dendl;
++    if (r == 0) {
++      send_resize_object_map();
++    }
++    break;
++
+   case STATE_RESIZE_OBJECT_MAP:
+     ldout(cct, 5) << "RESIZE_OBJECT_MAP" << dendl;
+     if (r == -ESTALE && !m_attempted_trim) {
+@@ -101,12 +152,12 @@ void RebuildObjectMapRequest<I>::send_resize_object_map() {
+   CephContext *cct = m_image_ctx.cct;
+ 
+   m_image_ctx.image_lock.lock_shared();
+-  ceph_assert(m_image_ctx.object_map != nullptr);
++  ceph_assert(m_object_map != nullptr);
+ 
+   uint64_t size = get_image_size();
+   uint64_t num_objects = Striper::get_num_objects(m_image_ctx.layout, size);
+ 
+-  if (m_image_ctx.object_map->size() == num_objects) {
++  if (m_object_map->size() == num_objects) {
+     m_image_ctx.image_lock.unlock_shared();
+     send_verify_objects();
+     return;
+@@ -119,8 +170,8 @@ void RebuildObjectMapRequest<I>::send_resize_object_map() {
+   ceph_assert(m_image_ctx.exclusive_lock == nullptr ||
+               m_image_ctx.exclusive_lock->is_lock_owner());
+ 
+-  m_image_ctx.object_map->aio_resize(size, OBJECT_NONEXISTENT,
+-                                     this->create_callback_context());
++  m_object_map->aio_resize(size, OBJECT_NONEXISTENT,
++                           this->create_callback_context());
+   m_image_ctx.image_lock.unlock_shared();
+ }
+ 
+@@ -140,11 +191,10 @@ void RebuildObjectMapRequest<I>::send_trim_image() {
+   uint64_t orig_size;
+   {
+     std::shared_lock l{m_image_ctx.image_lock};
+-    ceph_assert(m_image_ctx.object_map != nullptr);
++    ceph_assert(m_object_map != nullptr);
+ 
+     new_size = get_image_size();
+-    orig_size = m_image_ctx.get_object_size() *
+-                m_image_ctx.object_map->size();
++    orig_size = m_image_ctx.get_object_size() * m_object_map->size();
+   }
+   TrimRequest<I> *req = TrimRequest<I>::create(m_image_ctx,
+                                                this->create_callback_context(),
+@@ -153,12 +203,13 @@ void RebuildObjectMapRequest<I>::send_trim_image() {
+ }
+ 
+ template <typename I>
+-bool update_object_map(I& image_ctx, uint64_t object_no, uint8_t current_state,
++bool update_object_map(I& image_ctx, ObjectMap<I> &object_map,
++		      uint64_t object_no, uint8_t current_state,
+ 		      uint8_t new_state) {
+   CephContext *cct = image_ctx.cct;
+   uint64_t snap_id = image_ctx.snap_id;
+ 
+-  current_state = (*image_ctx.object_map)[object_no];
++  current_state = object_map[object_no];
+   if (current_state == OBJECT_EXISTS && new_state == OBJECT_NONEXISTENT &&
+       snap_id == CEPH_NOSNAP) {
+     // might be writing object to OSD concurrently
+@@ -170,7 +221,7 @@ bool update_object_map(I& image_ctx, uint64_t object_no, uint8_t current_state,
+                    << " rebuild updating object map "
+                    << static_cast<uint32_t>(current_state) << "->"
+                    << static_cast<uint32_t>(new_state) << dendl;
+-    image_ctx.object_map->set_state(object_no, new_state, current_state);
++    object_map.set_state(object_no, new_state, current_state);
+   }
+   return false;
+ }
+@@ -186,7 +237,8 @@ void RebuildObjectMapRequest<I>::send_verify_objects() {
+   ObjectMapIterateRequest<I> *req =
+     new ObjectMapIterateRequest<I>(m_image_ctx,
+ 				   this->create_callback_context(),
+-				   m_prog_ctx, update_object_map);
++				   m_prog_ctx, *m_object_map,
++				   update_object_map);
+ 
+   req->send();
+ }
+@@ -204,8 +256,8 @@ void RebuildObjectMapRequest<I>::send_save_object_map() {
+               m_image_ctx.exclusive_lock->is_lock_owner());
+ 
+   std::shared_lock image_locker{m_image_ctx.image_lock};
+-  ceph_assert(m_image_ctx.object_map != nullptr);
+-  m_image_ctx.object_map->aio_save(this->create_callback_context());
++  ceph_assert(m_object_map != nullptr);
++  m_object_map->aio_save(this->create_callback_context());
+ }
+ 
+ template <typename I>
+diff --git a/src/librbd/operation/RebuildObjectMapRequest.h b/src/librbd/operation/RebuildObjectMapRequest.h
+index 6afe0be0a6c0..4b020c627770 100644
+--- a/src/librbd/operation/RebuildObjectMapRequest.h
++++ b/src/librbd/operation/RebuildObjectMapRequest.h
+@@ -11,6 +11,7 @@ namespace librbd {
+ 
+ class ImageCtx;
+ class ProgressContext;
++template <typename> class ObjectMap;
+ 
+ namespace operation {
+ 
+@@ -24,6 +25,7 @@ class RebuildObjectMapRequest : public AsyncRequest<ImageCtxT> {
+       m_prog_ctx(prog_ctx), m_attempted_trim(false)
+   {
+   }
++  ~RebuildObjectMapRequest() override;
+ 
+   void send() override;
+ 
+@@ -36,6 +38,10 @@ class RebuildObjectMapRequest : public AsyncRequest<ImageCtxT> {
+    * verify per-object state:
+    *
+    * <start>
++   *  .   |
++   *  .   v
++   *  . STATE_OPEN_OBJECT_MAP (skip if the object map is already loaded)
++   *  .   |
+    *  .   |               . . . . . . . . . .
+    *  .   |               .                 .
+    *  .   v               v                 .
+@@ -55,6 +61,7 @@ class RebuildObjectMapRequest : public AsyncRequest<ImageCtxT> {
+    * only be hit if the resize failed due to an in-use object.
+    */
+   enum State {
++    STATE_OPEN_OBJECT_MAP,
+     STATE_RESIZE_OBJECT_MAP,
+     STATE_TRIM_IMAGE,
+     STATE_VERIFY_OBJECTS,
+@@ -64,9 +71,12 @@ class RebuildObjectMapRequest : public AsyncRequest<ImageCtxT> {
+ 
+   ImageCtxT &m_image_ctx;
+   ProgressContext &m_prog_ctx;
++  ObjectMap<ImageCtxT> *m_object_map = nullptr;
++  ObjectMap<ImageCtxT> *m_opened_object_map = nullptr;
+   State m_state = STATE_RESIZE_OBJECT_MAP;
+   bool m_attempted_trim;
+ 
++  void send_open_object_map(uint64_t snap_id);
+   void send_resize_object_map();
+   void send_trim_image();
+   void send_verify_objects();
+diff --git a/src/test/librbd/test_librbd.cc b/src/test/librbd/test_librbd.cc
+index 6f142b911576..08e86e248b27 100644
+--- a/src/test/librbd/test_librbd.cc
++++ b/src/test/librbd/test_librbd.cc
+@@ -10479,6 +10479,62 @@ TEST_F(TestLibRBD, CheckObjectMap)
+   ASSERT_TRUE((flags & RBD_FLAG_OBJECT_MAP_INVALID) != 0);
+ }
+ 
++TEST_F(TestLibRBD, ObjectMapOnCloneSnap)
++{
++  REQUIRE_FEATURE(RBD_FEATURE_LAYERING | RBD_FEATURE_OBJECT_MAP);
++
++  librados::IoCtx ioctx;
++  ASSERT_EQ(0, _rados.ioctx_create(m_pool_name.c_str(), ioctx));
++
++  librbd::RBD rbd;
++  std::string parent_name = get_temp_image_name();
++  uint64_t size = 2 << 20;
++  int order = 0;
++  ASSERT_EQ(0, create_image_pp(rbd, ioctx, parent_name.c_str(), size, &order));
++
++  librbd::Image parent_image;
++  ASSERT_EQ(0, rbd.open(ioctx, parent_image, parent_name.c_str(), NULL));
++
++  bufferlist bl;
++  bl.append(std::string(4096, '1'));
++  ASSERT_EQ((ssize_t)bl.length(), parent_image.write(0, bl.length(), bl));
++
++  ASSERT_EQ(0, parent_image.snap_create("snap1"));
++  ASSERT_EQ(0, parent_image.snap_protect("snap1"));
++
++  uint64_t features;
++  ASSERT_EQ(0, parent_image.features(&features));
++
++  std::string clone_name = get_temp_image_name();
++  ASSERT_EQ(0, rbd.clone(ioctx, parent_name.c_str(), "snap1", ioctx,
++                         clone_name.c_str(), features, &order));
++
++  librbd::Image clone_image;
++  ASSERT_EQ(0, rbd.open(ioctx, clone_image, clone_name.c_str(), NULL));
++
++  // copy up an object so that the snapshot object map has a mix of
++  // existent and non-existent objects to verify
++  bl.clear();
++  bl.append(std::string(4096, '2'));
++  ASSERT_EQ((ssize_t)bl.length(), clone_image.write(0, bl.length(), bl));
++
++  ASSERT_EQ(0, clone_image.snap_create("clone_snap"));
++  ASSERT_EQ(0, clone_image.close());
++
++  // the clone snapshot still has a live parent overlap, so librbd doesn't
++  // load its object map into the image context -- check and rebuild must
++  // still be able to get at the on-disk map
++  librbd::Image snap_image;
++  ASSERT_EQ(0, rbd.open(ioctx, snap_image, clone_name.c_str(), "clone_snap"));
++
++  PrintProgress prog_ctx;
++  ASSERT_EQ(0, snap_image.check_object_map(prog_ctx));
++  ASSERT_PASSED(validate_object_map, snap_image);
++
++  ASSERT_EQ(0, snap_image.rebuild_object_map(prog_ctx));
++  ASSERT_PASSED(validate_object_map, snap_image);
++}
++
+ TEST_F(TestLibRBD, BlockingAIO)
+ {
+   librados::IoCtx ioctx;
+
+From 1aa93ac79eebad3a21a0ef70479ee5d679d484ca Mon Sep 17 00:00:00 2001
+From: Mykola Golub <mykola.golub@clyso.com>
+Date: Wed, 15 Jul 2026 03:56:30 +0300
+Subject: [PATCH 3/6] librbd: don't load a clone snapshot's object map while
+ parent is live
+
+A clone snapshot's object map isn't immutable: a copyup anywhere in the
+parent chain (e.g. the parent gets flattened or, once detached, removed
+entirely) can invalidate a cached object map bit at any time. Relying on
+a watch-triggered refresh to catch this misses read-only opens, which
+have no watch and so never refresh, and it doesn't help once the
+ex-parent is gone: an ENOENT parent lookup with no other error handling
+still returns zeroes.
+
+Instead of tracking invalidation, avoid loading the snapshot object map
+at all while the snapshot still has a live parent overlap of its own,
+in both places it can be loaded: the initial pin-to-snapshot on open
+(SetSnapRequest) and a later refresh of an already snap-pinned image
+(RefreshRequest). Reads then always go through the normal RADOS path,
+which already falls back to the parent correctly on ENOENT. Once the
+recorded overlap drops to zero for good, a subsequent refresh loads the
+object map normally.
+
+A migration source counts as a parent here, with no exception carved out
+for it. RefreshRequest::apply() records it as the snapshot's parent, a
+live migration deep-copies data into the destination's snapshots the same
+way a copyup does, and "rbd migration commit" removes the source -- so a
+snapshot object map cached during migration goes stale in exactly the same
+way. The migration machinery itself is unaffected: it updates snapshot
+object maps through the HEAD object map of an exclusive-lock-owning
+destination ImageCtx, never through a snapshot-pinned one.
+
+The trade-off is that reads against such a snapshot lose the object map
+fast path: an object that hasn't been copied up now costs a RADOS round
+trip returning ENOENT before the read falls back to the parent, with
+sparse clone snapshots the worst case. Note also that flatten on an image
+without the deep-flatten feature leaves the snapshots' parent overlap in
+place for good -- cls_rbd's parent_detach refuses to clear it and returns
+-EEXIST -- so those snapshots never regain their object map. Consumers
+that read the on-disk object map directly instead of ImageCtx::object_map
+are unaffected: "rbd du", "rbd export-diff --whole-object", deep copy and
+mirroring all go through object_map::DiffRequest.
+
+Fixes: https://tracker.ceph.com/issues/74554
+Assisted-by: Claude <claude.ai>
+Signed-off-by: Mykola Golub <mykola.golub@clyso.com>
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+---
+ src/librbd/image/RefreshRequest.cc | 34 +++++++++++++++++++++++++++++-
+ src/librbd/image/RefreshRequest.h  |  1 +
+ src/librbd/image/SetSnapRequest.cc | 12 ++++++++++-
+ src/librbd/image/SetSnapRequest.h  |  4 +++-
+ src/test/librbd/test_internal.cc   | 16 +++++++++++++-
+ 6 files changed, 77 insertions(+), 4 deletions(-)
+
+diff --git a/src/librbd/image/RefreshRequest.cc b/src/librbd/image/RefreshRequest.cc
+index c6544c158092..46dc66e17826 100644
+--- a/src/librbd/image/RefreshRequest.cc
++++ b/src/librbd/image/RefreshRequest.cc
+@@ -1033,6 +1033,37 @@ Context *RefreshRequest<I>::handle_v2_block_writes(int *result) {
+   return nullptr;
+ }
+ 
++template <typename I>
++bool RefreshRequest<I>::has_live_snapshot_parent() {
++  // A snapshot's object map isn't immutable for a cloned image: a copyup
++  // anywhere in the parent chain (e.g. the parent gets flattened or
++  // removed) can invalidate it at any time, and there may be no watch to
++  // ever refresh it (e.g. a read-only open). Avoid caching the object map
++  // while this snapshot still has a live parent relationship of its own;
++  // once its recorded overlap drops to zero for good, a later refresh will
++  // load it safely. A migration source counts as a parent here -- it goes
++  // away on commit, exactly like a flattened parent does.
++  if (m_image_ctx.snap_name.empty()) {
++    return false;
++  }
++
++  std::shared_lock image_locker{m_image_ctx.image_lock};
++
++  // on the initial open the image context isn't pinned to the snapshot yet,
++  // so this consults the HEAD overlap. That is harmless: SetSnapRequest
++  // runs next and its apply() installs its own (possibly null) object map
++  // unconditionally, so it has the final say for that case.
++  ParentImageInfo parent_md;
++  MigrationInfo migration_info;
++  int r = get_parent_info(m_image_ctx.snap_id, &parent_md, &migration_info);
++  if (r < 0) {
++    // no parent info to go on -- assume the worst and leave it unloaded
++    return true;
++  }
++
++  return (parent_md.overlap > 0);
++}
++
+ template <typename I>
+ void RefreshRequest<I>::send_v2_open_object_map() {
+   if ((m_features & RBD_FEATURE_OBJECT_MAP) == 0 ||
+@@ -1040,7 +1071,8 @@ void RefreshRequest<I>::send_v2_open_object_map() {
+       (m_image_ctx.snap_name.empty() &&
+        (m_read_only ||
+         m_image_ctx.exclusive_lock == nullptr ||
+-        !m_image_ctx.exclusive_lock->is_lock_owner()))) {
++        !m_image_ctx.exclusive_lock->is_lock_owner())) ||
++      has_live_snapshot_parent()) {
+     send_v2_open_journal();
+     return;
+   }
+diff --git a/src/librbd/image/RefreshRequest.h b/src/librbd/image/RefreshRequest.h
+index b85710832b7d..7528a672f49a 100644
+--- a/src/librbd/image/RefreshRequest.h
++++ b/src/librbd/image/RefreshRequest.h
+@@ -230,6 +230,7 @@ class RefreshRequest {
+   void send_v2_block_writes();
+   Context *handle_v2_block_writes(int *result);
+ 
++  bool has_live_snapshot_parent();
+   void send_v2_open_object_map();
+   Context *handle_v2_open_object_map(int *result);
+ 
+diff --git a/src/librbd/image/SetSnapRequest.cc b/src/librbd/image/SetSnapRequest.cc
+index 963eb7021ea3..c37d1e05ea76 100644
+--- a/src/librbd/image/SetSnapRequest.cc
++++ b/src/librbd/image/SetSnapRequest.cc
+@@ -197,6 +197,15 @@ Context *SetSnapRequest<I>::send_refresh_parent(int *result) {
+     parent_md = *parent_info;
+     refresh_parent = RefreshParentRequest<I>::is_refresh_required(
+         m_image_ctx, parent_md, m_image_ctx.migration_info);
++
++    // A clone snapshot's object map isn't immutable: a copyup anywhere in
++    // the parent chain (e.g. the parent gets flattened or removed) can
++    // invalidate it at any time, with no watch to ever refresh it (e.g. a
++    // read-only open). Avoid loading it while this snapshot still has a
++    // live parent overlap of its own. A migration source counts as a parent
++    // here -- RefreshRequest::apply() records it as the snapshot's parent and
++    // it goes away on commit, exactly like a flattened parent does.
++    m_skip_object_map = (m_snap_id != CEPH_NOSNAP && parent_md.overlap > 0);
+   }
+ 
+   if (!refresh_parent) {
+@@ -252,7 +261,8 @@ Context *SetSnapRequest<I>::handle_refresh_parent(int *result) {
+ 
+ template <typename I>
+ Context *SetSnapRequest<I>::send_open_object_map(int *result) {
+-  if (!m_image_ctx.test_features(RBD_FEATURE_OBJECT_MAP)) {
++  if (!m_image_ctx.test_features(RBD_FEATURE_OBJECT_MAP) ||
++      m_skip_object_map) {
+     *result = apply();
+     if (*result < 0) {
+       finalize();
+diff --git a/src/librbd/image/SetSnapRequest.h b/src/librbd/image/SetSnapRequest.h
+index c1a098a195ce..4f56f5447148 100644
+--- a/src/librbd/image/SetSnapRequest.h
++++ b/src/librbd/image/SetSnapRequest.h
+@@ -47,7 +47,8 @@ class SetSnapRequest {
+    *    |             REFRESH_PARENT (skip if no parent
+    *    |                 |           or refresh not needed)
+    *    |                 v
+-   *    |             OPEN_OBJECT_MAP (skip if map disabled)
++   *    |             OPEN_OBJECT_MAP (skip if map disabled or if the
++   *    |                 |             snapshot has a live parent overlap)
+    *    |                 |
+    *    |                 v
+    *    |              <apply>
+@@ -86,6 +87,7 @@ class SetSnapRequest {
+   RefreshParentRequest<ImageCtxT> *m_refresh_parent;
+ 
+   bool m_writes_blocked;
++  bool m_skip_object_map = false;
+ 
+   void send_block_writes();
+   Context *handle_block_writes(int *result);
+diff --git a/src/test/librbd/test_internal.cc b/src/test/librbd/test_internal.cc
+index 3de0aabe53f1..30d2f5458e48 100644
+--- a/src/test/librbd/test_internal.cc
++++ b/src/test/librbd/test_internal.cc
+@@ -2073,7 +2073,10 @@ TEST_F(TestInternal, FlattenWhenOpenedSnap)
+   ASSERT_EQ(0, snap_create(*clone_ictx, "clone_snap"));
+ 
+   ASSERT_EQ(0, open_image(clone_name, "clone_snap", &snap_ictx));
+-  ASSERT_EQ(object_map, snap_ictx->object_map != nullptr);
++  // the snapshot still has a live parent overlap, so its object map is
++  // intentionally not loaded (it could go stale the moment the parent
++  // is flattened or removed, with no watch to ever refresh it)
++  ASSERT_EQ(nullptr, snap_ictx->object_map);
+ 
+   bufferptr read_ptr(bl.length());
+   bufferlist read_bl;
+@@ -2085,6 +2088,12 @@ TEST_F(TestInternal, FlattenWhenOpenedSnap)
+                             librbd::io::ReadResult{read_result}, 0));
+   ASSERT_TRUE(bl.contents_equal(read_bl));
+ 
++  // a refresh while the parent is still live must not load the object map
++  // either -- this exercises RefreshRequest, which SetSnapRequest's skip
++  // above doesn't cover
++  ASSERT_EQ(0, snap_ictx->state->refresh());
++  ASSERT_EQ(nullptr, snap_ictx->object_map);
++
+   librbd::NoOpProgressContext no_op;
+   ASSERT_EQ(0, clone_ictx->operations->flatten(no_op));
+   // flatten's header-update notification only marks snap_ictx as needing
+@@ -2092,6 +2101,10 @@ TEST_F(TestInternal, FlattenWhenOpenedSnap)
+   // refresh() below is required, not redundant
+   ASSERT_EQ(0, snap_ictx->state->refresh());
+ 
++  // flatten dropped the recorded parent overlap to zero, so it is now
++  // safe to load the object map
++  ASSERT_EQ(object_map, snap_ictx->object_map != nullptr);
++
+   ASSERT_EQ(TEST_IO_SIZE,
+             api::Io<>::read(*snap_ictx, 0, read_bl.length(),
+                             librbd::io::ReadResult{read_result}, 0));
+@@ -2103,6 +2116,7 @@ TEST_F(TestInternal, FlattenWhenOpenedSnap)
+     parent->close_image(reopened_snap_ictx);
+   } BOOST_SCOPE_EXIT_END;
+ 
++  ASSERT_EQ(object_map, reopened_snap_ictx->object_map != nullptr);
+   ASSERT_EQ(TEST_IO_SIZE,
+             api::Io<>::read(*reopened_snap_ictx, 0, read_bl.length(),
+                             librbd::io::ReadResult{read_result}, 0));
+
+From aa898754a41a76cf343cc6cb19cf4542fab01df9 Mon Sep 17 00:00:00 2001
+From: Mykola Golub <mykola.golub@clyso.com>
+Date: Wed, 15 Jul 2026 20:57:00 +0300
+Subject: [PATCH 4/6] librbd: add public-API regression test for opened
+ snapshot flatten
+
+Reproduces the same tracker #74554 scenario as
+TestInternal.FlattenWhenOpenedSnap, but using only the public librbd API.
+
+Assisted-by: Claude <claude.ai>
+Signed-off-by: Mykola Golub <mykola.golub@clyso.com>
+---
+ src/test/librbd/test_librbd.cc | 67 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 67 insertions(+)
+
+diff --git a/src/test/librbd/test_librbd.cc b/src/test/librbd/test_librbd.cc
+index 08e86e248b27..c1784bb1535c 100644
+--- a/src/test/librbd/test_librbd.cc
++++ b/src/test/librbd/test_librbd.cc
+@@ -9187,6 +9187,73 @@ TEST_F(TestLibRBD, Flatten)
+   ASSERT_PASSED(validate_object_map, clone_image);
+ }
+ 
++TEST_F(TestLibRBD, FlattenWhenOpenedSnap)
++{
++  REQUIRE_FEATURE(RBD_FEATURE_LAYERING | RBD_FEATURE_DEEP_FLATTEN);
++
++  librados::IoCtx ioctx;
++  ASSERT_EQ(0, _rados.ioctx_create(m_pool_name.c_str(), ioctx));
++
++  librbd::RBD rbd;
++  std::string parent_name = get_temp_image_name();
++  uint64_t size = 2 << 20;
++  int order = 0;
++  ASSERT_EQ(0, create_image_pp(rbd, ioctx, parent_name.c_str(), size, &order));
++
++  librbd::Image parent_image;
++  ASSERT_EQ(0, rbd.open(ioctx, parent_image, parent_name.c_str(), NULL));
++
++  bufferlist bl;
++  bl.append(std::string(4096, '1'));
++  ASSERT_EQ((ssize_t)bl.length(), parent_image.write(0, bl.length(), bl));
++
++  ASSERT_EQ(0, parent_image.snap_create("snap1"));
++  ASSERT_EQ(0, parent_image.snap_protect("snap1"));
++
++  uint64_t features;
++  ASSERT_EQ(0, parent_image.features(&features));
++
++  std::string clone_name = get_temp_image_name();
++  EXPECT_EQ(0, rbd.clone(ioctx, parent_name.c_str(), "snap1", ioctx,
++       clone_name.c_str(), features, &order));
++
++  librbd::Image clone_image;
++  ASSERT_EQ(0, rbd.open(ioctx, clone_image, clone_name.c_str(), NULL));
++  ASSERT_EQ(0, clone_image.snap_create("clone_snap"));
++
++  // keep a handle open at the clone's snapshot across the parent flatten
++  librbd::Image snap_image;
++  ASSERT_EQ(0, rbd.open(ioctx, snap_image, clone_name.c_str(), "clone_snap"));
++
++  bufferlist read_bl;
++  ASSERT_EQ((ssize_t)bl.length(), snap_image.read(0, bl.length(), read_bl));
++  ASSERT_TRUE(bl.contents_equal(read_bl));
++
++  ASSERT_EQ(0, clone_image.flatten());
++
++  // flatten's watch notification only marks snap_image as needing a
++  // refresh; force the actual reload via any call that checks for one
++  // (e.g. stat), the same way a real client would before its next
++  // operation on the image
++  librbd::image_info_t info;
++  ASSERT_EQ(0, snap_image.stat(info, sizeof(info)));
++
++  read_bl.clear();
++  ASSERT_EQ((ssize_t)bl.length(), snap_image.read(0, bl.length(), read_bl));
++  ASSERT_TRUE(bl.contents_equal(read_bl));
++
++  // a freshly opened handle at the same snapshot should also see the
++  // correct data
++  librbd::Image reopened_snap_image;
++  ASSERT_EQ(0, rbd.open(ioctx, reopened_snap_image, clone_name.c_str(),
++                        "clone_snap"));
++
++  read_bl.clear();
++  ASSERT_EQ((ssize_t)bl.length(),
++            reopened_snap_image.read(0, bl.length(), read_bl));
++  ASSERT_TRUE(bl.contents_equal(read_bl));
++}
++
+ TEST_F(TestLibRBD, Sparsify)
+ {
+   rados_ioctx_t ioctx;
+
+From 95a60b6ade6c21440b17a24a4ca4aad57cdfe6fb Mon Sep 17 00:00:00 2001
+From: Mykola Golub <mykola.golub@clyso.com>
+Date: Sat, 29 Aug 2026 19:52:23 +0300
+Subject: [PATCH 5/6] librbd: add regression tests for copying a clone
+
+librbd::copy() skips a whole period when the source image's object map
+reports that none of its objects exist. The object map only tracks the
+objects belonging to that image, so for a clone the objects it inherits
+from its parent are legitimately marked OBJECT_NONEXISTENT -- and get
+skipped, leaving holes in the destination where the parent's data should
+be.
+
+TestLibRBD.TestCopyClone reproduces it: it takes the exclusive lock on
+the clone so that the object map, if the feature is enabled, is loaded,
+and then copies a clone that has never been written to. Without the fix
+the copy comes back as zeroes. The test only requires layering, so it
+also runs for the feature sets that leave the object map out -- it can't
+catch this particular regression there, but it still exercises the copy
+path for a clone.
+
+Whether the "rbd cp" CLI trips over this depends on how it opens the
+source, so cover both spellings in test_clone() as well: "rbd cp <clone>"
+opens read only, which never loads the HEAD object map, and
+"rbd cp <clone>@<snap>" is snapshot pinned, which does. The images are
+taken from the IMGS list so that remove_images() still cleans up after an
+aborted run.
+
+Assisted-by: Claude <claude.ai>
+Signed-off-by: Mykola Golub <mykola.golub@clyso.com>
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+---
+ qa/workunits/rbd/cli_generic.sh | 22 +++++++++++
+ src/test/librbd/test_librbd.cc  | 67 +++++++++++++++++++++++++++++++++
+ 2 files changed, 89 insertions(+)
+
+diff --git a/qa/workunits/rbd/cli_generic.sh b/qa/workunits/rbd/cli_generic.sh
+index c3ccab6b0550..e75faa8ae660 100755
+--- a/qa/workunits/rbd/cli_generic.sh
++++ b/qa/workunits/rbd/cli_generic.sh
+@@ -436,6 +436,28 @@ test_clone() {
+     rbd flatten clone3
+     test "$(rbd ls -l | grep -c rbd2/clone@s1)" = '1'
+ 
++    # a copy of a clone must contain the data the clone inherits from its
++    # parent, whether the source is the clone itself or a snapshot of it
++    # (test2 is the parent, test3 the clone and test4 each copy in turn)
++    dd if=/dev/urandom bs=1M count=1 | rbd $RBD_CREATE_ARGS import - test2
++    md5sum=$(rbd export test2 - | md5sum)
++    rbd snap create test2@s
++    rbd snap protect test2@s
++    rbd clone test2@s test3
++    rbd snap create test3@s
++    test "$(rbd export test3 - | md5sum)" = "${md5sum}"
++    rbd cp test3 test4
++    test "$(rbd export test4 - | md5sum)" = "${md5sum}"
++    rbd rm test4
++    rbd cp test3@s test4
++    test "$(rbd export test4 - | md5sum)" = "${md5sum}"
++    rbd rm test4
++    rbd snap rm test3@s
++    rbd rm test3
++    rbd snap unprotect test2@s
++    rbd snap rm test2@s
++    rbd rm test2
++
+     rbd rm clone2
+     rbd snap unprotect rbd2/clone@s1
+     rbd snap rm rbd2/clone@s1
+diff --git a/src/test/librbd/test_librbd.cc b/src/test/librbd/test_librbd.cc
+index c1784bb1535c..c7116bd2f339 100644
+--- a/src/test/librbd/test_librbd.cc
++++ b/src/test/librbd/test_librbd.cc
+@@ -1576,6 +1576,73 @@ TEST_F(TestLibRBD, TestCopyPP)
+   ioctx.close();
+ }
+ 
++TEST_F(TestLibRBD, TestCopyClone)
++{
++  REQUIRE_FEATURE(RBD_FEATURE_LAYERING);
++
++  librados::IoCtx ioctx;
++  ASSERT_EQ(0, _rados.ioctx_create(m_pool_name.c_str(), ioctx));
++
++  librbd::RBD rbd;
++  std::string parent_name = get_temp_image_name();
++  uint64_t size = 2 << 20;
++  int order = 0;
++  ASSERT_EQ(0, create_image_pp(rbd, ioctx, parent_name.c_str(), size, &order));
++
++  bufferlist bl;
++  bl.append(std::string(4096, '1'));
++  {
++    librbd::Image parent_image;
++    ASSERT_EQ(0, rbd.open(ioctx, parent_image, parent_name.c_str(), NULL));
++    ASSERT_EQ((ssize_t)bl.length(), parent_image.write(0, bl.length(), bl));
++    ASSERT_EQ(0, parent_image.snap_create("snap1"));
++    ASSERT_EQ(0, parent_image.snap_protect("snap1"));
++  }
++
++  uint64_t features;
++  {
++    librbd::Image parent_image;
++    ASSERT_EQ(0, rbd.open(ioctx, parent_image, parent_name.c_str(), NULL));
++    ASSERT_EQ(0, parent_image.features(&features));
++  }
++
++  std::string clone_name = get_temp_image_name();
++  ASSERT_EQ(0, rbd.clone(ioctx, parent_name.c_str(), "snap1", ioctx,
++                         clone_name.c_str(), features, &order));
++
++  std::string copy_name = get_temp_image_name();
++  {
++    librbd::Image clone_image;
++    ASSERT_EQ(0, rbd.open(ioctx, clone_image, clone_name.c_str(), NULL));
++
++    // the object map only tracks objects belonging to the clone itself, so
++    // nothing inherited from the parent is marked as existing in it.  Take
++    // the exclusive lock so that the object map, if any, is loaded before
++    // the copy -- otherwise the copy can't be fooled by it.  With object map
++    // disabled this just exercises the plain copy path.
++    if (is_feature_enabled(RBD_FEATURE_EXCLUSIVE_LOCK)) {
++      ASSERT_EQ(0, clone_image.lock_acquire(RBD_LOCK_MODE_EXCLUSIVE));
++      bool is_owner;
++      ASSERT_EQ(0, clone_image.is_exclusive_lock_owner(&is_owner));
++      ASSERT_TRUE(is_owner);
++    }
++
++    bufferlist clone_bl;
++    ASSERT_EQ((ssize_t)bl.length(), clone_image.read(0, bl.length(), clone_bl));
++    ASSERT_TRUE(bl.contents_equal(clone_bl));
++
++    ASSERT_EQ(0, clone_image.copy(ioctx, copy_name.c_str()));
++  }
++
++  // the copy must carry the data the clone inherited from its parent
++  librbd::Image copy_image;
++  ASSERT_EQ(0, rbd.open(ioctx, copy_image, copy_name.c_str(), NULL));
++
++  bufferlist copy_bl;
++  ASSERT_EQ((ssize_t)bl.length(), copy_image.read(0, bl.length(), copy_bl));
++  ASSERT_TRUE(bl.contents_equal(copy_bl));
++}
++
+ TEST_F(TestLibRBD, TestDeepCopy)
+ {
+   REQUIRE_FORMAT_V2();
+
+From cf9dfc65ee0f47d37f16daf5c17862d912672e24 Mon Sep 17 00:00:00 2001
+From: Mykola Golub <mykola.golub@clyso.com>
+Date: Sat, 29 Aug 2026 19:54:29 +0300
+Subject: [PATCH 6/6] librbd: don't let the object map skip parent data when
+ copying a clone
+
+librbd::copy() consults the source image's object map to skip periods
+that contain no data. The object map only tracks the objects belonging to
+that image though, so for a clone the objects it still inherits from its
+parent are marked OBJECT_NONEXISTENT, and ObjectMap::object_may_exist()
+has no notion of a parent overlap. Copying a clone therefore skipped
+every object that hadn't been written to (or copied up in) the clone
+itself and silently left holes in the destination where the parent's data
+belonged.
+
+Only apply the object map optimization beyond the parent overlap, where
+the object map really is the whole story. The raw overlap is used, which
+is never smaller than the data one, so the comparison errs towards
+copying; if it can't be determined, copy everything.
+
+This is only reachable when the source's object map is loaded, which
+"rbd cp <clone>" avoids by opening the image read only, but
+"rbd cp <clone>@<snap>" and any read/write librbd::Image::copy() caller
+holding the exclusive lock do not.
+
+Assisted-by: Claude <claude.ai>
+Signed-off-by: Mykola Golub <mykola.golub@clyso.com>
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+---
+ src/librbd/internal.cc | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/src/librbd/internal.cc b/src/librbd/internal.cc
+index d85e4b3a00ce..5d88c0cbed03 100644
+--- a/src/librbd/internal.cc
++++ b/src/librbd/internal.cc
+@@ -1328,6 +1328,21 @@ int validate_pool(IoCtx &io_ctx, CephContext *cct) {
+     unsigned fadvise_flags = LIBRADOS_OP_FLAG_FADVISE_SEQUENTIAL |
+ 			     LIBRADOS_OP_FLAG_FADVISE_NOCACHE;
+     uint64_t object_id = 0;
++
++    // the object map only tracks the objects that belong to the image itself,
++    // so for a clone everything it still inherits from its parent is marked
++    // as non-existent in it.  Anything the parent overlap covers therefore
++    // has to be read regardless of what the object map says -- use the raw
++    // overlap, which is never smaller than the data one, and fall back to
++    // copying everything if it can't be determined.
++    uint64_t parent_overlap;
++    {
++      std::shared_lock image_locker{src->image_lock};
++      if (src->get_parent_overlap(src->snap_id, &parent_overlap) < 0) {
++        parent_overlap = src_size;
++      }
++    }
++
+     for (uint64_t offset = 0; offset < src_size; offset += period) {
+       if (throttle.pending_error()) {
+         return throttle.wait_for_ret();
+@@ -1335,7 +1350,7 @@ int validate_pool(IoCtx &io_ctx, CephContext *cct) {
+ 
+       {
+ 	std::shared_lock image_locker{src->image_lock};
+-        if (src->object_map != nullptr) {
++        if (src->object_map != nullptr && offset >= parent_overlap) {
+           bool skip = true;
+           // each period is related to src->stripe_count objects, check them all
+           for (uint64_t i=0; i < src->stripe_count; i++) {

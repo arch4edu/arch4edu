@@ -1,0 +1,51 @@
+From 001691aafba67ce96111379d7017872d1f168ea8 Mon Sep 17 00:00:00 2001
+From: yulong shi <yulongshi0816@gmail.com>
+Date: Sat, 10 Oct 2026 14:08:56 +0800
+Subject: [PATCH] mon: preserve log acknowledgements and release rejected
+ requests
+
+The unconditional no_reply() in preprocess_log() introduced by
+56cb53db96380c917f4192c31cbdd0f0f3ef1fe9 releases a forwarded request
+before its log entries are committed. The later MLogAck is then dropped
+by the peon because the routed request no longer exists, leaving the
+client log queue untrimmed.
+
+Restore the preprocessing flow so new log entries retain their routed
+request until _updated_log() sends the acknowledgement. Call no_reply()
+in prepare_log() when rejecting an MLog with a mismatched fsid, so the
+peon can release the routed request on the path that originally leaked.
+
+Fixes: https://tracker.ceph.com/issues/81604
+Signed-off-by: yulong shi <yulongshi0816@gmail.com>
+(cherry picked from commit 17f4273c4f2e88dfe19ddfeebc2d9aec4816d3fe)
+---
+ src/mon/LogMonitor.cc | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/src/mon/LogMonitor.cc b/src/mon/LogMonitor.cc
+index 35ee78db342a..206a119ad149 100644
+--- a/src/mon/LogMonitor.cc
++++ b/src/mon/LogMonitor.cc
+@@ -714,9 +714,11 @@ bool LogMonitor::preprocess_log(MonOpRequestRef op)
+     goto done;
+   }
+ 
+-  done:
+-    mon.no_reply(op);
+-    return (!num_new);
++  return false;
++
++ done:
++  mon.no_reply(op);
++  return true;
+ }
+ 
+ struct LogMonitor::C_Log : public C_MonOp {
+@@ -740,6 +742,7 @@ bool LogMonitor::prepare_log(MonOpRequestRef op)
+   if (m->fsid != mon.monmap->fsid) {
+     dout(0) << "handle_log on fsid " << m->fsid << " != " << mon.monmap->fsid 
+ 	    << dendl;
++    mon.no_reply(op);
+     return false;
+   }
+ 
