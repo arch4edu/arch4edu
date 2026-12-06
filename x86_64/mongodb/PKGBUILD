@@ -13,17 +13,17 @@
 pkgname=mongodb
 _pkgname=mongodb
 # #.<odd number>.# releases are unstable development/testing
-pkgver=8.3.13
+pkgver=9.0.8
 pkgrel=1
 pkgdesc="A high-performance, open source, schema-free document-oriented database"
 arch=("x86_64")
 url="https://www.mongodb.com/"
 license=("SSPL-1.0")
 depends=('libstemmer' 'snappy' 'yaml-cpp' 'libunwind' 'curl' 'zstd' 'zlib'
-         'libsasl' 'openssl' 'glibc' 'gcc15-libs')
+         'libsasl' 'openssl-3' 'glibc' 'gcc-libs')
 makedepends=('python' 'python-psutil' 'python-setuptools' 'python-regex' 'python-cheetah3'
              'python-yaml' 'python-requests' 'python-pymongo' 'python-gitpython'
-             'python-distro' 'python-retry' 'python-timeout-decorator' 'gcc15' 'lld' 'onetbb'
+             'python-distro' 'python-retry' 'python-timeout-decorator' 'gcc' 'lld' 'onetbb'
              'bazelisk' 'bc' 'libxml2-legacy' 'python-boto3' 'python-yaml' 'python-pymongo')
 optdepends=('mongodb-tools: mongoimport, mongodump, mongotop, etc'
             'mongosh: interactive shell to connect with MongoDB')
@@ -38,15 +38,17 @@ source=("https://github.com/mongodb/mongo/archive/refs/tags/r$pkgver.tar.gz"
         bazel-distro.patch
         bazel-version.patch
         bazelisk-url.patch
+        stacktrace-syscall.patch
 )
-sha256sums=('667f4668da45101b7ac01cdf48ea8849d240aec9fa0413b0493302bb95dc1d3f'
+sha256sums=('d3ac2ad6fcf336fc82da56a61a486f61b186625467e8e4e248752e00513ad912'
             '3757d548cfb0e697f59b9104f39a344bb3d15f802608085f838cb2495c065795'
             'b7d18726225cd447e353007f896ff7e4cbedb2f641077bce70ab9d292e8f8d39'
             'f1b6bebc6223be86eeb8dc35814f6f2ce15a1748af036dbd777ab0e9e15af02e'
             '96c6558d9f867b4beec7bfcedc27509877649753c09346fec648b8123a38787f'
-            '1f68140783cbbb1693866e68fb0fc6eb711021972095ef7188f8f8c9a2978df7'
-            '966553db16cae3b5eabb4c2d9793b2276022e6e8b27646e421903a086c166859'
-            'f5a202137719fd6422b2f91e38084f145b4870241b3a539dcfd7d3cf5bfc3086'
+            '8ec34fed1c80e21f1b364a48592a5daf20d8b4b4c3020b85ba2be65ee8b5e338'
+            'e16883e9aab8bca900179003582f7eae939f5fd5248a68ee98dd8dd3532c0249'
+            'a9020a646cd76176f83369c80fa12fedbf7596ba94ee33f17df9a9c244617f7d'
+            'e71b4a097d6f48a708c5b9855ad0bb9ad4f1a3e23f91012d92985f85392ae7de'
 )
 
 prepare() {
@@ -84,10 +86,22 @@ prepare() {
 _build() {
   cd "${srcdir}/mongo-r${pkgver}"
   
-  # Set gcc15 toolchain for Bazel to resolve C++ toolchain properly
-  export CC="${CC:-gcc-15}"
-  export CXX="${CXX:-g++-15}"
-  export AR="${AR:-gcc-ar-15}"
+  # Set gcc16 toolchain for Bazel to resolve C++ toolchain properly
+  export CC="${CC:-gcc}"
+  export CXX="${CXX:-g++}"
+  export AR="${AR:-gcc-ar}"
+
+  # MongoDB 9.0 targets OpenSSL 3 and does not build against OpenSSL 4 (e.g. ERR_remove_state is gone),
+  # so build against the openssl-3 package. Bazel rejects absolute include paths passed via copts unless
+  # they are builtin include dirs of the toolchain, so inject the openssl-3 headers through compiler
+  # wrappers, which makes them part of the toolchain's detected builtin include dirs.
+  local _wrapdir="${srcdir}/cc-wrapper"
+  mkdir -p "${_wrapdir}"
+  printf '#!/bin/sh\nexec %s -isystem /usr/include/openssl-3 "$@"\n' "$(command -v "${CC}")" > "${_wrapdir}/cc"
+  printf '#!/bin/sh\nexec %s -isystem /usr/include/openssl-3 "$@"\n' "$(command -v "${CXX}")" > "${_wrapdir}/c++"
+  chmod +x "${_wrapdir}/cc" "${_wrapdir}/c++"
+  export CC="${_wrapdir}/cc"
+  export CXX="${_wrapdir}/c++"
   
   # export BAZELISK_SKIP_WRAPPER=1
   # export MONGO_BAZEL_WRAPPER_DEBUG=1
@@ -95,6 +109,8 @@ _build() {
 
   # core does not build the mongo shell (jstestshell)
   # bazelisk build install-core
+
+  local _rc=0
 
   # Build using the install-devcore target (includes mongod, mongos, and jstestshell/mongo)
   # Force Bazel to use system toolchain instead of MongoDB's custom toolchain
@@ -118,27 +134,26 @@ _build() {
     --host_features=external_include_paths \
     --cxxopt='-std=c++20' \
     --host_cxxopt='-std=c++20' \
-    --cxxopt='-march=x86-64-v3' \
-    --host_cxxopt='-march=x86-64-v3' \
     --cxxopt='-w' \
     --host_cxxopt='-w' \
     --cxxopt='-Wno-error' \
     --host_cxxopt='-Wno-error' \
-    --cxxopt='-I/usr/include' \
-    --host_cxxopt='-I/usr/include' \
     --copt='-D_GNU_SOURCE' \
     --host_copt='-D_GNU_SOURCE' \
     --copt='-march=x86-64-v3' \
     --host_copt='-march=x86-64-v3' \
+    --copt='-fno-devirtualize-speculatively' \
+    --host_copt='-fno-devirtualize-speculatively' \
     --copt='-w' \
     --host_copt='-w' \
     --copt='-Wno-error' \
     --host_copt='-Wno-error' \
-    --copt='-I/usr/include' \
-    --host_copt='-I/usr/include' \
+    --linkopt='-L/usr/lib/openssl-3' \
+    --host_linkopt='-L/usr/lib/openssl-3' \
     --linkopt='-lresolv' \
     --linkopt='-ltbb' \
     --linkopt='-Wl,-w' \
+    --//bazel/config:compiler_type=gcc \
     --//bazel/config:linker=lld \
     --compilation_mode=opt \
     --fission=no \
@@ -148,8 +163,15 @@ _build() {
     --//bazel/config:dbg=False \
     --//bazel/config:dbg_level=0 \
     --//bazel/config:debug_symbols=False \
-    --//bazel/config:separate_debug=False
+    --//bazel/config:separate_debug=False \
+    || _rc=$?
     # --//bazel/config:thin_lto=True
+
+  # Stop the Bazel server daemon. It stays alive after the build (idle timeout of 3 hours) and keeps
+  # makepkg's log pipes open, so makepkg would hang until the java process is killed manually.
+  bazelisk shutdown || true
+
+  return "${_rc:-0}"
 }
 
 package() {

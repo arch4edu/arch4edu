@@ -1,9 +1,7 @@
-diff --git a/bazel/utils.bzl b/bazel/utils.bzl
-index beb4b85b..fb7719cb 100644
 --- a/bazel/utils.bzl
 +++ b/bazel/utils.bzl
-@@ -197,52 +197,5 @@ def get_toolchain_subs(ctx):
-     return distro, arch, substitutions
+@@ -227,59 +227,5 @@
+     return result.stdout.strip()
  
  def get_host_distro_major_version(repository_ctx):
 -    _DISTRO_PATTERN_MAP = {
@@ -12,15 +10,18 @@ index beb4b85b..fb7719cb 100644
 -        "Ubuntu 22*": "ubuntu22",
 -        "Pop!_OS 22*": "ubuntu22",
 -        "Ubuntu 24*": "ubuntu24",
+-        "Ubuntu 26*": "ubuntu26",
 -        "Amazon Linux 2": "amazon_linux_2",
 -        "Amazon Linux 2023": "amazon_linux_2023",
 -        "Debian GNU/Linux 10": "debian10",
 -        "Debian GNU/Linux 12": "debian12",
+-        "Debian GNU/Linux 13": "debian13",
 -        "Red Hat Enterprise Linux 8*": "rhel8",
 -        "Red Hat Enterprise Linux 9*": "rhel9",
 -        "Red Hat Enterprise Linux 10*": "rhel10",
 -        "Fedora*": "rhel10",
 -        "SLES 15*": "suse15",
+-        "SLES 16*": "suse16",
 -    }
 -
 -    if repository_ctx.os.name != "linux":
@@ -53,6 +54,10 @@ index beb4b85b..fb7719cb 100644
 -            if distro_str.startswith(prefix_suffix[0]) and distro_str.endswith(prefix_suffix[1]):
 -                return simplified_name
 -        elif distro_str == distro_pattern:
+-            if simplified_name == "amazon_linux_2023":
+-                minor = _get_amazon_linux_2023_minor_version(repository_ctx)
+-                if minor == "3":
+-                    return "amazon_linux_2023_3"
 -            return simplified_name
 -    return None
 +    # Override: Always return arch regardless
