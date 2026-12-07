@@ -4,7 +4,7 @@
 # Contributor: acxz <akashpatel2008 at yahoo dot com>
 _base=ray
 pkgname=python-${_base}
-pkgver=2.60.1
+pkgver=2.61.0
 pkgrel=1
 pkgdesc="A fast and simple framework for building and running distributed applications"
 arch=(x86_64)
@@ -52,7 +52,7 @@ source=(${_base}-${_base}-${pkgver}.tar.gz::${url}/archive/${_base}-${pkgver}.ta
   ray-jemalloc-patch-hook.patch
   dlmalloc-gcc16.patch
   ray-no-ci-pypi.patch)
-sha512sums=('e365eb67977823c57c4e493e4819b68d3bd39a5a67dd6609251f8c45c793e89a348e5152df251996e21b06ac39bea88b9c1ca76fb94586ca6ac187558cbe1818'
+sha512sums=('d84117ec2af45db57a4360e8f4efc7fc20821f355bc9098c543de1dfdc0c471744d6ebcc58181b1c12ca2525da421d94ef93a322fcbca18522353c81c6cdaa76'
             '96f356845327ab1d1b8147877d5f3d78c871bcda1ad28c099cfd4e3190ef74c3b8e9d97910d902fa0eb118954ad3c359fea122fa0d4e6e8108c0ec221808f351'
             'e156fdedc0775be785ed7651b83916f6c502eeb07e98a638340923299b2cab7826fc78da2916280a98b042a9294af6bf74b54b01c1838d899a2ca75b0eb74bda'
             '745718484e8932b6eddf29fdc2796a13e4c02c3d4a17b0f27bfb61f35622fbf4eadefc235fc8a6d9229c19bd41c6960bb6506f548f2e5b686b9eb95e91532310'
