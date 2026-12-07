@@ -7,7 +7,7 @@
 # Contributor: Alex Branham <branham@utexas.edu>
 
 _pkgname=openssl
-_pkgver=2.6.0
+_pkgver=3.0.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -35,8 +35,8 @@ optdepends=(
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('4c90a780fe0e9d65448a28a06568dbd0')
-b2sums=('b181a881ed47c180c1c0c40862e65fc2e7de14e7fab8994ae43c024fe463e1653826ab2146ad9175e075d91a3c379f91c58862713966dc73e0d7da623441f24f')
+md5sums=('e3c047131c310274ba5e439668a8b44b')
+b2sums=('0177955bb041aa121b30d8f50943c74a0f21a2690b200fd7d391eeab8026c43a238bdfac49f1736b8f95e5e196ef0a0125918eddf31d85b7bbd86c8c95a8c86f')
 
 build() {
   mkdir build
