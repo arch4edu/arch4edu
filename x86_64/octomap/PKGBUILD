@@ -6,7 +6,7 @@
 
 pkgname=octomap
 pkgver=2.0.1
-pkgrel=2
+pkgrel=3
 pkgdesc="Efficient probabilistic 3D mapping framework based on octrees"
 arch=('i686' 'x86_64')
 url="https://octomap.github.io/"
@@ -15,7 +15,6 @@ depends=()
 makedepends=('cmake')
 provides=('octomap')
 conflicts=('octomap-git')
-options=('staticlibs')
 source=("${pkgname}-${pkgver}.tar.gz"::"https://github.com/OctoMap/octomap/archive/v${pkgver}.tar.gz")
 sha256sums=('b3bbadf9ee9f05792d08f626dd0e784489fdad662eb2fbf311683241706bf60f')
 
@@ -29,7 +28,8 @@ build() {
   cmake -B ${_builddir} -S "${pkgname}-${pkgver}/octomap" \
     -DCMAKE_BUILD_TYPE='None' \
     -DCMAKE_INSTALL_PREFIX=/usr \
-    -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON
+    -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON \
+    -DBUILD_SHARED_LIBS=ON
 
   cmake --build ${_builddir}
 }
