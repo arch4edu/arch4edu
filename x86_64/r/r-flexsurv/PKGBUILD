@@ -1,10 +1,10 @@
 # Maintainer: Pekka Ristola <pekkarr [at] protonmail [dot] com>
 
 _pkgname=flexsurv
-_pkgver=2.3.2
+_pkgver=2.4.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
-pkgrel=2
+pkgrel=1
 pkgdesc="Flexible Parametric Survival and Multi-State Models"
 arch=(x86_64)
 url="https://cran.r-project.org/package=$_pkgname"
@@ -52,8 +52,8 @@ optdepends=(
   r-th.data
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('b46668f4d46554e6dc90fd6a0bb54f7f')
-b2sums=('637ec54e4f0fbc249c9e355b59f86782a831a4d7603aa25af8ab460fca26a82f2b2efa45ebf34e85108901f419275a698aee6c22355f20012b8565c1ad8fb7b9')
+md5sums=('277b91cd94d10246de702fb345cf1c9c')
+b2sums=('bf6d11e31ae0712f5a6a329fe53e970063b85df38ceb4a030d2f8f378dc9fefe36d4e47abc5b595bb0f1224c2b5d5567f5566e6d8a76334cacd627212df025cb')
 
 build() {
   mkdir build
