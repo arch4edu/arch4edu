@@ -13,7 +13,7 @@
 # Adapted to mkl by Simone Riva
 _base=numpy
 pkgname=python-${_base}-mkl
-pkgver=2.5.5
+pkgver=2.6.0rc1
 pkgrel=1
 pkgdesc="Scientific tools for Python, compiled with Intel MKL"
 arch=(x86_64)
@@ -33,7 +33,7 @@ source=(git+https://github.com/${_base}/${_base}.git?signed#tag=v${pkgver}
         ${_base}-svml::git+https://github.com/${_base}/SVML.git
         ${_base}-pythoncapi-compat::git+https://github.com/python/pythoncapi-compat)
 validpgpkeys=('53A0E5283F05E29D7129149E679F228377C5247B') # Charles Harris (Logan) <charlesr.harris@gmail.com>
-sha512sums=('7cd15ae161b99f0d2a940c561e6ed34d12d6164156fde29197e4e19d79609adb0f6e20f08fbc0869b0e5d3b2455ba1d80b420554980c3c06bf68a3d136f43854'
+sha512sums=('dfdd00aa9a9d3558babf16d5dafd3ed7028eb4e16012db0fe28f9bd1c06db17067f4c2614a297b09e1f8a203ebb1697feccac9eb00ad396993b637fcc754ef73'
             'SKIP'
             'SKIP'
             'SKIP'
