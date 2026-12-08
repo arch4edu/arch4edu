@@ -2,6 +2,7 @@ nvchecker:
   - source: aur
     aur: openfoam-org
   - alias: boost
+  - alias: protobuf
 depends:
   - x86_64/parmetis-git
   - x86_64/zoltan
