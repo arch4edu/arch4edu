@@ -3,7 +3,7 @@
 
 _pkgname=lucene
 pkgname=apache-$_pkgname
-pkgver=10.6.0
+pkgver=10.6.1
 pkgrel=1
 pkgdesc="Apache Lucene is a high-performance, full-featured text search engine library written entirely in Java."
 arch=('any')
@@ -11,7 +11,7 @@ url="https://lucene.apache.org/"
 license=('Apache')
 depends=('java-runtime')
 source=("https://downloads.apache.org/$_pkgname/java/$pkgver/$_pkgname-$pkgver.tgz")
-sha256sums=('671d68798e08389de1e0e1534d9c504caba48cdc50f860ef7dccc50fdf8bfec2')
+sha256sums=('70e0cf711d26879c73f9eb24792cd6636b792599c809176c285dc5efb8112194')
 
 package() {
 	cd "${srcdir}/$_pkgname-$pkgver"
