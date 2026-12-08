@@ -1,7 +1,7 @@
 # Maintainer: Adityarup Laha <me@adityaruplaha.me>
 
 _pkgname=marquee
-_pkgver=1.4.0
+_pkgver=1.4.1
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -36,8 +36,8 @@ optdepends=(
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('3c87e45ca0e0bd44987bdfa9bc63b2d4')
-b2sums=('191f60e8ca73244c4c2b8afabf3c6db25ff37189c84e98cd7d6b83f7f6a93f5b24dc9b64653ee17eb96d4ac3ba36629b29e5157e7266c26096c787c345cbfa98')
+md5sums=('cf3cacee2cd84beb502e437cef621d8b')
+b2sums=('d1f2183b821552d29817ab8ff00018cd312b683f91589f49ea24b9e2d2a97e6b9e515deaab49fc362be63a269f4bf7aa0dd07b8d4bb0c88fe74c4b421e16b624')
 
 build() {
   mkdir build
