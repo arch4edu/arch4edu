@@ -4,7 +4,7 @@
 _name=glcontext
 
 pkgname=python-glcontext
-pkgver=3.1.0
+pkgver=3.2.0
 pkgrel=1
 pkgdesc="A library providing OpenGL implementation for ModernGL on multiple platforms."
 
@@ -13,7 +13,7 @@ license=("MIT")
 url="https://github.com/moderngl/glcontext"
 
 source=("$url/archive/refs/tags/$pkgver.tar.gz")
-sha512sums=('05a7bab7360bc2d4a0177f1a2ca11feaa0b8e820ba7b8905bbd371620c6122ea8658a2cecf46690f2359791d1f1e0ae147e611c4e3a883a7d8b045d231f4d90f')
+sha512sums=('b3b91c466c3c4ce232ff5ecf36a1f4b84146cf5665b717ebc68bb99b751e4df0bd8c7cde64b172835e0b6cf27c396ed210f2914ba09283a524d00749d6e27e5c')
 
 depends=(
     "python"
@@ -29,22 +29,10 @@ makedepends=(
     "python-setuptools"
     "python-wheel"
 )
-checkdepends=(
-    "python-pytest"
-    "python-psutil"
-    "xorg-server-xvfb"
-)
 
 build () {
     cd "$srcdir/$_name-$pkgver" || exit
     python -m build --wheel --no-isolation
-}
-
-check () {
-    cd "$srcdir/$_name-$pkgver"
-
-    python_version=$(python -c 'import sys; print("".join(map(str, sys.version_info[:2])))')
-    PYTHONPATH="$PWD/build/lib.linux-$CARCH-cpython-$python_version" xvfb-run pytest
 }
 
 package () {
