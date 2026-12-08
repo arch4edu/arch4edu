@@ -2,7 +2,7 @@
 _base=trame-client
 pkgname=python-${_base}
 pkgdesc="Internal client of trame"
-pkgver=4.1.4
+pkgver=4.1.5
 pkgrel=1
 arch=(any)
 url="https://github.com/Kitware/${_base}"
@@ -11,7 +11,7 @@ depends=(python-trame-common)
 makedepends=(python-build python-installer python-hatchling nodejs npm)
 checkdepends=(python-pytest-xprocess python-pillow python-pixelmatch python-playwright)
 source=(${_base}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz)
-sha512sums=('20fa372e7214f3f6bc4ce29ce508d03f4663fa9f3396d95e3f2f48315404b24912e7c647ca75f2e574b7372fc0292a15fb3f0ae36d94abf480e200201fb049f1')
+sha512sums=('993863deffcbfcbbf05c0e6b128084dc52fb592a40afda3d6fff8b9cfa4745fce4c5d5f527e6d52913be97f94e975eabd95312af75253fa4eb74985c79d4a9c2')
 
 build() {
   cd ${srcdir}/${_base}-${pkgver}/vue2-app
