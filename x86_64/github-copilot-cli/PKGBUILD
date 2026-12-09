@@ -6,7 +6,7 @@ _npmmodule=@github/copilot
 pkgname=github-copilot-cli
 _pkgexec=copilot
 
-pkgver=1.0.122
+pkgver=1.0.123
 pkgrel=1
 
 pkgdesc="GitHub Copilot CLI brings the power of Copilot coding agent directly to your terminal."
@@ -30,8 +30,8 @@ source=("https://registry.npmjs.org/${_npmmodule}/-/copilot-${pkgver}.tgz"
 		"CHANGELOG-${pkgver}.md::${_urlraw}/changelog.md")
 noextract=("copilot-${pkgver}.tgz")
 
-b2sums=('9c5aaac23acf85222ca28b2f89a49ff804050368c45374ecf7c6748d46054c15e7b2c8232c46d70f36c8452ea8c504d66b6f45750438a3591de1756ea04b57f4'
-        '98d916c288fb9138df00d98d7527f85e0461c14e4cb9a83537f4eff3d63e78ca4299172e32da398f8e9552d87815cb30a7a856d195fa15c637d96068baf8213b')
+b2sums=('8cdbe0e6b486257acdba07bdd080f2b84ce86a37b990291aecda41dc2ceb8637678e04f25877dba32051924fb57ed6946be7ac632094efcad2e028478bb2926f'
+        '59db7290892d944cb09bed31cd4ce63bc7650789cd1a0be138b2f50f88af9fe5f832b8546f9b088a3f51a55eaf6681038ba1c05cf5dbcc58517126e887fa85b8')
 
 # Document: https://wiki.archlinux.org/title/Node.js_package_guidelines
 package() {
