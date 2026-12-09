@@ -1,7 +1,7 @@
 # Maintainer: Iyán Méndez Veiga <me (at) iyanmv (dot) com>
 _pkgname=qiskit
 pkgname=python-${_pkgname}
-pkgver=2.6.2
+pkgver=2.6.3
 pkgrel=1
 epoch=1
 pkgdesc="An open-source SDK for working with (IBM) quantum computers"
@@ -54,7 +54,7 @@ checkdepends=(
 )
 provides=(libqiskit.so)
 source=($_pkgname::git+https://github.com/Qiskit/$_pkgname#tag=$pkgver)
-b2sums=('216367d161083b5910fc98ed5d81b3522a5940b0d55bc294809f013c7f248e151bbe422fdba9ee7269a40cb818bec20fea158c8786eeeaf5a1820f55d1bcc495')
+b2sums=('a949dc7167d342d5b3f04c7c262a72baf177559b9a64b174c8222a6ea3a98674597b1d89d35fe534e89820be480adadfc45131e1d8cf9ea9539592d07f873acc')
 
 build() {
     cd $_pkgname
