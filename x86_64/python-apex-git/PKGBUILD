@@ -3,7 +3,7 @@
 
 pkgname=python-apex-git
 _pkgname=apex
-pkgver=26.09.r2.g4db54036
+pkgver=26.09.r4.gdd26d1c2
 pkgrel=1
 pkgdesc="A PyTorch Extension: Tools for easy mixed precision and distributed training in Pytorch"
 arch=('x86_64')
