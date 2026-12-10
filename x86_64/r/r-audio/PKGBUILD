@@ -1,6 +1,6 @@
 # Maintainer: Jingbei Li <i@jingbei.li>
 _cranname=audio
-_pkgver=0.1-12
+_pkgver=0.1-13
 pkgname=r-audio
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -22,4 +22,4 @@ package() {
   cp -a --no-preserve=ownership "${_cranname}" "${pkgdir}/usr/lib/R/library"
   install -Dm644 "${_cranname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }
-sha256sums=('bb358725f8758544202ca0da897f773848c9d2440ce2dbcfc76c69e03cae508e')
+sha256sums=('089cd6c8c35866ec5077a5af2554ecba2f54746805ee5e873aa58edbe23f6221')
