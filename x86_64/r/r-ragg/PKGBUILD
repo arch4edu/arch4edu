@@ -2,7 +2,7 @@
 # Contributor: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=ragg
-_pkgver=1.5.2
+_pkgver=1.6.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -27,8 +27,8 @@ optdepends=(
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('3913bca155c1e59f2183657a08a30b63')
-b2sums=('f0bdbd40ecfc22fc4e860494d1fe77631f99095616936ddfa27c65adc1c8219363beaf1d8d64590e600134c1b5cf17525e3f4a157940cd037fba0d299516665e')
+md5sums=('0437c0af2b72c46b29185275bb302903')
+b2sums=('c1bd448f24b65ef8c112e438b187801ea9b665ae42cf2bed89e7d7d40ebbb29cb00d17ecf3ad82c36aa8799aebaec4e1e8588197483fe819048ff8acdbb565ff')
 
 build() {
   mkdir build
