@@ -11,8 +11,8 @@ _llvm_ver_maj=$(LC_ALL=C pacman -Si "llvm${_ver_clang:-}" | grep -Pom1 '^Version
 
 _pkgname="sourcetrail"
 pkgname="$_pkgname"
-pkgver=2026.6
-pkgrel=2
+pkgver=2026.10
+pkgrel=1
 pkgdesc='Interactive source explorer for C/C++ and Java'
 url="https://github.com/petermost/Sourcetrail"
 license=('GPL-3.0-only')
@@ -50,7 +50,7 @@ optdepends=(
 
 _pkgsrc="petermost.sourcetrail"
 source=("$_pkgsrc"::"git+$url.git#tag=$pkgver")
-sha256sums=('0c2f21e93427987f655d2b749afecf371062b29af644e044f667ac0e0a0b4184')
+sha256sums=('ce04e805adbfe54628223e0379948d3a198c65245a090e1c965f3735f0d7635e')
 
 prepare() {
   cd "$_pkgsrc"
