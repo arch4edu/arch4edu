@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Icon=ventoy
+Name=Ventoy
+Exec=ventoygui
+Terminal=false
+Hidden=false
+Categories=Utility
+Comment=Ventoy2Disk GUI
+# This is the same as ventoy.desktop except StartupWMClass is set
+# for the Qt GUI since the VentoyGUI binary launches the GUI
+# dymamically based on the value of $XDG_CURRENT_DESKTOP.
+# NoDisplay=true prevents duplicate menu entries.
+StartupWMClass=Ventoy2Disk.qt5
+NoDisplay=true
