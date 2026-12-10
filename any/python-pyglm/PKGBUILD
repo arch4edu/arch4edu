@@ -1,10 +1,11 @@
-# Maintainer: Michal Wojdyla < micwoj9292 at gmail dot com >
+# Maintainer: Neptunium93 < tymothe_billerey at fastmail dot fr >
+# Contributor: Michal Wojdyla < micwoj9292 at gmail dot com >
 # Contributor: Mubashshir <ahmubashshir@gmail.com>
 # from: pypi
 # what: PyGLM
 
 pkgname='python-pyglm'
-pkgver='2.8.4'
+pkgver='2.8.5'
 pkgrel=1
 pkgdesc="OpenGL Mathematics library for Python"
 url="https://github.com/Zuzu-Typ/PyGLM"
@@ -19,7 +20,7 @@ makedepends=(
 license=('Zlib')
 arch=('x86_64')
 source=("$pkgname::git+https://github.com/Zuzu-Typ/PyGLM.git#tag=$pkgver")
-sha256sums=('984aa98477e307bb5c715d214767e84b55548d8145cee6c8e12aafa32038abae')
+sha256sums=('34c557f7f910e5c4c3e61bd478ca9cc7b4ba8460067ffb1f8202f5439e921b57')
 
 build() {
 	cd "$srcdir/$pkgname"
