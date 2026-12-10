@@ -1,7 +1,7 @@
 # Maintainer: Jason Go <jasongo@jasongo.net>
 
 pkgname=kvrt-aarch64
-pkgver=24.0.6.0.202612070608
+pkgver=24.0.6.0.202612081354
 pkgrel=1
 pkgdesc='Kaspersky Virus Removal Tool - Runtime and Database Signature'
 arch=('aarch64')
@@ -22,7 +22,7 @@ prepare() {
 
   # Extract kvrt icon
   binwalk -M -q -e kvrt.run 2>/dev/null
-  mv $srcdir/extractions/kvrt*.run.extracted/*/decompressed.bin.extracted/*/bin/libKvrtGui.so.extracted/1F6FA5/image.png kvrt.png
+  find "$srcdir/extractions" -path "*libKvrtGui.so.extracted*" -name image.png -print -quit | xargs -r -I{} mv {} kvrt.png
   
   # Create .desktop file
   gendesk -f \
