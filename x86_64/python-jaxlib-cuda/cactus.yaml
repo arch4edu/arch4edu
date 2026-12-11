@@ -9,9 +9,10 @@ pre_build: |
   aur-pre-build
   git checkout HEAD -- system-cuda.patch
   patch -p1 -i system-cuda.patch
-  # XLA's genrule for embedded GPU specs shells out to xxd. Add it after
-  # patching: the helper appends to PKGBUILD and would shift the last hunk.
-  add makedepends tinyxxd
+  # XLA's genrule for embedded GPU specs shells out to xxd. The AUR PKGBUILD
+  # lists the virtual 'xxd' name, which pacman would resolve to gvim (conflicting
+  # with our lightweight provider); pin tinyxxd instead.
+  sed -i "s/^\( *\)'xxd'$/\1'tinyxxd'/" PKGBUILD
   # Honour the builder's CPU count instead of the hardcoded upstream value.
   sed -i "s/^build --jobs=.*/build --jobs=$(nproc)/; s/^build --local_resources=cpu=.*/build --local_resources=cpu=$(nproc)/" bazelrc.sh
 post_build: aur-post-build
