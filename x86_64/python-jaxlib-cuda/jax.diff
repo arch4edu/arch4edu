@@ -1,5 +1,5 @@
---- a/jaxlib/cuda/BUILD	2026-02-07 16:54:55.357216204 +0300
-+++ b/jaxlib/cuda/BUILD	2026-02-07 16:55:32.146889315 +0300
+--- a/jaxlib/cuda/BUILD
++++ b/jaxlib/cuda/BUILD
 @@ -76,6 +76,8 @@
      name = "cuda_make_batch_pointers",
      srcs = ["//jaxlib/gpu:make_batch_pointers.cu.cc"],
@@ -9,7 +9,7 @@
      deps = [
          ":cuda_vendor",
          "@local_config_cuda//cuda:cuda_headers",
-@@ -288,6 +290,8 @@
+@@ -284,6 +286,8 @@
      ],
      hdrs = ["//jaxlib/gpu:linalg_kernels.h"],
      features = ["-use_header_modules"],
@@ -18,7 +18,7 @@
      deps = [
          ":cuda_blas_handle_pool",
          ":cuda_gpu_kernel_helpers",
-@@ -305,6 +309,8 @@
+@@ -301,6 +305,8 @@
      name = "cuda_linalg_kernels_impl",
      srcs = ["//jaxlib/gpu:linalg_kernels.cu.cc"],
      hdrs = ["//jaxlib/gpu:linalg_kernels.h"],
@@ -27,7 +27,7 @@
      deps = [
          ":cuda_gpu_kernel_helpers",
          ":cuda_vendor",
-@@ -359,6 +365,8 @@
+@@ -360,6 +366,8 @@
          "//jaxlib/gpu:prng_kernels.cu.cc",
      ],
      hdrs = ["//jaxlib/gpu:prng_kernels.h"],
