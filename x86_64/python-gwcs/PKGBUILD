@@ -3,7 +3,7 @@
 pkgbase=python-gwcs
 _pyname=${pkgbase#python-}
 pkgname=("python-${_pyname}")
-pkgver=1.0.3
+pkgver=1.0.4
 pkgrel=1
 pkgdesc="A python package for managing the World Coordinate System (WCS) of astronomical data"
 arch=('any')
@@ -20,7 +20,7 @@ checkdepends=('python-pytest-doctestplus'
               'python-asdf_wcs_schemas')
 #             'python-typeguard'
 source=("https://files.pythonhosted.org/packages/source/${_pyname:0:1}/${_pyname}/${_pyname}-${pkgver}.tar.gz")
-md5sums=('0437ae2bf1f6e4f6776185f328b14b33')
+md5sums=('2dccc3e12a5d6f00bc64f26c10a7965e')
 
 get_pyinfo() {
     [[ $1 == "site" ]] && python -c "import site; print(site.getsitepackages()[0])" || \
@@ -36,13 +36,17 @@ build() {
 check() {
     cd ${srcdir}/${_pyname}-${pkgver}
 
+    pytest || warning "Tests failed" #\
     # deselect test needs downloading
-    pytest \
-        --deselect=gwcs/tests/test_wcs.py::test_spatial_spectral_stoke || warning "Tests failed" # -vv -l -ra --color=yes -o console_output_style=count -p xdist -n 4 #
+#       --deselect=gwcs/tests/test_wcs.py::test_spatial_spectral_stoke || warning "Tests failed" # -vv -l -ra --color=yes -o console_output_style=count -p xdist -n 4 #
 }
 
 package_python-gwcs() {
-    depends=('python>=3.11' 'python-scipy>=1.14.1' 'python-astropy>=6.0' 'python-asdf>=3.3.0' 'python-asdf_wcs_schemas>=0.5.0' 'python-asdf-astropy>=0.8.0')
+    depends=('python>=3.12'
+             'python-scipy>=1.14.1'
+             'python-astropy>=6.0' 'python-asdf>=4.0.0'
+             'python-asdf_wcs_schemas>=0.5.0'
+             'python-asdf-astropy>=0.8.0')
     optdepends=('python-gwcs-doc: Documentation for Python-GWCS')
     cd ${srcdir}/${_pyname}-${pkgver}
 
