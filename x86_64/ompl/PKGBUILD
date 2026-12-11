@@ -3,7 +3,7 @@
 # Contributor: Sven Schneider <archlinux.sandmann@googlemail.com>
 
 pkgname=ompl
-pkgver=2.0.2
+pkgver=2.0.3
 pkgrel=1
 pkgdesc="The Open Motion Planning Library (OMPL) consists of many state-of-the-art sampling-based motion planning algorithms"
 arch=('i686' 'x86_64')
@@ -20,7 +20,7 @@ optdepends=('ode: Plan using the Open Dynamics Engine'
             'flann: Additional nearest-neighbor query backend'
             'r: Running Planner Arena locally')
 source=(https://github.com/ompl/ompl/archive/${pkgver}.tar.gz)
-sha512sums=('21e6e1bbc679f548aa11fa27fd9e4683ed6227849da8dcc7cae8dc912e807374f0e990d3435bcbb8c4c212196f6aecbf400b4546ad2b190cac461cd3b44bee8c')
+sha512sums=('93f1e07fbbb6cb9279060492ef1e03079db40ae2cedf76fe5860c129793337fb1b2b17c872eb579eedacb898daa506838f59bc318b1a673269a076f3dfa32595')
 
 build() {
   cd "${srcdir}/${pkgname}-${pkgver}"
