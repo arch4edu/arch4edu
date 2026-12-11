@@ -4,10 +4,10 @@
 
 _pkgname=github-actions
 pkgname=${_pkgname}-bin
-pkgver=2.338.2
+pkgver=2.339.0
 pkgrel=1
 pkgdesc='GitHub Actions self-hosted runner tools.'
-arch=('x86_64' 'armv6h' 'armv7h' 'aarch64')
+arch=('x86_64' 'aarch64')
 url='https://github.com/actions/runner'
 license=('MIT')
 
@@ -22,29 +22,16 @@ source=(
        "https://github.com/actions/runner/releases/download/v$pkgver/actions-runner-linux-x64-$pkgver.tar.gz"
        ${_common_source[@]}
 )
-source_armv6h=(
-       "https://github.com/actions/runner/releases/download/v$pkgver/actions-runner-linux-arm-$pkgver.tar.gz"
-       ${_common_source[@]}
-)
-source_armv7h=(${source_armv6h[@]})
 source_aarch64=(
        "https://github.com/actions/runner/releases/download/v$pkgver/actions-runner-linux-arm64-$pkgver.tar.gz"
        ${_common_source[@]}
 )
 
-sha512sums=('7f6d53427e40f75498d6430cc5352b306e80a4133458472ed02fc034927beb3c97bc5c0616d9e4fedb91cc4148af2cc9529103a94207ab0a69c55cdbcca465fe'
+sha512sums=('6e9e02ee76ef96afb419abb32a597c4496f3ac56440f39ba557f69e52edf257fbf19b6e60050dfbf0c96d8d3c71023df3bfab641c3a06f62a82f7aef66c64957'
             'f1a27a72e040072eed627f3a1e802502b00a167faf9b10b92de7d867e826b31b6b5810bc10b638a4526c98165d4b28abf056aea20471afe83d61bcdd0e248c3c'
             '15136f3256028f47ec246f7aa0b95a84c948073f236944322db4a891598423d68d737f09986393bd531dabbf53f44bdcab1519c1dd2bc4e36102580fdcd3e22b'
             '49329a3c65987f7bb219100b41deb33fcbc64f5e6424c4e31d580e2fbd408545d2d4a990c5511a3625250bd37ad7d13496cfd152ffd20de04fd24250242088d4')
-sha512sums_armv6h=('4950ad3c910246296271f7c8d7bd901be0856e7da5f91093ef7fc6b7fad231197ecd948848138aad237a835e0e783697f2c9ccc1e80fd8b4125c7689e8c66dfd'
-                   'f1a27a72e040072eed627f3a1e802502b00a167faf9b10b92de7d867e826b31b6b5810bc10b638a4526c98165d4b28abf056aea20471afe83d61bcdd0e248c3c'
-                   '15136f3256028f47ec246f7aa0b95a84c948073f236944322db4a891598423d68d737f09986393bd531dabbf53f44bdcab1519c1dd2bc4e36102580fdcd3e22b'
-                   '49329a3c65987f7bb219100b41deb33fcbc64f5e6424c4e31d580e2fbd408545d2d4a990c5511a3625250bd37ad7d13496cfd152ffd20de04fd24250242088d4')
-sha512sums_armv7h=('4950ad3c910246296271f7c8d7bd901be0856e7da5f91093ef7fc6b7fad231197ecd948848138aad237a835e0e783697f2c9ccc1e80fd8b4125c7689e8c66dfd'
-                   'f1a27a72e040072eed627f3a1e802502b00a167faf9b10b92de7d867e826b31b6b5810bc10b638a4526c98165d4b28abf056aea20471afe83d61bcdd0e248c3c'
-                   '15136f3256028f47ec246f7aa0b95a84c948073f236944322db4a891598423d68d737f09986393bd531dabbf53f44bdcab1519c1dd2bc4e36102580fdcd3e22b'
-                   '49329a3c65987f7bb219100b41deb33fcbc64f5e6424c4e31d580e2fbd408545d2d4a990c5511a3625250bd37ad7d13496cfd152ffd20de04fd24250242088d4')
-sha512sums_aarch64=('d4a46baf6222cedbb23d224a8be60f11a5eaaafc1817cfd85d48110b468d31a4c8a7665cff3676919eac2f2997130fe5fb3e4455e57f345857b46db30cd77147'
+sha512sums_aarch64=('bd4af76cb1e55ca6178244715fab5516f97d97e61642a44985b8f3a50fd096d9bdeae864e1a6096a3df79d4f89d52b7b6cbd099613dd047897f76d75981a20d2'
                     'f1a27a72e040072eed627f3a1e802502b00a167faf9b10b92de7d867e826b31b6b5810bc10b638a4526c98165d4b28abf056aea20471afe83d61bcdd0e248c3c'
                     '15136f3256028f47ec246f7aa0b95a84c948073f236944322db4a891598423d68d737f09986393bd531dabbf53f44bdcab1519c1dd2bc4e36102580fdcd3e22b'
                     '49329a3c65987f7bb219100b41deb33fcbc64f5e6424c4e31d580e2fbd408545d2d4a990c5511a3625250bd37ad7d13496cfd152ffd20de04fd24250242088d4')
