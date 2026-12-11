@@ -16,6 +16,10 @@ pre_build: |
 
   prepare() {
       sed -i 's/-std=c++11/-std=c++14/g' "$srcdir/$_dir/CMakeModules/CompilerSettings.cmake" "$srcdir/$_dir/CMakeLists.txt"
+      # OctoMap 2.0 exports only the namespaced octomap::octomap target (QGIS-style fix from fcl PR #672);
+      # without it liboctomath is dropped and tests hit undefined OcTree symbols.
+      sed -i 's/^if(TARGET octomap)$/if(TARGET octomap::octomap OR TARGET octomap)/' "$srcdir/$_dir/CMakeLists.txt"
+      sed -i 's|^  if(TARGET octomap)$|  if(TARGET octomap::octomap)\n    target_link_libraries(${PROJECT_NAME} PUBLIC octomap::octomap)\n  elseif(TARGET octomap)|' "$srcdir/$_dir/src/CMakeLists.txt"
       while IFS= read -r -d '' header; do
           grep -qE '#include <(cassert|assert.h)>' "$header" || sed -i '0,/^#include /s//#include <cassert>\n&/' "$header"
       done < <(grep -rIlZE '(^|[^[:alnum:]_])assert[[:space:]]*\(' "$srcdir/$_dir/include")
