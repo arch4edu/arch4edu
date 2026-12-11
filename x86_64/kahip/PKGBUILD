@@ -3,8 +3,8 @@
 
 _name=KaHIP
 pkgname=${_name,,}
-pkgver=3.30
-pkgrel=2
+pkgver=3.32
+pkgrel=1
 pkgdesc="Karlsruhe HIGH Quality Partitioning"
 arch=('x86_64')
 url="https://github.com/KaHIP/KaHIP"
@@ -20,13 +20,11 @@ depends=('python'
 makedepends=('cmake'
              'gcc-fortran'
              'pybind11')
-options=(!lto)
+options=('!lto')
 source=("$_name-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
-        "fix-out-of-bounds.patch"
-        "fix-prefetch.patch")
-sha256sums=('9fe214ba2978951fdc75b3f4f2dc944e3279bb1ddeac32ae097121310b1c5c51'
-            '03250c9f51c4e6391d19549263a7a501d264c5c032a8ce35dab49ea599ec65d8'
-            '78492503be743a72f1a4aae7d3f913ae8f6247e1641e16b8b3fa5fd6b872f2cd')
+        "fix-out-of-bounds.patch")
+sha256sums=('94926d2de179ddbb403754dc44da16196c28691a80ecf253401202d0ff5740be'
+            '03250c9f51c4e6391d19549263a7a501d264c5c032a8ce35dab49ea599ec65d8')
 
 prepare() {
   cd "$_name-$pkgver"
@@ -34,8 +32,6 @@ prepare() {
   # compute_fill() (node_ordering, fast_node_ordering) and
   # maxNodeHeap::changeKey()/deleteNode() on nodes no longer queued (node separators)
   patch -Np1 -i ../fix-out-of-bounds.patch
-  # ParHIP fails to build with libstdc++ 16: the fallback ordered_edge_map lacks prefetch(), fixed upstream in KaHIP/KaHIP@bab6e0c
-  patch -Np1 -i ../fix-prefetch.patch
 }
 
 build() {
