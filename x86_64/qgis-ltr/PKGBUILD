@@ -12,7 +12,7 @@
 
 _pkgname=qgis
 pkgname="$_pkgname"-ltr
-pkgver=3.44.15
+pkgver=3.44.16
 pkgrel=1
 pkgdesc='Geographic Information System (GIS); Long Term Release'
 arch=(x86_64)
@@ -85,12 +85,16 @@ provides=("$_pkgname=$pkgver")
 conflicts=("$_pkgname")
 source=("$url/downloads/$_pkgname-$pkgver.tar.bz2"
         https://github.com/JanCaha/QGIS/commit/67af3cdf8bfd8c482c718beb1452ac7dc0d3bd0c.patch)
-sha256sums=('1b508175a27272c68ca0f71f27d2b14711ab47b8ee2c003b56e36138420a75bc'
+sha256sums=('269b760583d52d980fd334aa2dfa367d9e8c3fa2a86903107e4db851edcf3d9f'
             '9cc3cc824792d5a3ede3ff499b77c81241a5451952c6e9ae8104c02b37737827')
 
 prepare() {
   cd "$_pkgname-$pkgver"
   patch -p1 -i "$srcdir/67af3cdf8bfd8c482c718beb1452ac7dc0d3bd0c.patch"
+  sed -i '/set(SIP_DISABLE_FEATURES ${SIP_DISABLE_FEATURES} ARM)/a set(SIP_DISABLE_FEATURES ${SIP_DISABLE_FEATURES} SIP_NEEDS_CONVERSION_QMAP_INT_INT)' python/CMakeLists.txt
+  sed -i '/^%Feature PYQT6$/a %Feature SIP_NEEDS_CONVERSION_QMAP_INT_INT' python/PyQt6/core/core.sip.in
+  sed -i '/^template<TYPE1, TYPE2>$/i %End' python/PyQt6/core/conversions.sip
+  sed -i '/^%MappedType QMap<int, int>$/i %If (SIP_NEEDS_CONVERSION_QMAP_INT_INT)' python/PyQt6/core/conversions.sip
   sed -i 's#%MappedType std::unique_ptr< TYPE > /NoRelease,#%MappedType std::unique_ptr< TYPE > /Movable,NoRelease,#' python/PyQt6/core/conversions.sip
   sed -i '/QTEST_DISABLE_KEYPAD_NAVIGATION/d' src/test/qgstest.h
 }
