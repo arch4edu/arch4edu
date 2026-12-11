@@ -5,6 +5,11 @@ nvchecker:
 depends:
   - x86_64/python-jaxlib
 build_prefix: extra-x86_64
+# The full bazel build exceeds a single GitHub-hosted job budget; the unsafe
+# builder persists /cache between attempts so bazel resumes where it stopped.
+group: GitHubActionsUnsafe
+use_cache: true
+makechrootpkg_args: -d /cache:/cache
 pre_build: |
   aur-pre-build
   git checkout HEAD -- system-cuda.patch
@@ -15,4 +20,7 @@ pre_build: |
   sed -i "s/^\( *\)'xxd'$/\1'tinyxxd'/" PKGBUILD
   # Honour the builder's CPU count instead of the hardcoded upstream value.
   sed -i "s/^build --jobs=.*/build --jobs=$(nproc)/; s/^build --local_resources=cpu=.*/build --local_resources=cpu=$(nproc)/" bazelrc.sh
+  # Persist bazel caches on the mounted /cache volume across cache-backed attempts.
+  echo 'build --disk_cache=/cache/bazel' >> bazelrc.sh
+  echo 'build --repository_cache=/cache/bazel-repo' >> bazelrc.sh
 post_build: aur-post-build
