@@ -1,6 +1,6 @@
 # Maintainer: Jingbei Li <i@jingbei.li>
 _cranname=SimDesign
-_pkgver=2.28
+_pkgver=2.29
 pkgname=r-simdesign
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -21,4 +21,4 @@ package() {
   install -dm0755 "${pkgdir}/usr/lib/R/library"
   cp -a --no-preserve=ownership "${_cranname}" "${pkgdir}/usr/lib/R/library"
 }
-sha256sums=('b5343bd0543ffe5b873a003437cc323c8bbe9419ae7a7e12f7f1123cf203e9f9')
+sha256sums=('d920afece3e816585803b06ade23e5f75f4d858f979325d6337117dc2be7bd85')
