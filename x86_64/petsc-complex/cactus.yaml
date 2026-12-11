@@ -1,6 +1,7 @@
 nvchecker:
   - source: aur
     aur:
+  - alias: pastix
 depends:
   - x86_64/mumps
   - x86_64/parmetis-git
