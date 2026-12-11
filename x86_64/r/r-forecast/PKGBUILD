@@ -1,9 +1,9 @@
 # Maintainer: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=forecast
-_pkgver=9.0.2
+_pkgver=9.1.0
 pkgname=r-${_pkgname,,}
-pkgver=9.0.2
+pkgver=9.1.0
 pkgrel=1
 pkgdesc='Forecasting Functions for Time Series and Linear Models'
 arch=('x86_64')
@@ -35,7 +35,7 @@ optdepends=(
   r-uroot
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('86dadffb846903b83fa6471d4e33d29e37435cc492641963a5b1daa925150653')
+sha256sums=('9b85a848485222a67d36dc0037d8e77c27dee5b07f25e85469f4172e3670856a')
 
 build() {
   R CMD INSTALL ${_pkgname}_${_pkgver}.tar.gz -l "${srcdir}"
