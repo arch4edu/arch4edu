@@ -1,8 +1,8 @@
 # Maintainer: oysstu <oysstu at gmail dot com>
 
 pkgname=gz-sim8
-pkgver=8.15.0
-pkgrel=2
+pkgver=8.16.0
+pkgrel=1
 _pkgmaj=${pkgver%%.*}
 _pkgbase=${pkgname::-${#_pkgmaj}}
 pkgdesc="Open source robotics simulator"
@@ -37,7 +37,7 @@ makedepends=(
   )
 provides=("${_pkgbase}=${_pkgmaj}")
 source=("https://github.com/gazebosim/${_pkgbase}/archive/${pkgname}_${pkgver}.tar.gz")
-sha256sums=('0547622b545948abb039b99c0277c5d51b6021bf3ddaa9e1a66f0b9c203eb8de')
+sha256sums=('7f300cf1c3b50e06d8a87f88a5629dbcc04cadc94ec0a21f4b2b7fe4c31de278')
 
 prepare() {
   cd "${_pkgbase}-${pkgname}_${pkgver}"
