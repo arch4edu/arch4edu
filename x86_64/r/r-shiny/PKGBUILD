@@ -3,7 +3,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=shiny
-_pkgver=1.15.0
+_pkgver=1.16.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -38,7 +38,6 @@ checkdepends=(
   r-coro
   r-future
   r-ggplot2
-  r-otelsdk
   r-testthat
   ttf-font
 )
@@ -64,8 +63,8 @@ optdepends=(
   r-yaml
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('944e93bbd58350e085f1c4b317c8e159')
-b2sums=('ffc3d635792e308c0515318a51d9364c978f5316ea1dcfa990bf012199611cd13f62c288e8afd04cfb1d9d1d2e8bc43bab2b3936456b490ca68982ab3070ea54')
+md5sums=('d06bfbe4279ec5185158400c998db57f')
+b2sums=('f53901eb2a1cd40892c1c55c7e3bbc14561ba237177615c746b19f28eccbbd2005ce3ee04a6fbe60aabd61822bf72b3a642233dfe45490b64a72d01e7db63612')
 
 build() {
   mkdir build
