@@ -9,7 +9,7 @@ pkgname=pi-hole-ftl
 _pkgname=FTL
 _servicename=pihole-FTL
 pkgver=6.9
-pkgrel=2
+pkgrel=3
 
 # Upstream release metadata, used to stamp the version into the binary.
 # Update both with every version bump.
@@ -34,14 +34,20 @@ backup=('etc/pihole/dhcp.leases')
 source=("$pkgname-v$pkgver.tar.gz::https://github.com/pi-hole/FTL/archive/v$pkgver.tar.gz"
         "$pkgname.tmpfile"
         "$pkgname.sysuser"
-        "$pkgname.service")
+        "$pkgname.service"
+        "cve-2026-149676.patch")
 sha256sums=('e7733980cbb5659e0a66046eb3e6832a639f60c639025b837d104a4931eb3bc2'
             '0feb4597a4afd9054553505d305b0feb7e1f6e1705b092561648ff37d0a2893c'
             'dd1d2a341e774d4e549373ae75604031b9af0ee44debcd71a89259d9110d2a77'
-            'b8e81784ff08d3df0dd2b78303be8e9e4f84e8f143443e2e1661d9fa47da1976')
+            'b8e81784ff08d3df0dd2b78303be8e9e4f84e8f143443e2e1661d9fa47da1976'
+            'd2d47c3345be970648fcaa98f2bf42dbe6b601ce7562ee1658f60ae4e430b54e')
 
 prepare() {
   cd "$srcdir"/"$_pkgname"-"$pkgver"
+  # CVE-2026-149676: race on the TCP worker to parent pipe in the embedded
+  # dnsmasq 2.93 (only reachable with dns.dnssec = true). Upstream dnsmasq
+  # commit 295d546. Drop once an FTL release contains it (pipe_hold_alarm).
+  patch -Np1 -i "$srcdir"/cve-2026-149676.patch
   # The "Update Gravity" API action hardcodes /usr/local/bin/pihole, but
   # pi-hole-core installs /usr/bin/pihole on Arch (web UI gravity update fails
   # with "server_error" otherwise).
