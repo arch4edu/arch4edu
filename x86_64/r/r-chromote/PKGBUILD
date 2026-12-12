@@ -1,6 +1,6 @@
 # Maintainer: Jingbei Li <i@jingbei.li>
 _cranname=chromote
-_pkgver=0.5.1
+_pkgver=0.6.0
 pkgname=r-chromote
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -22,4 +22,4 @@ package() {
   cp -a --no-preserve=ownership "${_cranname}" "${pkgdir}/usr/lib/R/library"
   install -Dm644 "${_cranname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }
-sha256sums=('b0caa76507a2dea3c524c84d99ca0ac77eb8b46b60adc02fbc80c67741b354b5')
+sha256sums=('f6c0b0772021cdf0dba598390cf5514a362e277db67fea74b8840538e953c60d')
