@@ -5,7 +5,7 @@
 
 pkgbase=rustdesk-appimage
 pkgname=(rustdesk-appimage)
-pkgver=1.5.3
+pkgver=1.5.5
 pkgrel=1
 pkgdesc="Yet another remote desktop software, written in Rust. Works out of the box, no configuration required."
 url="https://github.com/rustdesk/rustdesk"
@@ -20,8 +20,8 @@ optdepends=(
 options=('!strip')
 source_x86_64=("${pkgbase%-appimage}-${pkgver}-${pkgrel}-x86_64.AppImage::${url}/releases/download/${pkgver}/${pkgbase%-appimage}-${pkgver}-x86_64.AppImage")
 source_aarch64=("${pkgbase%-appimage}-${pkgver}-${pkgrel}-aarch64.AppImage::${url}/releases/download/${pkgver}/${pkgbase%-appimage}-${pkgver}-aarch64.AppImage")
-sha256sums_x86_64=('ff7fff208fed218fc9f895457a36cc2dd31fefbfae0461a27b54f3d391204506')
-sha256sums_aarch64=('924c8dee36cbd7873ba222979ea1e3274c5537c382321504edf1be824e7cde37')
+sha256sums_x86_64=('9ba9e4f84956ddbe72199876d2b14380eadef4c604a0e6d203367c0a91a46df3')
+sha256sums_aarch64=('41f31ea10069d0dc86a8bf12014d59525508ff4af98706ccf24785c37e0a6555')
 _install_path="/opt/appimages"
 
 prepare() {
