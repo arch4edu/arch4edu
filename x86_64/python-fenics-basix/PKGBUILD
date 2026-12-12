@@ -2,7 +2,7 @@
 _base=basix
 pkgname=python-fenics-${_base}
 pkgdesc="Basix Python interface"
-pkgver=0.11.0
+pkgver=0.12.0
 pkgrel=1
 arch=(x86_64)
 url="https://github.com/FEniCS/${_base}"
@@ -12,7 +12,7 @@ makedepends=(python-build python-installer python-scikit-build-core python-wheel
 checkdepends=(python-pytest python-fenics-ufl python-matplotlib python-numba python-scipy python-sympy)
 optdepends=('python-numba: for Numba helper function support')
 source=(${_base}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz)
-sha512sums=('2822efa94b43ce5e933861a596fd3ac251bb9e3622aada30890880d4096e119a1c992b5be8700741817b5d40e6d3786519c2f72180a085b4fa9b2bb8a2b5bf45')
+sha512sums=('2e94bd4c14ee125cb5914c54dbbf7b83b41421d3f742ec11769fbea6298e9e544c607fea031e5bf9da8ef13be89937a697e8b4f766646716afd60301055d6e6c')
 
 build() {
   cd ${_base}-${pkgver}/python
