@@ -6,7 +6,7 @@
 
 pkgbase=rustdesk-bin
 pkgname=(rustdesk-bin)
-pkgver=1.5.3
+pkgver=1.5.5
 pkgrel=1
 pkgdesc="Yet another remote desktop software, written in Rust. Works out of the box, no configuration required."
 url="https://github.com/rustdesk/rustdesk"
@@ -33,8 +33,8 @@ optdepends=(
 options=('!strip' '!lto' '!debug')
 source_x86_64=("${pkgbase%-bin}-${pkgver}-${pkgrel}-x86_64.pkg.tar.zst::$url/releases/download/${pkgver/_/-}/rustdesk-${pkgver/_/-}-0-x86_64.pkg.tar.zst")
 source_aarch64=("${pkgbase%-bin}-${pkgver}-${pkgrel}-aarch64.rpm::$url/releases/download/${pkgver/_/-}/rustdesk-${pkgver/_/-}-0.aarch64.rpm")
-sha256sums_x86_64=('e880bc2c3dfb5e22a4a9418945fbe963453f7579bc5692237f24cb59eb1a278f')
-sha256sums_aarch64=('a36cb8ff424896ffd10df9e9cd8d73b6a00a70128202ac2b550169ff84dd6868')
+sha256sums_x86_64=('f77ae8e958b41cc395b74c5f64536761e961cb19c421642fae3fd443045a3501')
+sha256sums_aarch64=('f2795deb6851b77a5df725252b938e71d3fed99d381772a8ddc0c56151acebb1')
 
 install=$pkgname.install
 
