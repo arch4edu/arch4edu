@@ -2,7 +2,7 @@
 _base=ufl
 pkgname=python-fenics-${_base}
 pkgdesc="UFL - Unified Form Language"
-pkgver=2026.2.1
+pkgver=2026.3.0
 pkgrel=1
 arch=(any)
 url="https://github.com/FEniCS/${_base}"
@@ -11,7 +11,7 @@ depends=(python-numpy)
 makedepends=(python-build python-installer python-setuptools python-wheel)
 checkdepends=(python-pytest)
 source=(${_base}-${pkgver}.tar.gz::${url}/archive/${pkgver}.tar.gz)
-sha512sums=('f71c80eda640091dc65bbee43a48d4e0c428af729b4edccb617bfc277696cfd7edd4c67b9bf81ad22052d7740a61f93434dbeec56ed8353195f062eea86cf607')
+sha512sums=('11fb2456fcec009dea3bb80be15185582f41407d5e49f8545a1729269d270353a7f86d8a8bed615abceac31899b146105329bfd3825256f292ddb1995750cb3c')
 provides=("python-${_base}")
 conflicts=("python-${_base}" "python-${_base}-git")
 
