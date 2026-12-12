@@ -3,7 +3,7 @@
 # Contributor: peippo <christoph+aur@christophfink.com>
 
 _pkgname=sf
-_pkgver=1.1-3
+_pkgver=1.1-4
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -73,10 +73,10 @@ optdepends=(
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz"
         "fix-tests.patch")
-md5sums=('fdb21b171be80feb727c4b1cebe7cfae'
-         '1f0ac4a99a8706821bc498b734be839f')
-b2sums=('c4ca055fc0281724b6733462ea212d5a3fb1948708053d89bf4c56b7d130cc252d9c4f4ba5591546c06aa1d3519a14a0acc340c1661f8f1c6bf34c1051a05cdc'
-        '988ca59b2da630b1c730865f95f4b2c1ce3a88ed67ce49823914ce50f3fe6972ae44a5cb28037cd043e753ec062ab9ec19a4f7f70c05042e010005afec20cb11')
+md5sums=('662ee1750f9f2990439fd830b5962760'
+         '37f10f32c139a6804e146a9f1f8da8c8')
+b2sums=('fc3a11a6a8c31cc524935017701db3d388e2dc957b695c6f2f6756921e556e4b6d784a48ff69017731b72cd7bf0679285e50b0c9ad691495c7233387bfb5759b'
+        'e069f6cbc12c5a9cd210fcd25c72d049d2224e992b4226da2aa6310907e2e4a5b0de8ee2aaa154188097fc14a8f5f99a68875316513bdd7ff905f1aaaef0191b')
 
 prepare() {
   # skip failing tests
