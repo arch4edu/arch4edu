@@ -2,7 +2,7 @@
 _base=ffcx
 pkgname=python-fenics-${_base}
 pkgdesc="The FEniCSx Form Compiler"
-pkgver=0.11.0
+pkgver=0.12.0
 pkgrel=1
 arch=(x86_64)
 url="https://github.com/FEniCS/${_base}"
@@ -13,7 +13,7 @@ checkdepends=(python-pytest python-numba python-pygraphviz python-sympy)
 optdepends=('python-numba: for Numba C signature for the UFCx support'
   'python-pygraphviz: utility to draw graph')
 source=(${_base}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz)
-sha512sums=('ab09aae0b0774101b6ceea78b81bb28639be95694d46e7ff21b84ee4bd3daf427554a869772f053206f3e62ae06dbb8fd5811c573e5962955fb4978cfb7a1f08')
+sha512sums=('9e1c126ece612aff5b04fd7c8f5b9991618998ba13bc88888c49ff018bbcfac6df5630af12da322be11c37d232b7fcc95a05e7e4322aa95cbc963cc15be75ec0')
 
 build() {
   cd ${_base}-${pkgver}
