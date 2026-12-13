@@ -11,5 +11,9 @@ depends:
   - x86_64/python-fenics-ffcx
 build_prefix: extra-x86_64
 makepkg_args: --nocheck
-pre_build: aur-pre-build
+pre_build: |
+  aur-pre-build
+  # CMake install already ships the demo sources under /usr/share/dolfinx/demo;
+  # the manual mv then fails with "Directory not empty".
+  sed -i '/^  mv .*\/cpp\/demo /d' PKGBUILD
 post_build: aur-post-build
