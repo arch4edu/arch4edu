@@ -6,40 +6,50 @@
 # Contributor: gborzi
 # Contributor: abenson
 # Contributor: Jakub Klinkovský <j.l.k cat gmx dog com>
-_base=METIS
-pkgname=${_base,,}
+# Maintainer: Mohamed Amine Zghal (medaminezghal) <medaminezghal at outlook dot com>
+
+_name=METIS
+pkgname=${_name,,}
 pkgver=5.2.1
-pkgrel=5
-arch=(x86_64)
+pkgrel=6
 pkgdesc="Serial Graph Partitioning and Fill-reducing Matrix Ordering"
-url="https://github.com/KarypisLab/${_base}"
-license=(Apache)
-depends=(glibc gklib)
-makedepends=(cmake)
+arch=('x86_64')
+url="https://github.com/KarypisLab/$_name"
+license=('Apache-2.0')
+depends=('glibc'
+         'gklib')
+makedepends=('cmake'
+             'git')
 options=(docs)
-source=(${_base}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz)
-sha512sums=('69127b7a777f9ba14cf399a7122000af9d6094a5f44be600a28384cfc0495c024fb0c6eab37c4473a5763ec1077cd9f30d9bcbb3c952462f6c9ead31c6b9e790')
+source=("$_name::git+$url.git#tag=v$pkgver")
+sha256sums=('8c6994fdb6d844f87f6e9405a133f303ed89a64eaecdffdba7c74992aa907a3c')
 
 prepare() {
-  cd ${_base}-${pkgver}
-  # Increase CMake version
-  sed -i 's/2.8/3.10/' CMakeLists.txt
-  echo "target_link_libraries(metis PUBLIC \"-lGKlib\")" >>"libmetis/CMakeLists.txt"
-  # Avoid crash with illegal instruction
-  sed -i 's|march=native|march=nocona|g' conf/gkbuild.cmake
+  cd "$srcdir"/$_name
+  # Increase the minimum CMake version
+  git cherry-pick -n 350931887dfc00c2e3cb7551c5abf30e0297126a
+  # Link libmetis to GKlib for shared library builds
+  git cherry-pick -n d35827857a71f0579b1d46e4c15935af3e4f8927
+  # Fix integer divide-by-zero in METIS_PartGraphKway when nparts==1
+  git cherry-pick -n 0f8c9af5a16d8990c34e4b278f05f2be74499057
+  # Fix off-by-one errors in CheckInputGraphWeights
+  git cherry-pick -n b08e28b2ee147489f152336c96f08e523f642afc
+  # Raise an error on over-partitioning instead of silently returning
+  git cherry-pick -n 80e661f039a38be900d36817c43a9c39f43e3b7e
 }
 
 build() {
-  cd ${_base}-${pkgver}
+  cd "$srcdir"/$_name
   make config \
     shared=1 \
     cc=gcc \
     prefix=/usr \
-    gklib_path=/usr
+    gklib_path=/usr \
+    valgrind=1
 }
 
 package() {
-  cd ${_base}-${pkgver}
-  make install DESTDIR="${pkgdir}"
-  install -Dm 644 LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}"
+  cd "$srcdir"/$_name
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
 }
