@@ -8,6 +8,7 @@ depends:
   - any/python-pytest-doctestplus
   - any/python-pytest-filter-subpackage
   - any/python-pytest-remotedata
+  - any/python-pytest-skip-slow
   - x86_64/python-pytest-openfiles
 build_prefix: extra-x86_64
 pre_build: aur-pre-build
