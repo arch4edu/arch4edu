@@ -2,12 +2,12 @@
 # Maintainer: sukanka <su975853527@gmail.com>
 
 _pkgname=BayesTools
-_pkgver=0.3.0
+_pkgver=0.5.0
 pkgname=r-${_pkgname,,}
-pkgver=0.3.0
+pkgver=0.5.0
 pkgrel=1
 pkgdesc='Tools for Bayesian Analyses'
-arch=('any')
+arch=('x86_64')
 url="https://cran.r-project.org/package=${_pkgname}"
 license=('GPL')
 depends=(
@@ -19,22 +19,32 @@ depends=(
   r-ggplot2
   r-mvtnorm
   r-rdpack
+  r-reformulas
+  r-rjags
   r-rlang
 )
 optdepends=(
   r-bayesfactor
+  r-brms
   r-covr
+  r-digest
   r-knitr
-  r-rjags
+  r-lme4
+  r-pkgload
+  r-r6
   r-rmarkdown
+  r-robma
   r-rstan
   r-runjags
   r-scales
   r-testthat
+  r-tibble
   r-vdiffr
+  r-waldo
+  r-withr
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('cec1c7cf7ad7ec39240ce98c79d427aa6e58e09ec92fe8bad15a218c6bc53942')
+sha256sums=('7d8311a43c8cbb14446c2dca11ce9e16daaa30aa69d989a2339b8269e0cb55f5')
 
 build() {
   R CMD INSTALL ${_pkgname}_${_pkgver}.tar.gz -l "${srcdir}"
