@@ -8,7 +8,7 @@
 
 _pack=signal
 pkgname=octave-$_pack
-pkgver=1.4.8
+pkgver=1.4.9
 pkgrel=1
 pkgdesc="Signal processing tools, including filtering, windowing and display functions."
 arch=(any)
@@ -23,7 +23,7 @@ install=$pkgname.install
 _archive=$_pack-$pkgver.tar.gz
 source=("https://github.com/gnu-octave/octave-$_pack/releases/download/$pkgver/$_archive")
 noextract=("$_archive")
-b2sums=('efac545014e005595df1c17251983f05ce3d1f3fcb98cf7a857316c375e156a4b12b4cb931ca6ec323672856bd651773ebd565a11f05c913b0159307b0942adc')
+b2sums=('fac24b57471123a668bf7796f0099146212877bb144b092d692f80fdb6065af29740663115781c6fb4f116c03558721ce5e587bb7bb73aa470806e26e4509a84')
 
 _octave_run() {
 	octave --no-history --no-init-file --no-window-system -q -f --eval "$*"
