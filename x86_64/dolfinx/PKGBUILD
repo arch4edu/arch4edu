@@ -1,8 +1,8 @@
 # Maintainer: Carlos Aznarán <caznaranl@uni.pe>
 pkgname=dolfinx
 pkgdesc="Next generation FEniCS problem solving environment"
-pkgver=0.11.0.post0
-pkgrel=4
+pkgver=0.12.0
+pkgrel=1
 arch=(x86_64)
 url="https://github.com/FEniCS/${pkgname}"
 license=(LGPL-3.0-or-later GPL-3.0-or-later)
@@ -14,7 +14,7 @@ checkdepends=(catch2)
 #   'parmetis: for parallel graph partitioning'
 #   'slepc: for use SLEPc eigen solver')
 source=(${pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz)
-sha512sums=('97e6cd94ae7ff0f0e97df30217037d0cf8585b518d606f865e76b711007b74fc34a43ab26fb2fa79c95e4765a908842e2634d62d4a82d7e5c38e8c841e622c88')
+sha512sums=('c3fda6ccb8f4be05846f6ee32afce2b3d5ec4fba66047c3f4ebce526af3e12b8411e69d861033de38f173ce6b78990a0084eca170800de563db5c8c69317b676')
 
 build() {
   export LDFLAGS="-lkahip $LDFLAGS"
@@ -71,7 +71,6 @@ check() {
 package() {
   DESTDIR="${pkgdir}" cmake --build build --target install
   install -d ${pkgdir}/usr/share/doc/${pkgname}
-  mv ${pkgname}-${pkgver}/cpp/demo ${pkgdir}/usr/share/${pkgname}
   mv ${pkgname}-${pkgver}/cpp/doc/html ${pkgdir}/usr/share/doc/${pkgname}
   install ${pkgname}-${pkgver}/cpp/doc/latex/*.pdf ${pkgdir}/usr/share/doc/${pkgname}
   install -Dm 644 ${pkgname}-${pkgver}/COPYING -t "${pkgdir}/usr/share/licenses/${pkgname}"
