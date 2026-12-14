@@ -1,7 +1,7 @@
 # Maintainer: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=nleqslv
-_pkgver=3.3.7
+_pkgver=3.4.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -21,8 +21,8 @@ makedepends=(
   gcc-fortran
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('ec0e8fd1bafe686ed34d33298fbf02ed')
-b2sums=('5d02914b55c13499412f9c1dc6a3e53ae7cdee2fc3b095a1c58b88a5ab369b04a06a86832f88ff1ae03d4e46e65949344f76981fa4f87c23544672a1e6d42124')
+md5sums=('36560183e82b48f1e0d8eee0067e8a93')
+b2sums=('02b7b445919b09855f03a0b7e532f6ca3e51dcad058993cf342c30622633ff32e2912b239dc70d470d2a5f34c9011339d0ee563f48237845e25deb52785c41a9')
 
 build() {
   mkdir build
