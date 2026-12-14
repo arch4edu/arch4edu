@@ -3,7 +3,7 @@
 # Contributor: James Spencer <james.s.spencer@gmail.com>
 # Contributor: Anton Kudelin <kudelin at protonmail dot com>
 pkgname=libxc
-pkgver=7.2.0
+pkgver=7.2.1
 pkgrel=1
 pkgdesc="A library of exchange-correlation functionals for density-functional theory"
 arch=(i686 x86_64 aarch64)
@@ -12,7 +12,7 @@ license=(MPL-2.0)
 depends=(python-numpy)
 makedepends=(gcc-fortran cmake python-pytest)
 source=(https://gitlab.com/${pkgname}/${pkgname}/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz)
-sha512sums=('95e43f677415a4129481200fb1d609982e2fe3778eb680578138c16b9d8f6831185a0658f96e8b15179bd38bcee99471ea622b2095c4ab781a04e09c43b8f279')
+sha512sums=('f1452594354d92095be06e15be19f3c85ed84a55fcb7c8e32febf274f9a0d50d27835f34d493c7edbaf2011091997a67e04dc9c7d4c3a5a90e11b05182db4cea')
 options=(staticlibs)
 
 build() {
