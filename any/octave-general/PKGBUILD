@@ -8,7 +8,7 @@
 
 _pack=general
 pkgname=octave-$_pack
-pkgver=2.1.4
+pkgver=2.1.5
 pkgrel=1
 pkgdesc="General tools for Octave."
 arch=(any)
@@ -21,9 +21,9 @@ backup=()
 options=()
 install=$pkgname.install
 _archive=$_pack-$pkgver.tar.gz
-source=("https://downloads.sourceforge.net/octave/$_archive")
+source=("https://github.com/gnu-octave/$pkgname/releases/download/release-$pkgver/$_archive")
 noextract=("$_archive")
-sha256sums=('b13777d4f5932e6891f2aac13da17f22b8c9b8b4ff8ed0179659ebd19124148f')
+sha256sums=('454e9a1aecb3b761addffc9de793b96cb2c80bd2f7815c757fd55bb0ba050f17')
 
 _octave_run() {
 	octave --no-history --no-init-file --no-window-system -q -f --eval "$*"
