@@ -1,6 +1,6 @@
 # Maintainer: Jingbei Li <i@jingbei.li>
 _cranname=mirt
-_pkgver=1.48
+_pkgver=1.49
 pkgname=r-mirt
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -21,4 +21,4 @@ package() {
   install -dm0755 "${pkgdir}/usr/lib/R/library"
   cp -a --no-preserve=ownership "${_cranname}" "${pkgdir}/usr/lib/R/library"
 }
-sha256sums=('748dc043825630b302eabc483ec8a718de4552ccf53c21c1d6bad8cf0fcb0d28')
+sha256sums=('1687d7b4fb5d239f6ebe126dcefb460766c10d212808ebd8b281798c25d6e78e')
