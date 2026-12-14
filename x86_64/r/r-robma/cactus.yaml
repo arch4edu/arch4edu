@@ -10,11 +10,14 @@ depends:
   - x86_64/r/r-ggplot2
   - x86_64/r/r-loo
   - x86_64/r/r-mvtnorm
+  - x86_64/r/r-ps
   - x86_64/r/r-psych
   - x86_64/r/r-rdpack
   - x86_64/r/r-rjags
+  - x86_64/r/r-rlang
   - x86_64/r/r-runjags
   - x86_64/r/r-scales
+  - x86_64/r/r-statmod
   - x86_64/r/jags
 build_prefix: extra-x86_64
 makepkg_args: --nocheck
