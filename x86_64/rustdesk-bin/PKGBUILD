@@ -7,7 +7,7 @@
 pkgbase=rustdesk-bin
 pkgname=(rustdesk-bin)
 pkgver=1.5.5
-pkgrel=1
+pkgrel=2
 pkgdesc="Yet another remote desktop software, written in Rust. Works out of the box, no configuration required."
 url="https://github.com/rustdesk/rustdesk"
 license=('AGPL-3.0-only')
@@ -39,9 +39,10 @@ sha256sums_aarch64=('f2795deb6851b77a5df725252b938e71d3fed99d381772a8ddc0c56151a
 install=$pkgname.install
 
 package() {
-    install -d "${pkgdir}/usr/share/" "${pkgdir}/usr/bin/"
+    install -d "${pkgdir}/usr/share/" "${pkgdir}/usr/lib/" "${pkgdir}/usr/bin/"
     cp -r "${srcdir}/usr/share/rustdesk/" "${pkgdir}/usr/share/"
     cp -r "${srcdir}/usr/share/icons/" "${pkgdir}/usr/share/"
+    cp -r "${srcdir}/usr/lib/rustdesk/" "${pkgdir}/usr/lib/"
 
     ln -s "/usr/share/rustdesk/rustdesk" "${pkgdir}/usr/bin/rustdesk"
 
