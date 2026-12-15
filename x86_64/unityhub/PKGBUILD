@@ -1,36 +1,45 @@
-# Maintainer: Nobbele <realnobbele@gmail.com>
+# Maintainer: MrTorex <thehardworker@posteo.com>
+# Contributor: Nobbele <realnobbele@gmail.com>
 # Contributor: Oscar Morante <oscar@mooistudios.com>
 # Contributor: sinasio <synasius@gmail.com>
 # Contributor: Marius Glo <marius@mgl.dev>
 # Contributor: Léo <aur@salut-c-leo.fr>
 
 pkgname=unityhub
-pkgver=3.21.0
+pkgver=4.0.3
 pkgrel=1
 pkgdesc="The Unity Hub is a standalone application that streamlines the way you find, download, and manage your Unity Projects and installations."
-url="https://unity.com/"
 arch=('x86_64')
-license=('custom')
-depends=('gtk3' 'libnotify' 'nss' 'libxss' 'libxtst' 'libdrm' 'xdg-utils' 'libxcb' 'at-spi2-core' 'util-linux-libs' 'libsecret' 'zip' 'unzip' 'tar' 'cpio')
-source=(
-  "$pkgname-$pkgver.deb::https://hub.unity3d.com/linux/repos/deb/pool/main/u/unity/unityhub_amd64/unityhub_${pkgver}_amd64.deb"
-  'license.txt'
-  'services-config.json'
+url="https://unity.com/"
+license=('LicenseRef-Unity-Terms-of-Service')
+depends=(
+  'cpio'
+  'fontconfig'
+  'glibc'
+  'hicolor-icon-theme'
+  'libgcc'
+  'libxcb'
+  'libxkbcommon'
+  'libxkbcommon-x11'
+  'vulkan-icd-loader'
+  'xdg-utils'
 )
-sha256sums=(
-  'b90d3e38ecfac7b3cc5954b298cc8beec915250a4cb0038bb50781ee1fce0e25'
-  '6f50dbc9b2fbe70693aefcbcdb4d7be249ab8dcadf6f7f41458681989ead7a0e'
-  '557964a3528219723750a7eabeb2e31a2d3e1b2c4a4b2e201b32d4035200562e'
+optdepends=(
+  'vulkan-driver: hardware-accelerated Vulkan rendering (e.g. mesa, nvidia-utils)'
+  'libxml2-legacy: required by Unity Editor versions prior to 6000.6.3f1'
 )
 conflicts=('unityhub-beta')
-options=(!strip)
-install='unityhub.install'
+options=('!strip' '!debug')
+source=(
+  "$pkgname-$pkgver.deb::https://hub-dist.unity3d.com/artifactory/hub-debian-prod-local/pool/main/u/unity/unityhub_amd64/UnityHubSetup-$pkgver-amd64.deb"
+)
+sha256sums=('82715af6df49e75053b5b6755b3a67b118138ceba0fe5dbe5b19de842de975fc')
 
 package() {
-  tar -xf 'data.tar.zst' -C "$pkgdir/"
-  mkdir -p "$pkgdir/usr/bin"
-  ln -sf "/usr/lib/unityhub/unityhub" "$pkgdir/usr/bin/unityhub"
+  tar -xf "$srcdir/data.tar.zst" -C "$pkgdir/"
 
-  install -Dm644 "$srcdir/license.txt" "$pkgdir/usr/share/licenses/$pkgname/license.txt"
-  install -Dm644 "$srcdir/services-config.json" "$pkgdir/usr/share/unity3d/config/services-config.json"
+  install -Dm644 "$pkgdir/usr/share/doc/unityhub/copyright" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  rm -rf "$pkgdir/usr/share/doc"
 }
