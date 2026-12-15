@@ -4,7 +4,7 @@
 # Contributor: frichtlm <frichtlm@gmail.com>
 
 _pkgname=BH
-_pkgver=1.90.0-1
+_pkgver=1.93.0-1
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -17,8 +17,8 @@ depends=(
   r
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('4b82aea7c6223ea0048c3edbe1a2caa0')
-b2sums=('88ecd04248d5e765efc5529b075c9a66c3c2c7530ebcc56ed6abaa687fd204c218945d588cf126dbcceeaaaa952e9a47f58e30c77fed1925e97d608aaec17d54')
+md5sums=('02f109c1c01b788825ffcf2567f0d7b4')
+b2sums=('e79667d52681adb9d63723b12e08548c995dcf43171f3918eaa58f2529f47b9e3467f6bb1bc92ff4c66494c487aad150b2123f2fd472a732e61a156c875b5adf')
 
 build() {
   mkdir build
