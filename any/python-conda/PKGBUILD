@@ -4,7 +4,7 @@
 
 pkgname=python-conda
 _name=${pkgname#python-}
-pkgver=26.10.0
+pkgver=26.11.0
 pkgrel=1
 pkgdesc="OS-agnostic, system-level binary package manager and ecosystem https://conda.io"
 arch=('any')
@@ -48,7 +48,7 @@ conflicts=(
 options=(!emptydirs)
 backup=(etc/conda/condarc)
 source=("$url/releases/download/$pkgver/$_name-$pkgver.tar.gz")
-sha256sums=('cdadec8b466b3441d16a13ef219cbe9b50a3dec9f7d02f8e63b3d1dacd290800')
+sha256sums=('fcca0a764151694d3c79a51fda674b87decb654152b6e0a1b42bde447a245cb6')
 
 prepare() {
   cd "$srcdir/$_name-$pkgver" || exit
