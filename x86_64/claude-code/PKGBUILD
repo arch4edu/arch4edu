@@ -4,7 +4,7 @@
 # Automation repository: https://github.com/fabifont/claude-code-aur
 
 pkgname=claude-code
-pkgver=2.1.346
+pkgver=2.1.347
 pkgrel=1
 pkgdesc="An agentic coding tool that lives in your terminal"
 arch=('x86_64' 'aarch64')
@@ -29,8 +29,8 @@ source_x86_64=("claude-${pkgver}-x86_64::https://downloads.claude.ai/claude-code
 source_aarch64=("claude-${pkgver}-aarch64::https://downloads.claude.ai/claude-code-releases/${pkgver}/linux-arm64/claude")
 
 sha256sums=('SKIP')
-sha256sums_x86_64=('b76dfbed1b73751a5485bb8d44ea15325854909ac82010a77143b6210c220d06')
-sha256sums_aarch64=('da5e5a2b886c5d1322ceaeb7f187007f7fb43bed5420e570d8de7f136d2f9efb')
+sha256sums_x86_64=('4e4eea994ca6eb684ac161b897e1871aa286d900b57cd7a0a813c96cdc394fb9')
+sha256sums_aarch64=('de4bc35db98b4fe09ebfb22ef405aa2f713b6fb51789540b82af90d765c34874')
 
 package() {
 	install -Dm755 "${srcdir}/claude-${pkgver}-${CARCH}" "${pkgdir}/opt/claude-code/bin/claude"
