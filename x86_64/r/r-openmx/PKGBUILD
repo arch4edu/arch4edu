@@ -2,10 +2,10 @@
 # Contributor: sukanka <su975853527@gmail.com>
 
 _pkgname=OpenMx
-_pkgver=2.22.11
+_pkgver=2.23.3
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
-pkgrel=3
+pkgrel=1
 pkgdesc="Extended Structural Equation Modelling"
 arch=(x86_64)
 url="https://cran.r-project.org/package=$_pkgname"
@@ -45,8 +45,8 @@ optdepends=(
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('ded2835a9e7ed9aa49c02f05aeec7ef0')
-b2sums=('e52c11cc61ddde2ba5f8124d7e6744bfe4d2aee34d04e7c4200dd66ba45688bcf8455d65ff0dd815ca60d28bbf1f949467a462d7b88b9afe1a7ef6a1f711e21a')
+md5sums=('ff85988463444a8e5718bf3e3d211751')
+b2sums=('54586ff43812ae2c2c13cac24757c5227652384d94a0e49b85659ff992ac79c1d6cc524046f4fc1c87ae48a0372d0e761d3b3bdf59eb849685aefeef09206f02')
 
 build() {
   mkdir build
