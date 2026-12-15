@@ -6,10 +6,10 @@
 # Contributor: Alex Branham <alex.branham@gmail.com>
 
 _pkgname=rstan
-_pkgver=2.32.7
+_pkgver=2.39.1
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
-pkgrel=4
+pkgrel=1
 pkgdesc="R Interface to Stan"
 arch=(x86_64)
 url="https://cran.r-project.org/package=$_pkgname"
@@ -47,9 +47,9 @@ optdepends=(
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz"
         "fix-plugin.patch")
-md5sums=('265b3620edbabae8f09c871dbcbd5cca'
+md5sums=('3e7ad05282c7692201bb019d9830ba5c'
          '4bd2cd1d41029fb5d9b792b56d9cd524')
-b2sums=('5ca08821c28731b9ca302da2dca3ba5a0a0b9eb205cffc8d9d026693a11c605a59fe47e96235a4949db6c668e9919187335b38e3a3a8b4ce086b5a19a857e0e1'
+b2sums=('09bf49d6f81dc4180d3770c748829cceda2edcf7b05a4896f33db90aa3eaf562cae3b6dd48aefa204ff550e46e6e2e485e1ddb332f07ad5e52e4812d49c7ddbb'
         'b5cb53f8d2e3cc84ebbed12e8439f59f5b1b62b747a3e6f9212750b882ee2833319af69cd973734670fba7bdbd924bc5a2d63733c60ddf437623bc83d3f3e4a7')
 
 prepare() {
