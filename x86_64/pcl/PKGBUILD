@@ -10,7 +10,7 @@
 
 pkgname=pcl
 pkgver=1.15.1
-pkgrel=5
+pkgrel=6
 pkgdesc="A standalone, large scale, open project for 2D/3D image and point cloud processing"
 arch=('x86_64')
 url='https://www.pointclouds.org'
@@ -21,16 +21,24 @@ makedepends=('adios2' 'anari-sdk' 'cgns' 'cli11' 'cmake' 'fast_float' 'fmt' 'gl2
              'ninja' 'netcdf' 'nlohmann-json' 'openvr' 'ospray' 'pdal' 'python-mpi4py' 'qt6-base' 'utf8cpp' 'verdict')
 checkdepends=('gtest-src')
 source=("https://github.com/PointCloudLibrary/pcl/archive/${pkgname}-${pkgver}.tar.gz"
-        "https://github.com/PointCloudLibrary/pcl/pull/6354.diff")
+        "https://github.com/PointCloudLibrary/pcl/pull/6354.diff"
+        "https://github.com/PointCloudLibrary/pcl/pull/6394.diff"
+        "https://github.com/PointCloudLibrary/pcl/pull/6507.diff")
 sha512sums=('ca9e742bc24b38f31c42c9ea08e19054e18d045f487269b64a7b831dada89936445d90a5b46870d8c24c2d25b33a59df2d904fe7e51bc0b231317cdb319951e9'
-            '92e6ebd060b29222e94de4b41be14891875cfd2c1cdf38c3a98b453045fb72c68e4fc2a6cde1dffb2380b94e46a0acd399bd339427eaa7d97dea27fb39671e3a')
+            '92e6ebd060b29222e94de4b41be14891875cfd2c1cdf38c3a98b453045fb72c68e4fc2a6cde1dffb2380b94e46a0acd399bd339427eaa7d97dea27fb39671e3a'
+            'dee09ba076a4935f075306caad9cc9f70312056481b641ed948b15a563fa3db3882845cebfd9d3da0ee9e9cddbed098ea4a38a48be93fadecd70411fe7277c98'
+            'ce076000c1c5e483ff1612c25d50d3aee11920d415264d7a9236b08108ee155daeaeee187b909601b2f6b0d1589e613b67ef739ff177684d70627902a50726e8')
 b2sums=('39dcb01d4409e3d4bc4241c5f48f0c450fea285cf3eaef5da6808aa4983ae56338a27e38bc4c77fe47354818564b495c63a6541a4ca9418a2336d0e8b92f4a0b'
-        '87fe710a282390d25d41bdf65b5e338989350703da88ef08fef9dc5737058f7d3ef3c36a1c59371ad21a1bd3a9a8af69771fc14712b53ce87a3be954a3cf75f4')
+        '87fe710a282390d25d41bdf65b5e338989350703da88ef08fef9dc5737058f7d3ef3c36a1c59371ad21a1bd3a9a8af69771fc14712b53ce87a3be954a3cf75f4'
+        '13b1d63f2d1c4f970850685794b97b80a4df2d56f784a99f7232700cf25add020f0eb7c690168e92170606b1e187cc78428ff9fe64ae6f11d1881c6fe63279b0'
+        'a57dcf6569054e62fc8eeab6823f51c92fc0d0e7b9613f549328b3d4cb1cb7cf9ee91b50fc6e20f58bb9140683e282833a75be8c058c5198b4315eb91a75cc53')
 
 prepare() {
   cd ${srcdir}/pcl-pcl-${pkgver}
   sed -i "146i X11" visualization/CMakeLists.txt
   patch -p1 < ${srcdir}/6354.diff
+  patch -p1 < ${srcdir}/6394.diff
+  patch -p1 < ${srcdir}/6507.diff
 }
 
 build() {
