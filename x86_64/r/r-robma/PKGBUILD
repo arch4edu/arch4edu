@@ -2,9 +2,9 @@
 # Maintainer: sukanka <su975853527@gmail.com>
 
 _pkgname=RoBMA
-_pkgver=4.0.0
+_pkgver=5.0.0
 pkgname=r-${_pkgname,,}
-pkgver=4.0.0
+pkgver=5.0.0
 pkgrel=1
 pkgdesc='Robust Bayesian Meta-Analyses'
 arch=('x86_64')
@@ -14,18 +14,23 @@ depends=(
   jags
   r
   r-bayestools
+  r-bridgesampling
+  r-coda
   r-ggplot2
   r-loo
   r-mvtnorm
+  r-ps
   r-rdpack
   r-rjags
   r-rlang
   r-runjags
   r-scales
-  r-loo
+  r-statmod
 )
 optdepends=(
+  r-cli
   r-covr
+  r-emmeans
   r-fixest
   r-knitr
   r-lme4
@@ -33,13 +38,18 @@ optdepends=(
   r-metadat
   r-metafor
   r-parallel
+  r-pkgload
+  r-posterior
+  r-processx
+  r-r6
   r-rmarkdown
   r-testthat
   r-vdiffr
   r-weightr
+  r-withr
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('9fc78da8b60c0b8f86e14fd9529dabe3c4e1ba974e9c9e9d3ca622a3fa4763ce')
+sha256sums=('c5deed2201283064fb66c71d14fcee4cc8638a2a9a96b3757b3d3e663a1c480f')
 
 build() {
   R CMD INSTALL ${_pkgname}_${_pkgver}.tar.gz -l "${srcdir}"
