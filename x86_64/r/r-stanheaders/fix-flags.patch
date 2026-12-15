@@ -7,14 +7,13 @@ index 244a856..d74217d 100644
    }
  
 -  if (file.exists(file.path(TBB_INC, "tbb", "version.h"))) {
--    CXXFLAGS <- paste0("-I", shQuote(TBB_INC), " -D_REENTRANT -DSTAN_THREADS -DTBB_INTERFACE_NEW")
 +  TBB_DIR <- file.path(TBB_INC, "tbb")
 +  if (!dir.exists(TBB_DIR)) {
 +      TBB_DIR <- "/usr/include/tbb"
 +  }
 +
 +  if (file.exists(file.path(TBB_DIR, "version.h"))) {
-+    CXXFLAGS <- paste0("-I", shQuote(TBB_INC), " -D_REENTRANT -DSTAN_THREADS -DTBB_INTERFACE_NEW")
+     CXXFLAGS <- paste0("-I", shQuote(TBB_INC), " -D_REENTRANT -DSTAN_THREADS -DTBB_INTERFACE_NEW")
    } else {
      CXXFLAGS <- paste0("-I", shQuote(TBB_INC), " -D_REENTRANT -DSTAN_THREADS")
      # RcppParallel TBB does not have assembly code for Windows ARM64
