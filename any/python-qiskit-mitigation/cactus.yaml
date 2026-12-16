@@ -3,6 +3,7 @@ nvchecker:
     aur:
   - alias: python
 depends:
+  - x86_64/python-pauli-prop
   - x86_64/python-qiskit
   - any/python-samplomatic
 build_prefix: extra-x86_64
