@@ -2,7 +2,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=statmod
-_pkgver=1.5.2
+_pkgver=1.5.3
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -20,8 +20,8 @@ optdepends=(
   r-tweedie
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('7cb72ca8992c058178756d623139eb80')
-b2sums=('92b20d43961047d5bc6dde6c33300f171da9b0c855f28f8824dde6db7f48eaf46bf7481523b38211d6d504e8f7613f464d7a90967c6129c5cd3ef46f9c38b351')
+md5sums=('d60babffd352ecbc0e42e89008989a60')
+b2sums=('730ff824b7776ac86d54d78d25ee1414c97f358f5eceeb4b5e60ce85d9ac2b97a4159c186ca1fd708ec83e04192224b56f0f31e4ae0260de4262c7f65fda152d')
 
 build() {
   mkdir build
