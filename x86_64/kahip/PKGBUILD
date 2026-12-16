@@ -3,7 +3,7 @@
 
 _name=KaHIP
 pkgname=${_name,,}
-pkgver=3.32
+pkgver=3.33
 pkgrel=1
 pkgdesc="Karlsruhe HIGH Quality Partitioning"
 arch=('x86_64')
@@ -23,7 +23,7 @@ makedepends=('cmake'
 options=('!lto')
 source=("$_name-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         "fix-out-of-bounds.patch")
-sha256sums=('94926d2de179ddbb403754dc44da16196c28691a80ecf253401202d0ff5740be'
+sha256sums=('c8879c15719022d5963ffa2fdc32d13ef1cffd31a3c8a1b0cefc1010a80732e4'
             '03250c9f51c4e6391d19549263a7a501d264c5c032a8ce35dab49ea599ec65d8')
 
 prepare() {
@@ -37,27 +37,25 @@ prepare() {
 build() {
   cd "$_name-$pkgver"
   local _site_packages=$(python -c "import sysconfig; print(sysconfig.get_path('platlib'))")
-  cmake \
-    -S . \
-    -B build \
-    -DCMAKE_BUILD_TYPE=None \
-    -DCMAKE_CXX_FLAGS_NONE="-DNDEBUG" \
-    -DCMAKE_C_FLAGS_NONE="-DNDEBUG" \
-    -DCMAKE_INSTALL_PREFIX=/usr \
-    -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS -Wl,-Bsymbolic" \
-    -DCMAKE_MODULE_LINKER_FLAGS="$LDFLAGS -Wl,-Bsymbolic" \
-    -DCMAKE_INSTALL_PYTHONDIR="$_site_packages" \
-    -DNONATIVEOPTIMIZATIONS=ON \
-    -DPARHIP=ON \
-    -DNOMPI=OFF \
-    -DBUILDPYTHONMODULE=ON \
-    -DBUILDFORTRAN=ON \
-    -DUSE_TCMALLOC=ON \
-    -DUSE_ILP=OFF \
-    -D64BITMODE=OFF \
-    -DDETERMINISTIC_PARHIP=OFF \
-    -DOPTIMIZED_OUTPUT=OFF \
-    -Wno-dev
+  local _cmake_options=(-DCMAKE_BUILD_TYPE=None
+                        -DCMAKE_CXX_FLAGS_NONE="-DNDEBUG"
+                        -DCMAKE_C_FLAGS_NONE="-DNDEBUG"
+                        -DCMAKE_INSTALL_PREFIX=/usr
+                        -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS -Wl,-Bsymbolic"
+                        -DCMAKE_MODULE_LINKER_FLAGS="$LDFLAGS -Wl,-Bsymbolic"
+                        -DCMAKE_INSTALL_PYTHONDIR="$_site_packages"
+                        -DNONATIVEOPTIMIZATIONS=ON
+                        -DPARHIP=ON
+                        -DNOMPI=OFF
+                        -DBUILDPYTHONMODULE=ON
+                        -DBUILDFORTRAN=ON
+                        -DUSE_TCMALLOC=ON
+                        -DUSE_ILP=OFF
+                        -D64BITMODE=OFF
+                        -DDETERMINISTIC_PARHIP=OFF
+                        -DOPTIMIZED_OUTPUT=OFF
+                        -Wno-dev)
+  cmake -S . -B build "${_cmake_options[@]}"
   cmake --build build
 }
 
