@@ -1,7 +1,7 @@
 # Maintainer: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=admisc
-_pkgver=0.42
+_pkgver=0.43
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -20,8 +20,8 @@ optdepends=(
   r-tibble
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('d9031a05b1a8c95e9bf1a2767e7ddc1b')
-b2sums=('3fcba836ee8b575950143439876c1b2da7238ef404861e217f072f995966381885e149f16119ed566005158e3dc869e6bf3ce596c7c5cc05c4cd1acd62e942e0')
+md5sums=('9fb8a0869527813fa1d705c3736813ff')
+b2sums=('9520474d033a199fcfa971d5997fb416d2638c53545f828776cd933fc5f6c25cdfe79be929d2e925532e17415828d9984e324df83ff5370ce7641461b3906903')
 
 build() {
   mkdir build
