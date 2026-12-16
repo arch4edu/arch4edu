@@ -1,7 +1,7 @@
 # Maintainer: Iyán Méndez Veiga <me (at) iyanmv (dot) com>
 _pkgname=qiskit-mitigation
 pkgname=python-${_pkgname}
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="A toolbox for handling noise in quantum computations"
 arch=(any)
@@ -10,21 +10,26 @@ license=(Apache-2.0)
 depends=(
     python-numpy
     python-qiskit
+    python-matplotlib
+    python-pauli-prop
+    python-plotly
+    python-rustworkx
     python-samplomatic
     python-scipy
 )
 makedepends=(
     git
     python-build
-    python-hatchling
     python-installer
+    python-maturin
 )
 checkdepends=(
     python-ddt
+    python-qiskit-ibm-runtime
     python-pytest
 )
 source=($_pkgname::git+$url.git#tag=$pkgver)
-b2sums=('0c0e49951f9be2d4426017c905b66a179874d356cfc4f030a8b8cba2c0fb712dcf2708a67a5630809ae6cc5c73eec0baac07597b288c522eede348ba9b31ccea')
+b2sums=('c0bc1e729baf73bfbfa6d63b292d4664f2c5ee6829973a9f8605eab76de9f0d318ca9613e05bd12cbd878777dee34fb9a99870454af40b6f5e18723dc3dbbe41')
 
 build() {
     cd $_pkgname
