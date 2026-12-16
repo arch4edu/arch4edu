@@ -3,7 +3,7 @@
 # Contributor: peippo <christoph+aur@christophfink.com>
 
 _pkgname=terra
-_pkgver=1.9-60
+_pkgver=1.9-62
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -33,8 +33,8 @@ optdepends=(
   r-xml
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('7201ba70b47c49a1ddb189c57aad8339')
-b2sums=('2bb5e829a5f8b505120f93b660f1c605bf1ac20094e81f85dce1a9eb6c8da8234e53ca642fde743bc423e7ea70fe576cc96d7d82e0f7bcc56a0834279c99a03e')
+md5sums=('5fce873c9db858302407779d15c9fd2d')
+b2sums=('63b4537268d661d17d339e0e9bb2600fa5290b2e6043de1b0d2ca9d539805d69f775b8ba20052d300ab2dd44019b7e6847ebe2ddd021e9de8feaf052d9f47595')
 
 build() {
   mkdir build
