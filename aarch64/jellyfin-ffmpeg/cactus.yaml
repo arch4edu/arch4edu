@@ -3,6 +3,7 @@ nvchecker:
     alpm: jellyfin-ffmpeg
     arch: x86_64
   - alias: libplacebo
+  - alias: x265
 depends:
   - aarch64/svt-av1
 build_prefix: extra-aarch64
