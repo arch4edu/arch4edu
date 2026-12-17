@@ -3,7 +3,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=globals
-_pkgver=0.20.0
+_pkgver=0.21.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -15,8 +15,8 @@ depends=(
   r
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('7f5bcbc401ed1bf3d12f730446bc8fa9')
-b2sums=('37985bf53ad1267732af8006535e8b875b720004bc43a37c89d24f64c9468a7f58a5050a6c1bf0f9e104aa585ec30434cd831a6ed1e3c57eb84edca1373372f8')
+md5sums=('75b598f54678fdd1bada8ec5390422f2')
+b2sums=('2a012e5d852ed8fb7a104be9dfbf3f350506208cb91738590cfef7c3a851380d05c9a72034622555a3146af9bee97eb7b100e4fccdd54143b6e2339411b877ee')
 
 build() {
   mkdir build
