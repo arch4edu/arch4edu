@@ -2,7 +2,7 @@
 _base=trame-common
 pkgname=python-${_base}
 pkgdesc="Dependency less classes and functions for trame"
-pkgver=1.3.1
+pkgver=1.3.2
 pkgrel=1
 arch=(any)
 url="https://github.com/Kitware/${_base}"
@@ -11,7 +11,7 @@ depends=(python)
 makedepends=(python-build python-installer python-hatchling)
 checkdepends=(python-pytest)
 source=(${_base}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz)
-sha512sums=('3eb8652635b20991d613b9d655ec9c086866c8faa360b08b23d073bd28090df80226ba8e911a50eb02cdc20d093406846ae617397acbcd7b70802736f67d56bd')
+sha512sums=('e2b5386bd794488816c66b60a9ea13eb48b47a0645dcf54e6ca4f92f01b7ce32ea0f7337278f59d89aefad307d6c7dbac2bd40bb4d88f36471299bc89864ea40')
 
 build() {
   cd ${srcdir}/${_base}-${pkgver}
