@@ -3,7 +3,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=shiny
-_pkgver=1.16.0
+_pkgver=1.16.1
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -63,8 +63,8 @@ optdepends=(
   r-yaml
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('d06bfbe4279ec5185158400c998db57f')
-b2sums=('f53901eb2a1cd40892c1c55c7e3bbc14561ba237177615c746b19f28eccbbd2005ce3ee04a6fbe60aabd61822bf72b3a642233dfe45490b64a72d01e7db63612')
+md5sums=('a9343c1877f7f0bff532ae5722be3bfb')
+b2sums=('c993daa3412a3dcc3e0aa4fe902d49967759e28c3835bf51970e8085d6edb896e9b8fa4e163570a3c99fefbf44ecf37232fc787c14d8485b9a81c4e2d628e724')
 
 build() {
   mkdir build
