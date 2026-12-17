@@ -1,0 +1,487 @@
+diff -ur --color qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslcertificate.cpp qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslcertificate.cpp
+--- qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslcertificate.cpp	2026-12-16 19:10:02.318918764 +0200
++++ qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslcertificate.cpp	2026-12-17 16:01:09.963658202 +0200
+@@ -133,7 +133,7 @@
+ QT_BEGIN_NAMESPACE
+ 
+ // forward declaration
+-static QMap<QString, QString> _q_mapFromX509Name(X509_NAME *name);
++static QMap<QString, QString> _q_mapFromX509Name(const X509_NAME *name);
+ 
+ /*!
+     Constructs a QSslCertificate by reading \a format encoded data
+@@ -276,13 +276,17 @@
+ {
+     QMutexLocker lock(QMutexPool::globalInstanceGet(d.data()));
+     if (d->serialNumberString.isEmpty() && d->x509) {
+-        ASN1_INTEGER *serialNumber = q_X509_get_serialNumber(d->x509);
++        const ASN1_INTEGER *serialNumber = q_X509_get0_serialNumber(d->x509);
++        size_t numberLength = q_ASN1_STRING_get_length(serialNumber);
++
+         // if we cannot convert to a long, just output the hexadecimal number
+-        if (serialNumber->length > 4) {
++        if (numberLength > 4) {
++            const unsigned char *numberData = q_ASN1_STRING_get0_data(serialNumber);
+             QByteArray hexString;
+-            hexString.reserve(serialNumber->length * 3);
+-            for (int a = 0; a < serialNumber->length; ++a) {
+-                hexString += QByteArray::number(serialNumber->data[a], 16).rightJustified(2, '0');
++
++            hexString.reserve(numberLength * 3);
++            for (int a = 0; a < numberLength; ++a) {
++                hexString += QByteArray::number(numberData[a], 16).rightJustified(2, '0');
+                 hexString += ':';
+             }
+             hexString.chop(1);
+@@ -421,13 +425,13 @@
+             if (genName->type != GEN_DNS && genName->type != GEN_EMAIL)
+                 continue;
+ 
+-            int len = q_ASN1_STRING_length(genName->d.ia5);
++            int len = q_ASN1_STRING_get_length(genName->d.ia5);
+             if (len < 0 || len >= 8192) {
+                 // broken name
+                 continue;
+             }
+ 
+-            const char *altNameStr = reinterpret_cast<const char *>(q_ASN1_STRING_data(genName->d.ia5));
++            const char *altNameStr = reinterpret_cast<const char *>(q_ASN1_STRING_get0_data(genName->d.ia5));
+             const QString altName = QString::fromLatin1(altNameStr, len);
+             if (genName->type == GEN_DNS)
+                 result.insert(QSsl::DnsEntry, altName);
+@@ -492,7 +496,7 @@
+ #if OPENSSL_VERSION_NUMBER < 0x10100000L
+     X509_PUBKEY *xkey = d->x509->cert_info->key;
+ #else
+-    X509_PUBKEY *xkey = q_X509_get_X509_PUBKEY(d->x509);
++    const X509_PUBKEY *xkey = q_X509_get_X509_PUBKEY(d->x509);
+ #endif
+     EVP_PKEY *pkey = q_X509_PUBKEY_get(xkey);
+     Q_ASSERT(pkey);
+@@ -652,7 +656,7 @@
+ #define ENDCERTSTRING "-----END CERTIFICATE-----"
+ 
+ // ### refactor against QSsl::pemFromDer() etc. (to avoid redundant implementations)
+-QByteArray QSslCertificatePrivate::QByteArray_from_X509(X509 *x509, QSsl::EncodingFormat format)
++QByteArray QSslCertificatePrivate::QByteArray_from_X509(const X509 *x509, QSsl::EncodingFormat format)
+ {
+     if (!x509) {
+         qWarning("QSslSocketBackendPrivate::X509_to_QByteArray: null X509");
+@@ -687,11 +691,11 @@
+     return BEGINCERTSTRING "\n" + tmp + ENDCERTSTRING "\n";
+ }
+ 
+-static QMap<QString, QString> _q_mapFromX509Name(X509_NAME *name)
++static QMap<QString, QString> _q_mapFromX509Name(const X509_NAME *name)
+ {
+     QMap<QString, QString> info;
+     for (int i = 0; i < q_X509_NAME_entry_count(name); ++i) {
+-        X509_NAME_ENTRY *e = q_X509_NAME_get_entry(name, i);
++        const X509_NAME_ENTRY *e = q_X509_NAME_get_entry(name, i);
+         const char *obj = q_OBJ_nid2sn(q_OBJ_obj2nid(q_X509_NAME_ENTRY_get_object(e)));
+         unsigned char *data = 0;
+         int size = q_ASN1_STRING_to_UTF8(&data, q_X509_NAME_ENTRY_get_data(e));
+@@ -701,14 +705,14 @@
+     return info;
+ }
+ 
+-QSslCertificate QSslCertificatePrivate::QSslCertificate_from_X509(X509 *x509)
++QSslCertificate QSslCertificatePrivate::QSslCertificate_from_X509(const X509 *x509)
+ {
+     QSslCertificate certificate;
+     if (!x509 || !QSslSocket::supportsSsl())
+         return certificate;
+ 
+-    ASN1_TIME *nbef = q_X509_get_notBefore(x509);
+-    ASN1_TIME *naft = q_X509_get_notAfter(x509);
++    const ASN1_TIME *nbef = q_X509_get0_notBefore(x509);
++    const ASN1_TIME *naft = q_X509_get0_notAfter(x509);
+     certificate.d->notValidBefore = q_getTimeFromASN1(nbef);
+     certificate.d->notValidAfter = q_getTimeFromASN1(naft);
+     certificate.d->null = false;
+diff -ur --color qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslcertificate_p.h qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslcertificate_p.h
+--- qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslcertificate_p.h	2015-05-07 17:14:44.000000000 +0300
++++ qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslcertificate_p.h	2026-12-17 15:55:47.320806690 +0200
+@@ -76,7 +76,7 @@
+     ~QSslCertificatePrivate()
+     {
+         if (x509)
+-            q_X509_free(x509);
++            q_X509_free((X509 *)x509);
+     }
+ 
+     bool null;
+@@ -88,12 +88,12 @@
+     QDateTime notValidAfter;
+     QDateTime notValidBefore;
+ 
+-    X509 *x509;
++    const X509 *x509;
+ 
+     void init(const QByteArray &data, QSsl::EncodingFormat format);
+ 
+-    static QByteArray QByteArray_from_X509(X509 *x509, QSsl::EncodingFormat format);
+-    static QSslCertificate QSslCertificate_from_X509(X509 *x509);
++    static QByteArray QByteArray_from_X509(const X509 *x509, QSsl::EncodingFormat format);
++    static QSslCertificate QSslCertificate_from_X509(const X509 *x509);
+     static QList<QSslCertificate> certificatesFromPem(const QByteArray &pem, int count = -1);
+     static QList<QSslCertificate> certificatesFromDer(const QByteArray &der, int count = -1);
+     static bool isBlacklisted(const QSslCertificate &certificate);
+diff -ur --color qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslsocket_openssl.cpp qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslsocket_openssl.cpp
+--- qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslsocket_openssl.cpp	2026-12-16 19:10:02.317536828 +0200
++++ qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslsocket_openssl.cpp	2026-12-17 13:49:02.166002246 +0200
+@@ -266,14 +266,14 @@
+ init_context:
+     switch (configuration.protocol) {
+     case QSsl::SslV2:
+-#ifndef OPENSSL_NO_SSL2
++#if 0
+         ctx = q_SSL_CTX_new(client ? q_SSLv2_client_method() : q_SSLv2_server_method());
+ #else
+         ctx = 0; // SSL 2 not supported by the system, but chosen deliberately -> error
+ #endif
+         break;
+     case QSsl::SslV3:
+-#ifndef OPENSSL_NO_SSL3
++#if 0
+         ctx = q_SSL_CTX_new(client ? q_SSLv3_client_method() : q_SSLv3_server_method());
+ #else
+         ctx = 0; // SSL 3 not supported by the system, but chosen deliberately -> error
+@@ -283,10 +283,12 @@
+     case QSsl::TlsV1SslV3: // SslV2 will be disabled below
+     case QSsl::AnyProtocol:
+     default:
+-        ctx = q_SSL_CTX_new(client ? q_SSLv23_client_method() : q_SSLv23_server_method());
++        ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         break;
+     case QSsl::TlsV1:
+-        ctx = q_SSL_CTX_new(client ? q_TLSv1_client_method() : q_TLSv1_server_method());
++        ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
++        q_SSL_CTX_set_min_proto_version(ctx, TLS1_VERSION);
++        q_SSL_CTX_set_max_proto_version(ctx, TLS1_VERSION);
+         break;
+     }
+     if (!ctx) {
+@@ -669,7 +671,7 @@
+ */
+ void QSslSocketPrivate::resetDefaultCiphers()
+ {
+-    SSL_CTX *myCtx = q_SSL_CTX_new(q_SSLv23_client_method());
++    SSL_CTX *myCtx = q_SSL_CTX_new(q_TLS_client_method());
+     SSL *mySsl = q_SSL_new(myCtx);
+ 
+     QList<QSslCipher> ciphers;
+diff -ur --color qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslsocket_openssl_symbols.cpp qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslsocket_openssl_symbols.cpp
+--- qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslsocket_openssl_symbols.cpp	2026-12-16 19:10:02.318470675 +0200
++++ qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslsocket_openssl_symbols.cpp	2026-12-17 16:10:53.512149290 +0200
+@@ -105,10 +105,10 @@
+ #ifdef SSLEAY_MACROS
+ DEFINEFUNC3(void *, ASN1_dup, i2d_of_void *a, a, d2i_of_void *b, b, char *c, c, return 0, return)
+ #endif
+-DEFINEFUNC(long, ASN1_INTEGER_get, ASN1_INTEGER *a, a, return 0, return)
+-DEFINEFUNC(unsigned char *, ASN1_STRING_data, ASN1_STRING *a, a, return 0, return)
+-DEFINEFUNC(int, ASN1_STRING_length, ASN1_STRING *a, a, return 0, return)
+-DEFINEFUNC2(int, ASN1_STRING_to_UTF8, unsigned char **a, a, ASN1_STRING *b, b, return 0, return);
++DEFINEFUNC(long, ASN1_INTEGER_get, const ASN1_INTEGER *a, a, return 0, return)
++DEFINEFUNC(const unsigned char *, ASN1_STRING_get0_data, const ASN1_STRING *a, a, return 0, return)
++DEFINEFUNC(size_t, ASN1_STRING_get_length, const ASN1_STRING *a, a, return 0, return)
++DEFINEFUNC2(int, ASN1_STRING_to_UTF8, unsigned char **a, a, const ASN1_STRING *b, b, return 0, return);
+ DEFINEFUNC4(long, BIO_ctrl, BIO *a, a, int b, b, long c, c, void *d, d, return -1, return)
+ DEFINEFUNC(int, BIO_free, BIO *a, a, return 0, return)
+ DEFINEFUNC(BIO *, BIO_new, const BIO_METHOD *a, a, return 0, return)
+@@ -138,7 +138,7 @@
+ DEFINEFUNC(RSA *, EVP_PKEY_get1_RSA, EVP_PKEY *a, a, return 0, return)
+ DEFINEFUNC(EVP_PKEY *, EVP_PKEY_new, DUMMYARG, DUMMYARG, return 0, return)
+ DEFINEFUNC(int, EVP_PKEY_type, int a, a, return NID_undef, return)
+-DEFINEFUNC2(int, i2d_X509, X509 *a, a, unsigned char **b, b, return -1, return)
++DEFINEFUNC2(int, i2d_X509, const X509 *a, a, unsigned char **b, b, return -1, return)
+ DEFINEFUNC(const char *, OBJ_nid2sn, int a, a, return 0, return)
+ DEFINEFUNC(int, OBJ_obj2nid, const ASN1_OBJECT *a, a, return NID_undef, return)
+ #ifdef SSLEAY_MACROS
+@@ -185,6 +185,8 @@
+ #endif
+ DEFINEFUNC2(int, SSL_CTX_set_cipher_list, SSL_CTX *a, a, const char *b, b, return -1, return)
+ DEFINEFUNC(int, SSL_CTX_set_default_verify_paths, SSL_CTX *a, a, return -1, return)
++DEFINEFUNC2(int, SSL_CTX_set_max_proto_version, SSL_CTX *a, a, int b, b, return -1, return)
++DEFINEFUNC2(int, SSL_CTX_set_min_proto_version, SSL_CTX *a, a, int b, b, return -1, return)
+ DEFINEFUNC3(void, SSL_CTX_set_verify, SSL_CTX *a, a, int b, b, int (*c)(int, X509_STORE_CTX *), c, return, DUMMYARG)
+ DEFINEFUNC2(void, SSL_CTX_set_verify_depth, SSL_CTX *a, a, int b, b, return, DUMMYARG)
+ DEFINEFUNC2(int, SSL_CTX_use_certificate, SSL_CTX *a, a, X509 *b, b, return -1, return)
+@@ -224,7 +226,10 @@
+ DEFINEFUNC(void, SSL_set_accept_state, SSL *a, a, return, DUMMYARG)
+ DEFINEFUNC(void, SSL_set_connect_state, SSL *a, a, return, DUMMYARG)
+ DEFINEFUNC(int, SSL_shutdown, SSL *a, a, return -1, return)
+-#if OPENSSL_VERSION_NUMBER >= 0x10000000L
++#if OPENSSL_VERSION_NUMBER >= 0x40000000L
++DEFINEFUNC(const SSL_METHOD *, TLS_client_method, DUMMYARG, DUMMYARG, return 0, return)
++DEFINEFUNC(const SSL_METHOD *, TLS_server_method, DUMMYARG, DUMMYARG, return 0, return)
++#elif OPENSSL_VERSION_NUMBER >= 0x10000000L
+ #ifndef OPENSSL_NO_SSL2
+ DEFINEFUNC(const SSL_METHOD *, SSLv2_client_method, DUMMYARG, DUMMYARG, return 0, return)
+ #endif
+@@ -252,23 +257,23 @@
+ DEFINEFUNC(SSL_METHOD *, TLSv1_server_method, DUMMYARG, DUMMYARG, return 0, return)
+ #endif
+ DEFINEFUNC3(int, SSL_write, SSL *a, a, const void *b, b, int c, c, return -1, return)
+-DEFINEFUNC2(int, X509_cmp, X509 *a, a, X509 *b, b, return -1, return)
++DEFINEFUNC2(int, X509_cmp, const X509 *a, a, const X509 *b, b, return -1, return)
+ #ifndef SSLEAY_MACROS
+-DEFINEFUNC(X509 *, X509_dup, X509 *a, a, return 0, return)
++DEFINEFUNC(X509 *, X509_dup, const X509 *a, a, return 0, return)
+ #endif
+-DEFINEFUNC(ASN1_OBJECT *, X509_EXTENSION_get_object, X509_EXTENSION *a, a, return 0, return)
++DEFINEFUNC(const ASN1_OBJECT *, X509_EXTENSION_get_object, X509_EXTENSION *a, a, return 0, return)
+ DEFINEFUNC(void, X509_free, X509 *a, a, return, DUMMYARG)
+-DEFINEFUNC2(X509_EXTENSION *, X509_get_ext, X509 *a, a, int b, b, return 0, return)
++DEFINEFUNC2(const X509_EXTENSION *, X509_get_ext, X509 *a, a, int b, b, return 0, return)
+ DEFINEFUNC(int, X509_get_ext_count, X509 *a, a, return 0, return)
+-DEFINEFUNC4(void *, X509_get_ext_d2i, X509 *a, a, int b, b, int *c, c, int *d, d, return 0, return)
+-DEFINEFUNC(X509_NAME *, X509_get_issuer_name, X509 *a, a, return 0, return)
+-DEFINEFUNC(X509_NAME *, X509_get_subject_name, X509 *a, a, return 0, return)
++DEFINEFUNC4(void *, X509_get_ext_d2i, const X509 *a, a, int b, b, int *c, c, int *d, d, return 0, return)
++DEFINEFUNC(const X509_NAME *, X509_get_issuer_name, const X509 *a, a, return 0, return)
++DEFINEFUNC(const X509_NAME *, X509_get_subject_name, const X509 *a, a, return 0, return)
+ DEFINEFUNC(int, X509_verify_cert, X509_STORE_CTX *a, a, return -1, return)
+-DEFINEFUNC(int, X509_NAME_entry_count, X509_NAME *a, a, return 0, return)
+-DEFINEFUNC2(X509_NAME_ENTRY *, X509_NAME_get_entry, X509_NAME *a, a, int b, b, return 0, return)
+-DEFINEFUNC(ASN1_STRING *, X509_NAME_ENTRY_get_data, X509_NAME_ENTRY *a, a, return 0, return)
+-DEFINEFUNC(ASN1_OBJECT *, X509_NAME_ENTRY_get_object, X509_NAME_ENTRY *a, a, return 0, return)
+-DEFINEFUNC(EVP_PKEY *, X509_PUBKEY_get, X509_PUBKEY *a, a, return 0, return)
++DEFINEFUNC(int, X509_NAME_entry_count, const X509_NAME *a, a, return 0, return)
++DEFINEFUNC2(const X509_NAME_ENTRY *, X509_NAME_get_entry, const X509_NAME *a, a, int b, b, return 0, return)
++DEFINEFUNC(const ASN1_STRING *, X509_NAME_ENTRY_get_data, const X509_NAME_ENTRY *a, a, return 0, return)
++DEFINEFUNC(const ASN1_OBJECT *, X509_NAME_ENTRY_get_object, const X509_NAME_ENTRY *a, a, return 0, return)
++DEFINEFUNC(EVP_PKEY *, X509_PUBKEY_get, const X509_PUBKEY *a, a, return 0, return)
+ DEFINEFUNC(void, X509_STORE_free, X509_STORE *a, a, return, DUMMYARG)
+ DEFINEFUNC(X509_STORE *, X509_STORE_new, DUMMYARG, DUMMYARG, return 0, return)
+ DEFINEFUNC2(int, X509_STORE_add_cert, X509_STORE *a, a, X509 *b, b, return 0, return)
+@@ -292,18 +297,18 @@
+ DEFINEFUNC(long, SSLeay, void, DUMMYARG, return 0, return)
+ DEFINEFUNC(X509_STORE *, SSL_CTX_get_cert_store, const SSL_CTX *ctx, ctx, return 0, return)
+ 
+-DEFINEFUNC(ASN1_INTEGER *, X509_get_serialNumber, X509 *x, x, return 0, return)
++DEFINEFUNC(const ASN1_INTEGER *, X509_get0_serialNumber, const X509 *x, x, return 0, return)
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+ DEFINEFUNC(int, EVP_PKEY_id, const EVP_PKEY *pkey, pkey, return 0, return)
+ DEFINEFUNC(int, EVP_PKEY_base_id, const EVP_PKEY *pkey, pkey, return 0, return)
+ DEFINEFUNC2(int, SSL_CIPHER_get_bits, const SSL_CIPHER *cipher, cipher, int *alg_bits, alg_bits, return 0, return)
+ DEFINEFUNC2(long, SSL_CTX_set_options, SSL_CTX *ctx, ctx, long options, options, return 0, return)
+-DEFINEFUNC(long, X509_get_version, X509 *x, x, return 0, return)
+-DEFINEFUNC(X509_PUBKEY *, X509_get_X509_PUBKEY, X509 *x, x, return 0, return)
++DEFINEFUNC(long, X509_get_version, const X509 *x, x, return 0, return)
++DEFINEFUNC(const X509_PUBKEY *, X509_get_X509_PUBKEY, const X509 *x, x, return 0, return)
+ DEFINEFUNC(int, RSA_bits,  const RSA *rsa, rsa, return 0, return)
+ DEFINEFUNC(int, DSA_security_bits, const DSA *dsa, dsa, return 0, return)
+-DEFINEFUNC(ASN1_TIME *, X509_get_notAfter, X509 *x, x, return 0, return)
+-DEFINEFUNC(ASN1_TIME *, X509_get_notBefore, X509 *x, x, return 0, return)
++DEFINEFUNC(const ASN1_TIME *, X509_get0_notAfter, const X509 *x, x, return 0, return)
++DEFINEFUNC(const ASN1_TIME *, X509_get0_notBefore, const X509 *x, x, return 0, return)
+ DEFINEFUNC4(void, DSA_get0_pqg, const DSA *d, d, const BIGNUM **p, p, const BIGNUM **q, q, const BIGNUM **g, g, return, return)
+ #endif
+ 
+@@ -938,32 +943,43 @@
+ //==============================================================================
+ QDateTime q_getTimeFromASN1(const ASN1_TIME *aTime)
+ {
+-    size_t lTimeLength = aTime->length;
+-    char *pString = (char *) aTime->data;
++    size_t lTimeLength = ASN1_STRING_get_length(aTime);
++    int lTimeType = ASN1_STRING_type(aTime);
++    const unsigned char *pString = ASN1_STRING_get0_data(aTime);
+ 
+-    if (aTime->type == V_ASN1_UTCTIME) {
++    if (lTimeType == V_ASN1_UTCTIME) {
+ 
+         char lBuffer[24];
+         char *pBuffer = lBuffer;
++        unsigned char lCurChar = 0;
++        int lCharIndex = 0;
+ 
+         if ((lTimeLength < 11) || (lTimeLength > 17))
+             return QDateTime();
+ 
+         memcpy(pBuffer, pString, 10);
+-        pBuffer += 10;
+-        pString += 10;
++        lCharIndex += 10;
++        lCurChar = pString[lCharIndex];
+ 
+-        if ((*pString == 'Z') || (*pString == '-') || (*pString == '+')) {
++        if ((lCurChar == 'Z') || (lCurChar == '-') || (lCurChar == '+')) {
+             *pBuffer++ = '0';
+             *pBuffer++ = '0';
+         } else {
+-            *pBuffer++ = *pString++;
+-            *pBuffer++ = *pString++;
++            *pBuffer++ = lCurChar;
++            lCharIndex++;
++            lCurChar = pString[lCharIndex];
++
++            *pBuffer++ = lCurChar;
++            lCharIndex++;
++            lCurChar = pString[lCharIndex];
+             // Skip any fractional seconds...
+-            if (*pString == '.') {
+-                pString++;
+-                while ((*pString >= '0') && (*pString <= '9'))
+-                    pString++;
++            if (lCurChar == '.') {
++                lCharIndex++;
++                lCurChar = pString[lCharIndex];
++                while ((lCurChar >= '0') && (lCurChar <= '9')) {
++                    lCharIndex++;
++                    lCurChar = pString[lCharIndex];
++                }
+             }
+         }
+ 
+@@ -971,16 +987,16 @@
+         *pBuffer++ = '\0';
+ 
+         time_t lSecondsFromUCT;
+-        if (*pString == 'Z') {
++        if (lCurChar == 'Z') {
+             lSecondsFromUCT = 0;
+         } else {
+-            if ((*pString != '+') && (*pString != '-'))
++            if ((lCurChar != '+') && (lCurChar != '-'))
+                 return QDateTime();
+ 
+-            lSecondsFromUCT = ((pString[1] - '0') * 10 + (pString[2] - '0')) * 60;
+-            lSecondsFromUCT += (pString[3] - '0') * 10 + (pString[4] - '0');
++            lSecondsFromUCT = ((pString[lCharIndex++] - '0') * 10 + (pString[lCharIndex + 2] - '0')) * 60;
++            lSecondsFromUCT += (pString[lCharIndex + 3] - '0') * 10 + (pString[lCharIndex + 4] - '0');
+             lSecondsFromUCT *= 60;
+-            if (*pString == '-')
++            if (lCurChar == '-')
+                 lSecondsFromUCT = -lSecondsFromUCT;
+         }
+ 
+@@ -1001,7 +1017,7 @@
+         result = result.addSecs(lSecondsFromUCT);
+         return result;
+ 
+-    } else if (aTime->type == V_ASN1_GENERALIZEDTIME) {
++    } else if (lTimeType == V_ASN1_GENERALIZEDTIME) {
+ 
+         if (lTimeLength < 15)
+             return QDateTime(); // hopefully never triggered
+diff -ur --color qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslsocket_openssl_symbols_p.h qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslsocket_openssl_symbols_p.h
+--- qt-everywhere-opensource-src-4.8.7.pre-4.0/src/network/ssl/qsslsocket_openssl_symbols_p.h	2026-12-16 19:10:02.318711611 +0200
++++ qt-everywhere-opensource-src-4.8.7/src/network/ssl/qsslsocket_openssl_symbols_p.h	2026-12-17 16:10:45.036705712 +0200
+@@ -204,10 +204,10 @@
+ #endif // !defined QT_LINKED_OPENSSL
+ 
+ bool q_resolveOpenSslSymbols();
+-long q_ASN1_INTEGER_get(ASN1_INTEGER *a);
+-unsigned char * q_ASN1_STRING_data(ASN1_STRING *a);
+-int q_ASN1_STRING_length(ASN1_STRING *a);
+-int q_ASN1_STRING_to_UTF8(unsigned char **a, ASN1_STRING *b);
++long q_ASN1_INTEGER_get(const ASN1_INTEGER *a);
++const unsigned char * q_ASN1_STRING_get0_data(const ASN1_STRING *a);
++size_t q_ASN1_STRING_get_length(const ASN1_STRING *a);
++int q_ASN1_STRING_to_UTF8(unsigned char **a, const ASN1_STRING *b);
+ long q_BIO_ctrl(BIO *a, int b, long c, void *d);
+ int q_BIO_free(BIO *a);
+ BIO *q_BIO_new(const BIO_METHOD *a);
+@@ -238,7 +238,7 @@
+ DSA *q_EVP_PKEY_get1_DSA(EVP_PKEY *a);
+ int q_EVP_PKEY_type(int a);
+ EVP_PKEY *q_EVP_PKEY_new();
+-int q_i2d_X509(X509 *a, unsigned char **b);
++int q_i2d_X509(const X509 *a, unsigned char **b);
+ const char *q_OBJ_nid2sn(int a);
+ int q_OBJ_obj2nid(const ASN1_OBJECT *a);
+ #ifdef SSLEAY_MACROS
+@@ -289,6 +289,8 @@
+ #endif
+ int q_SSL_CTX_set_cipher_list(SSL_CTX *a, const char *b);
+ int q_SSL_CTX_set_default_verify_paths(SSL_CTX *a);
++int q_SSL_CTX_set_max_proto_version(SSL_CTX *a, int b);
++int q_SSL_CTX_set_min_proto_version(SSL_CTX *a, int b);
+ void q_SSL_CTX_set_verify(SSL_CTX *a, int b, int (*c)(int, X509_STORE_CTX *));
+ void q_SSL_CTX_set_verify_depth(SSL_CTX *a, int b);
+ int q_SSL_CTX_use_certificate(SSL_CTX *a, X509 *b);
+@@ -328,7 +330,10 @@
+ void q_SSL_set_accept_state(SSL *a);
+ void q_SSL_set_connect_state(SSL *a);
+ int q_SSL_shutdown(SSL *a);
+-#if OPENSSL_VERSION_NUMBER >= 0x10000000L
++#if OPENSSL_VERSION_NUMBER >= 0x40000000L
++const SSL_METHOD *q_TLS_client_method();
++const SSL_METHOD *q_TLS_server_method();
++#elif OPENSSL_VERSION_NUMBER >= 0x10000000L
+ const SSL_METHOD *q_SSLv3_client_method();
+ const SSL_METHOD *q_SSLv23_client_method();
+ const SSL_METHOD *q_TLSv1_client_method();
+@@ -346,27 +351,27 @@
+ SSL_METHOD *q_TLSv1_server_method();
+ #endif
+ int q_SSL_write(SSL *a, const void *b, int c);
+-int q_X509_cmp(X509 *a, X509 *b);
++int q_X509_cmp(const X509 *a, const X509 *b);
+ #ifdef SSLEAY_MACROS
+ void *q_ASN1_dup(i2d_of_void *i2d, d2i_of_void *d2i, char *x);
+ #define q_X509_dup(x509) (X509 *)q_ASN1_dup((i2d_of_void *)q_i2d_X509, \
+ 		(d2i_of_void *)q_d2i_X509,(char *)x509)
+ #else
+-X509 *q_X509_dup(X509 *a);
++X509 *q_X509_dup(const X509 *a);
+ #endif
+-ASN1_OBJECT *q_X509_EXTENSION_get_object(X509_EXTENSION *a);
++const ASN1_OBJECT *q_X509_EXTENSION_get_object(X509_EXTENSION *a);
+ void q_X509_free(X509 *a);
+-X509_EXTENSION *q_X509_get_ext(X509 *a, int b);
++const X509_EXTENSION *q_X509_get_ext(X509 *a, int b);
+ int q_X509_get_ext_count(X509 *a);
+-void *q_X509_get_ext_d2i(X509 *a, int b, int *c, int *d);
+-X509_NAME *q_X509_get_issuer_name(X509 *a);
+-X509_NAME *q_X509_get_subject_name(X509 *a);
++void *q_X509_get_ext_d2i(const X509 *a, int b, int *c, int *d);
++const X509_NAME *q_X509_get_issuer_name(const X509 *a);
++const X509_NAME *q_X509_get_subject_name(const X509 *a);
+ int q_X509_verify_cert(X509_STORE_CTX *ctx);
+-int q_X509_NAME_entry_count(X509_NAME *a);
+-X509_NAME_ENTRY *q_X509_NAME_get_entry(X509_NAME *a,int b);
+-ASN1_STRING *q_X509_NAME_ENTRY_get_data(X509_NAME_ENTRY *a);
+-ASN1_OBJECT *q_X509_NAME_ENTRY_get_object(X509_NAME_ENTRY *a);
+-EVP_PKEY *q_X509_PUBKEY_get(X509_PUBKEY *a);
++int q_X509_NAME_entry_count(const X509_NAME *a);
++const X509_NAME_ENTRY *q_X509_NAME_get_entry(const X509_NAME *a, int b);
++const ASN1_STRING *q_X509_NAME_ENTRY_get_data(const X509_NAME_ENTRY *a);
++const ASN1_OBJECT *q_X509_NAME_ENTRY_get_object(const X509_NAME_ENTRY *a);
++EVP_PKEY *q_X509_PUBKEY_get(const X509_PUBKEY *a);
+ void q_X509_STORE_free(X509_STORE *store);
+ X509_STORE *q_X509_STORE_new();
+ int q_X509_STORE_add_cert(X509_STORE *ctx, X509 *x);
+@@ -402,7 +407,7 @@
+ #endif
+ 
+ X509_STORE * q_SSL_CTX_get_cert_store(const SSL_CTX *ctx);
+-ASN1_INTEGER * q_X509_get_serialNumber(X509 *x);
++const ASN1_INTEGER * q_X509_get0_serialNumber(const X509 *x);
+ 
+ #if OPENSSL_VERSION_NUMBER < 0x10100000L
+ #define q_SSL_CTX_set_options(ctx,op) q_SSL_CTX_ctrl((ctx),SSL_CTRL_OPTIONS,(op),NULL)
+@@ -412,8 +417,8 @@
+ int q_EVP_PKEY_base_id(const EVP_PKEY *pkey);
+ int q_SSL_CIPHER_get_bits(const SSL_CIPHER *cipher, int *alg_bits);
+ long q_SSL_CTX_set_options(SSL_CTX *ctx, long options);
+-long q_X509_get_version(X509 *x);
+-X509_PUBKEY * q_X509_get_X509_PUBKEY(X509 *x);
++long q_X509_get_version(const X509 *x);
++const X509_PUBKEY * q_X509_get_X509_PUBKEY(const X509 *x);
+ int q_RSA_bits(const RSA *rsa);
+ int q_DSA_security_bits(const DSA *dsa);
+ void q_DSA_get0_pqg(const DSA *d, const BIGNUM **p, const BIGNUM **q, const BIGNUM **g);
+@@ -434,8 +439,8 @@
+ #define q_X509_get_notAfter(x) X509_get_notAfter(x)
+ #define q_X509_get_notBefore(x) X509_get_notBefore(x)
+ #else
+-ASN1_TIME *q_X509_get_notAfter(X509 *x);
+-ASN1_TIME *q_X509_get_notBefore(X509 *x);
++const ASN1_TIME *q_X509_get0_notAfter(const X509 *x);
++const ASN1_TIME *q_X509_get0_notBefore(const X509 *x);
+ #endif
+ 
+ #define q_EVP_PKEY_assign_RSA(pkey,rsa) q_EVP_PKEY_assign((pkey),EVP_PKEY_RSA,\

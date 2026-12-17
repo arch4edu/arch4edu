@@ -6,14 +6,14 @@
 
 pkgname=qt4
 pkgver=4.8.7
-pkgrel=39
+pkgrel=40
 arch=(i686 x86_64)
 url="https://www.qt.io"
 license=(GPL-3.0-only LGPL-3.0-only GFDL-1.3-only)
 pkgdesc="A cross-platform application and UI framework"
 depends=(sqlite fontconfig libgl libxrandr libxi alsa-lib xdg-utils hicolor-icon-theme libmng
          dbus libx11 libxrender glib2 libice freetype2 libsm libxext libpng zlib openssl)
-makedepends=(patch postgresql-libs mariadb-libs unixodbc cups gtk2 mesa)
+makedepends=(patch postgresql-libs mariadb-libs unixodbc cups mesa)
 optdepends=('postgresql-libs: PostgreSQL driver'
             'mariadb-libs: MySQL/MariaDB driver'
             'unixodbc: ODBC driver'
@@ -49,7 +49,8 @@ source=("https://src.fedoraproject.org/repo/pkgs/qt/${_pkgfqn}.tar.gz/d990ee66bf
         "qt4-glibc-2.25.patch"
         "qt4-icu59.patch"
         "qt4-openssl-1.1.patch"
-        "fix_jit.patch")
+        "fix_jit.patch"
+        "qt4-openssl-4.0.patch")
 sha256sums=('e2882295097e47fe089f8ac741a95fef47e0a73a3f3cdf21b56990638f626ea0'
             '157eb47865f0b43e4717819783823c569127a2e9fc48309982ca0f2b753517a1'
             'd63f22858174489068c30a12b9115d1b4e23ade00c31c117513212e9a225c1ce'
@@ -71,7 +72,8 @@ sha256sums=('e2882295097e47fe089f8ac741a95fef47e0a73a3f3cdf21b56990638f626ea0'
             'e6555f4a681227447e94e9f14e11626d50b7e5108aad06088311e87063bc0347'
             '61d6bf45649c728dec5f8d22be5b496ed9d40f52c2c70102696d07133cd1750d'
             'ff3ddb5428cd2ff243558dc0c75b35f470077e9204bbc989ddcba04c866c1b68'
-            'b02fafdc35751b4c0b9e1057925ba0e8a8f442ea8e7adc5bb7035d0bfa089b11')
+            'b02fafdc35751b4c0b9e1057925ba0e8a8f442ea8e7adc5bb7035d0bfa089b11'
+            '0b474b696eb8b5a812e4cf918f93eee6ae583c4c8387f73e858ab7b614807f59')
 
 prepare() {
   cd "${_pkgfqn}"
@@ -141,6 +143,10 @@ prepare() {
 
   # Remove usage of "requires" reserved keyword in qmake
   sed -i 's|requires|qmakeRequires|g' qmake/generators/makefile.cpp
+
+  # Fix building with OpenSSL 4.x
+  # (TODO: Avoid breaking older OpenSSL compatibility and clean up the patch)
+  patch -p1 -i "${srcdir}"/qt4-openssl-4.0.patch
 
   ### JavaScriptCore mess (TODO: Turn these into patches) ###
 
