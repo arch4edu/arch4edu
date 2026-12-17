@@ -5,7 +5,7 @@
 
 pkgname=python-pybase64
 _pkgname=pybase64
-pkgver=1.5.2
+pkgver=1.5.3
 pkgrel=1
 pkgdesc="Fast Base64 encoding/decoding in Python"
 arch=(x86_64)
@@ -20,17 +20,17 @@ makedepends=(
   cmake
   python-build
   python-installer
-  python-setuptools
-  python-wheel
+  'python-scikit-build-core>=1'
 )
 checkdepends=(
   'python-pytest'
-  'python-packaging'
-  'python-typing_extensions'
+  'python-packaging>=26'
+  'python-pytest-run-parallel>=0.8.2'
+  'python-typing_extensions>=4.6'
 )
 options=(!strip !debug)
 provides=("${_pkgname}")
-_base64_commit=5d5074cb856b9a53fe64f04ddf47812a85f4fb5a
+_base64_commit=4de10e03ab451f7ff25ee4554e3e7c262e68e22e
 source=(
   "${_pkgname}-${pkgver}::git+https://github.com/mayeut/pybase64.git#tag=v${pkgver}"
   "git+https://github.com/aklomp/base64.git#commit=${_base64_commit}"
@@ -40,7 +40,7 @@ sha256sums=('SKIP' 'SKIP')
 prepare() {
   cd "${_pkgname}-${pkgver}"
   git submodule init
-  git config submodule.base64.url "$srcdir/base64"
+  git config submodule.vendor/base64.url "$srcdir/base64"
   git -c protocol.file.allow=always submodule update
 }
 build() {
