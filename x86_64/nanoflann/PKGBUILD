@@ -1,7 +1,7 @@
 # Maintainer: David Wells <drwells.aur at fastmail dot com>
 
 pkgname=nanoflann
-pkgver=2.0.2
+pkgver=2.1.0
 pkgrel=1
 pkgdesc='a C++ header-only library for Nearest Neighbor (NN) search wih KD-trees'
 arch=('any')
@@ -10,7 +10,7 @@ license=('BSD')
 depends=('eigen' 'python')
 makedepends=('cmake' 'gtest')
 source=("https://github.com/jlblancoc/nanoflann/archive/refs/tags/${pkgver}.tar.gz")
-sha256sums=('b1e7c95852576742ba9fd83392f19c1ba25e7ad13252f66b18c294e183feaf1a')
+sha256sums=('a2d6950550ee184b751dcf45c53dd2f4343b603a917450ff8bf5a8de1b268c13')
 
 build() {
     rm -rf ${srcdir}/build
