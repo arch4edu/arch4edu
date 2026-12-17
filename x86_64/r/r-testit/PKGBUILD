@@ -4,7 +4,7 @@
 # Contributor: Alex Branham <branham@utexas.edu>
 
 _pkgname=testit
-_pkgver=1.3
+_pkgver=1.4
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -16,8 +16,8 @@ depends=(
   r
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('1e1f523f3dc26d4e3846e80d54239fb0')
-b2sums=('d121d43bf74c14aff4fea19a03657c6d8eb4476966fe17810917e02a810ad8dca656707a79a62cb3f25103c46a9cfca13ef3497f1c7675788934369ff07a497c')
+md5sums=('d6acbec70387d38486651f1f8f21bfbb')
+b2sums=('bc067436378247e5afb47549811dc4348c39a575b7200909b4968b4d5a8300c1ba51502b129e5fef580f4cd1208677d6d8c239f3a3119fdf3616829f5ce4da36')
 
 build() {
   mkdir build
