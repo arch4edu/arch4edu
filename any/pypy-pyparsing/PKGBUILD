@@ -3,7 +3,7 @@
 _base=pyparsing
 pkgbase=pypy-${_base}
 pkgname=pypy3-${_base}
-pkgver=3.3.3
+pkgver=3.3.4
 pkgrel=1
 pkgdesc="General parsing module for Python"
 arch=(any)
@@ -11,7 +11,7 @@ url="https://github.com/${_base}/${_base}"
 makedepends=(pypy3-build pypy3-installer pypy3-flit-core)
 license=(MIT)
 source=(https://pypi.org/packages/source/${_base::1}/${_base}/${_base}-${pkgver}.tar.gz)
-sha512sums=('1c47c6a0ff3713431e606972c28964adab2439b7df687399c32f702713f77740d83730c729ef596d035a0a1582b88a3ff2fbd7cfeb48527861f5cf37b4acef69')
+sha512sums=('7cd6bf99126ea492cd79213a1b2bb75d1893578c00873b46abf8be307c5edfea81cb159aa191d3ca8aa4eda70200d7324ae597717833c61963cf08c70780e25d')
 
 # Rename the following function to check() to enable checking
 _check_pypy3-setuptools() {
