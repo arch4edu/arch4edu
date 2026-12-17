@@ -2,7 +2,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=listenv
-_pkgver=1.1.0
+_pkgver=1.2.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -19,8 +19,8 @@ optdepends=(
   r-r.utils
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('d46f5ee5a4fe464bb52a2a17289b7818')
-b2sums=('1fac1fad7c3d97d1c9f09ac3e04e1961fb4d079e445fe2ee196d691f441fbe7b6282a75b958e6b17012aae0f2dc41915ea8cf26b13fac7836bc2a1b43298934e')
+md5sums=('dc6281a68cb8d2390d0c84253f5b6ac9')
+b2sums=('46c981176ac8dab24d0c1e270c626a4bc2323b13e0aa1e90b4a32fa7932497657a135b59f16f773cfcf47db18b18ee77dd58bd4a8f840a22760d427d17da716e')
 
 build() {
   mkdir build
