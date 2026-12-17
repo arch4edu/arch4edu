@@ -2,7 +2,7 @@
 _base=trame-server
 pkgname=python-${_base}
 pkgdesc="Internal server side implementation of trame"
-pkgver=4.1.3
+pkgver=4.2.0
 pkgrel=1
 arch=(any)
 url="https://github.com/Kitware/${_base}"
@@ -11,7 +11,7 @@ depends=(python-wslink python-trame-common python-more-itertools)
 makedepends=(python-build python-installer python-hatchling)
 checkdepends=(python-pytest-asyncio)
 source=(${_base}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz)
-sha512sums=('9db115d2860376af8be2b755e7a1aab48282df23bee6d75d2deabc712ed832e35897740b7d1dec85b053b3ec8340875d93eb735c2ed378b7c9204de8794fd402')
+sha512sums=('6159334990192e196d709250118237a1c5eab6ec5627b68e83c9f29ae53bdc224fb8cfafc6412ab79759a8d8a251996c8682cc92e74f5de7403c17c851491694')
 
 build() {
   cd ${_base}-${pkgver}
