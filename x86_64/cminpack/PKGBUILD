@@ -1,5 +1,5 @@
 pkgname=cminpack
-pkgver=1.3.16
+pkgver=1.4.0
 pkgrel=1
 pkgdesc="A C/C++ rewrite of the MINPACK software"
 arch=('x86_64')
@@ -8,7 +8,7 @@ license=('LicenseRef-MINPACK')
 depends=('glibc')
 makedepends=('cmake')
 source=("https://github.com/devernay/cminpack/archive/v${pkgver}.tar.gz")
-sha256sums=('90f717a8e7fb212430d7fe5265ecc7ea24f669e4613e2a920fb9b1d3be9209d1')
+sha256sums=('7cbe2c2e7b0be439e497a27ed73e06d99f6a7782c1ef097f941e80d76daf7471')
 
 build() {
   cd $srcdir/cminpack-${pkgver}
