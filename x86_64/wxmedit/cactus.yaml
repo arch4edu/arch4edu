@@ -1,1 +1,15 @@
-../../template/x86_64-simple.yaml
+nvchecker:
+  - source: aur
+    aur:
+  - alias: wxwidgets
+build_prefix: extra-x86_64
+pre_build: |
+  aur-pre-build
+  # wxWidgets 3.4 made wxAuiNotebook::GetPages() return a const reference.
+  cat >> PKGBUILD <<'CACTUSEOF'
+  prepare() {
+      cd "$srcdir/wxMEdit-$pkgver"
+      sed -i 's/wxAuiNotebookPageArray& pages = m_tabs.GetPages();/const wxAuiNotebookPageArray\& pages = m_tabs.GetPages();/' src/wxmedit_frame.cpp
+  }
+  CACTUSEOF
+post_build: aur-post-build

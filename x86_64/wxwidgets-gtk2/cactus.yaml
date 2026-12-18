@@ -1,6 +1,7 @@
 nvchecker:
   - source: aur
     aur:
+  - alias: wxwidgets
 depends:
   - x86_64/gtk2
 build_prefix: extra-x86_64
