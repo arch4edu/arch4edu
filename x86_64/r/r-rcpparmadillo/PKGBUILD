@@ -4,9 +4,9 @@
 # Contributor: Alex Branham <branham@utexas.edu>
 
 _pkgname=RcppArmadillo
-_pkgver=15.8.0-1
+_pkgver=15.8.1-1
 pkgname=r-${_pkgname,,}
-pkgver=15.8.0.1
+pkgver=15.8.1.1
 pkgrel=1
 pkgdesc="'Rcpp' Integration for the 'Armadillo' Templated Linear Algebra Library"
 arch=('x86_64')
@@ -24,7 +24,7 @@ optdepends=(
   r-tinytest
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7')
+sha256sums=('f813f89858a39a73b18410c73e9679408d584490d8a2335d51bb5c6f380f5a2d')
 
 build() {
   R CMD INSTALL ${_pkgname}_${_pkgver}.tar.gz -l "${srcdir}"
