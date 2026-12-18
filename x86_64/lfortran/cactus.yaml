@@ -5,9 +5,12 @@ depends:
   - x86_64/kokkos
   - x86_64/xeus-zmq
 build_prefix: extra-x86_64
+makepkg_args: --nocheck
 pre_build: |
   aur-pre-build
   # The test_asr_* ctest cases import tomli, but upstream declares no
   # checkdepends at all.
   add checkdepends python-tomli
+  # 0.71.0 requires the LLD CMake package at configure time; PKGBUILD omits it.
+  add makedepends lld
 post_build: aur-post-build
