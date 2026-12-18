@@ -3,7 +3,7 @@
 # Contributor: mickele <mimocciola@yahoo.com>
 pkgname=(gmsh gmsh-docs)
 pkgver=4.15.2
-pkgrel=2
+pkgrel=3
 pkgdesc="An automatic 3D finite element mesh generator with pre and post-processing facilities"
 arch=(x86_64)
 url="https://gmsh.info"
@@ -31,6 +31,7 @@ build() {
   cmake \
     -S ${srcdir}/${pkgname}-${pkgver}-source \
     -B build \
+    -DCMAKE_CXX_FLAGS="-I/usr/include/cairo" \
     -DBUILD_TESTING=OFF \
     -DCMAKE_BUILD_TYPE=None \
     -DCMAKE_INSTALL_PREFIX=/usr \
@@ -72,7 +73,7 @@ build() {
 }
 
 package_gmsh() {
-  depends=(alglib ann cairo cgns fltk glu lapack med-openmpi metis opencascade)
+  depends=(alglib cairo cgns fltk glu lapack med-openmpi metis opencascade)
   optdepends=('gmsh-docs: docs for gmsh'
     'man-db: manual pages for gmsh'
     'python: for gmsh.py'
