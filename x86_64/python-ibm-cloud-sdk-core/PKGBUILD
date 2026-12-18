@@ -2,7 +2,7 @@
 
 pkgname='python-ibm-cloud-sdk-core'
 _name='ibm-cloud-sdk-core'
-pkgver=3.28.1
+pkgver=3.28.3
 pkgrel=1
 pkgdesc="Core python functionality required by the IBM Cloud OpenAPI SDK Generator"
 url="https://github.com/IBM/python-sdk-core"
@@ -11,7 +11,7 @@ makedepends=(python-build python-installer python-wheel python-setuptools)
 license=('Apache-2.0')
 arch=('any')
 source=("https://github.com/IBM/python-sdk-core/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('2a213bca1d5d4de357127e40620031d52949091a9b83c797b61209db9f6d46e2')
+sha256sums=('c7e2588598f8041c72e66b55ba46fc951191a64ded03409b293b88c4b504bb87')
 
 build() {
   cd "python-sdk-core-$pkgver"
