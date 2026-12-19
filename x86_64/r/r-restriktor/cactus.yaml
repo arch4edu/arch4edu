@@ -8,6 +8,7 @@ depends:
   - x86_64/r/r-gridextra
   - x86_64/r/r-lavaan
   - x86_64/r/r-mvtnorm
+  - x86_64/r/r-nnls
   - x86_64/r/r-norm
   - x86_64/r/r-progressr
   - x86_64/r/r-quadprog
