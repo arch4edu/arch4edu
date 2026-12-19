@@ -1,7 +1,7 @@
 # Maintainer: Guoyi <kuoi@bioarchlinux.org>
 
 _pkgname=litedown
-_pkgver=1.0
+_pkgver=1.1
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//[:-]/.}
 pkgrel=1
@@ -20,8 +20,8 @@ optdepends=(
   r-tinytex
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('b232b14ae798884872f294bc369fa12b')
-b2sums=('c4fe520257ef1b3a2380dea77e5266160dd28ed2d184fea364dc0e5a9ef1b8eae9dc9ea32d03753c6162b242ee625d594e73f443875cf08b87b56d5460f2d258')
+md5sums=('da4a3119ebe1172658777e3b734ea1a7')
+b2sums=('9207b9c41cae017dd7cc4a0165860e2322d598f63a20b7e5386cf9d14fcf756d7a2e1df968e0641707a7924af4563138175824e038ed87fc82579ce4bada74dc')
 
 build() {
   mkdir build
