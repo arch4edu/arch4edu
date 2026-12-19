@@ -1,1 +1,15 @@
-../../template/x86_64-simple.yaml
+nvchecker:
+  - source: aur
+    aur:
+build_prefix: extra-x86_64
+pre_build: |
+  aur-pre-build
+  # The source ships prebuilt EPS/*.pdf figures; keep them so LaTeX skips the
+  # epstopdf/gs conversion, which fails in the CI builder.
+  cat >> PKGBUILD <<'CACTUSEOF'
+  prepare() {
+      cd "$srcdir/alberta3-v$pkgver"
+      sed -i 's/ -o -name \\\*\.pdf//' doc/Makefile
+  }
+  CACTUSEOF
+post_build: aur-post-build
