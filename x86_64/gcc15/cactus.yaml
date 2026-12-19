@@ -1,0 +1,10 @@
+nvchecker:
+  - source: aur
+    aur:
+depends_gcc15:
+  - x86_64/gcc15: gcc15-libs
+depends_gcc15-fortran:
+  - x86_64/gcc15: gcc15
+build_prefix: extra-x86_64
+pre_build: aur-pre-build
+post_build: aur-post-build
