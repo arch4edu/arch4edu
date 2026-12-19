@@ -2,7 +2,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=plotrix
-_pkgver=3.8-14
+_pkgver=3.8-16
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -14,8 +14,8 @@ depends=(
   r
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('2f854b315816ce240d89ad895c57e291')
-b2sums=('7054e51a0c47b62b1244e4c3b7a6be1d184ddb7ee3718767e8d9b08d946ca24c47f1f43ee19b030bcc1fd1ae51e0bab9c92d4764aba5e21cdb4bc55e4655b22f')
+md5sums=('0633ef02d0fea0695c393f8424ca8caf')
+b2sums=('df82dd521187919a4b37a9f9bc8dd05c0198bfd9cd36795cc0ddb00259fa3bcd3ac30da405e5d6733b33086a42baf1bbd5bc1aee7c15df33ef87693fb9ace5f7')
 
 build() {
   mkdir build
