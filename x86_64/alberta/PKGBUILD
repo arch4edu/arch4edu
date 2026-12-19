@@ -1,15 +1,15 @@
 # Maintainer: Carlos Aznarán <caznaranl@uni.pe>
 # Contributor: Lukas Böger <dev___AT___lboeger___DOT___de>
 pkgname=alberta
-pkgver=3.1.1
-pkgrel=3
+pkgver=3.2.0
+pkgrel=1
 pkgdesc="Adaptive multi-Level finite element toolbox"
 url="https://www.${pkgname}-fem.de"
 license=(GPL-2.0-or-later)
 arch=(x86_64)
 makedepends=(gcc-fortran texlive-latexextra texlive-plaingeneric texlive-fontutils) # blas electricfence duma
 source=(https://gitlab.com/${pkgname}-fem/${pkgname}3/-/archive/v${pkgver}/${pkgname}3-v${pkgver}.tar.gz)
-sha512sums=('c3912500cf9181be075a5a79f75646cf69539f268e151ff0a33cd1099f379dc2d8b868bd9772d91c43ae9457cb7e658d3cd7b72534b81ccee802a9aac163c3f0')
+sha512sums=('ba4dbc17ead5242fa6ca089517205c90a6e693de5adb2f2c83f2d2e3e986cf588be10a9510c2cc67b09c4e629eadb11146099d7726cf2137cae25086e53e082d')
 
 build() {
   cd ${pkgname}3-v${pkgver}
@@ -46,4 +46,8 @@ package() {
   install -d ${pkgdir}/usr/share/doc/${pkgname}
   install doc/*.pdf ${pkgdir}/usr/share/doc/${pkgname}
   install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+prepare() {
+    cd "$srcdir/alberta3-v$pkgver"
+    sed -i 's/ -o -name \\\*\.pdf//' doc/Makefile
 }
