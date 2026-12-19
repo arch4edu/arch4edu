@@ -2,7 +2,7 @@
 # Contributor: sukanka <su975853527@gmail.com>
 
 _pkgname=restriktor
-_pkgver=0.6-50
+_pkgver=0.7
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -11,28 +11,30 @@ arch=(any)
 url="https://cran.r-project.org/package=$_pkgname"
 license=('GPL-2.0-or-later')
 depends=(
-  r-future
-  r-future.apply
-  r-ggplot2
-  r-gridextra
   r-lavaan
   r-mvtnorm
-  r-norm
-  r-progressr
+  r-nnls
   r-quadprog
-  r-scales
-  r-tmvtnorm
 )
 optdepends=(
   r-bain
+  r-future
+  r-future.apply
+  r-ggplot2
   r-knitr
+  r-lme4
   r-metadat
+  r-metafor
+  r-parallelly
+  r-progressr
   r-rmarkdown
+  r-sandwich
   r-testthat
+  r-tmvtnorm
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('1589e8eda58d4c42c9120b4e5e9f64c0')
-b2sums=('428a26c794a3aa0f2ca9516159efe4bf8603b3264ce2b9df54e16aaba3dabbe1a20649bc2cde90c3fb8d7c814c568a0a8426768027f8d43b9c9ae957a175ceb7')
+md5sums=('308dd38b2a026744b2c2544ee8148f04')
+b2sums=('7241f9b0c3dc4dfac0576b18193cba3355982539023932f0865ce611f05430dba5d8199a0429b0fa55f3369340617df092bb6aefbaca6ccd4772a44eea22bd74')
 
 build() {
   mkdir build
