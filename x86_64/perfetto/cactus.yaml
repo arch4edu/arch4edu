@@ -2,6 +2,8 @@ nvchecker:
   - source: aur
     aur:
   - alias: python
+makedepends:
+  - x86_64/gcc15: gcc15
 build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
