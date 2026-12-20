@@ -3,9 +3,9 @@
 # Contributor: frichtlm <frichtlm@gmail.com>
 
 _pkgname=purrr
-_pkgver=1.2.2
+_pkgver=1.3.0
 pkgname=r-${_pkgname,,}
-pkgver=1.2.2
+pkgver=1.3.0
 pkgrel=1
 pkgdesc='Functional Programming Tools'
 arch=('x86_64')
@@ -13,9 +13,11 @@ url="https://cran.r-project.org/package=${_pkgname}"
 license=('GPL')
 depends=(
   r
+  r-carrier
   r-cli
   r-lifecycle
   r-magrittr
+  r-mirai
   r-rlang
   r-vctrs
 )
@@ -31,7 +33,7 @@ optdepends=(
   r-tidyselect
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('ac3bc0fc0e789510042522e6c4294336c71447be8f6921b5ef78b9a9fb86617d')
+sha256sums=('32220180578061eee8d9bf6b8725f86a3edb52ed53bd1c68596737b987cac1d5')
 
 build() {
   R CMD INSTALL ${_pkgname}_${_pkgver}.tar.gz -l "${srcdir}"
