@@ -3,5 +3,8 @@ nvchecker:
     aur:
   - alias: log4cxx
 build_prefix: extra-x86_64
-pre_build: aur-pre-build
+pre_build: |
+  aur-pre-build
+  # The default ctan.org redirector sometimes lands on a mirror with a broken TLS chain.
+  echo 'export MIKTEX_REPOSITORY=https://mirrors.aliyun.com/CTAN/systems/win32/miktex/tm/packages/' >> PKGBUILD
 post_build: aur-post-build
