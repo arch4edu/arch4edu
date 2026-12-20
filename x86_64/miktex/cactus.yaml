@@ -3,9 +3,5 @@ nvchecker:
     aur:
   - alias: log4cxx
 build_prefix: extra-x86_64
-pre_build: |
-  aur-pre-build
-  # Uncomment the upstream CTAN mirror override: the ctan.org redirector can
-  # land on a mirror with a broken TLS chain during bootstrapping downloads.
-  sed -i 's|^    #export MIKTEX_REPOSITORY=|    export MIKTEX_REPOSITORY=|' PKGBUILD
+pre_build: aur-pre-build
 post_build: aur-post-build
