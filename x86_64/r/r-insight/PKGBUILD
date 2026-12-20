@@ -1,14 +1,14 @@
 # Maintainer: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=insight
-_pkgver=1.7.0
+_pkgver=1.8.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
 pkgdesc="Easy Access to Model Information for Various Model Objects"
 arch=(any)
 url="https://cran.r-project.org/package=$_pkgname"
-license=('GPL-3.0-only')
+license=('MIT')
 depends=(
   r
 )
@@ -17,12 +17,14 @@ optdepends=(
   r-afex
   r-aod
   r-ape
+  r-bartisan
   r-bayesfactor
   r-bayestestr
   r-bbmle
   r-bdsmatrix
   r-betareg
   r-bh
+  r-bife
   r-biglm
   r-blavaan
   r-blme
@@ -39,14 +41,22 @@ optdepends=(
   r-cplm
   r-crch
   r-curl
+  r-data.table
   r-datawizard
   r-dbarts
+  r-did
+  r-dirichletreg
+  r-earth
   r-effectsize
   r-emmeans
   r-epir
   r-estimatr
+  r-fable
+  r-fabletools
+  r-fastglm
   r-feisr
   r-fixest
+  r-formula
   r-fungible
   r-fwb
   r-gam
@@ -60,9 +70,11 @@ optdepends=(
   r-geor
   r-glmmadaptive
   r-glmmtmb
+  r-glmnet
   r-glmtoolbox
   r-gmnl
   r-gt
+  r-h2o
   r-httptest2
   r-httr2
   r-interp
@@ -83,7 +95,6 @@ optdepends=(
   r-mclust
   r-mcmcglmm
   r-mertools
-  r-metabma
   r-metadat
   r-metafor
   r-metaplus
@@ -123,29 +134,37 @@ optdepends=(
   r-rstpm2
   r-rstudioapi
   r-rwiener
+  r-saemix
   r-sampleselection
   r-sandwich
   r-sdmtmb
+  r-segmented
   r-serp
+  r-spamm
+  r-spatialreg
+  r-spdep
   r-speedglm
   r-statmod
   r-survey
   r-svylme
   r-testthat
+  r-tibble
   r-tidymodels
   r-tinytable
   r-tmb
   r-truncreg
+  r-tsibble
   r-tune
   r-tweedie
+  r-unmarked
   r-vgam
   r-weightit
   r-withr
   r-workflows
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('744c31e49845a7b850176e43df64380e')
-b2sums=('4ea80b9b2826e029d01ef1a02145a60375d7fca1be55cbe265ce0337184d6553842a291184c591d412411df16fe8c95eb555743e061d5a23411757421961ead1')
+md5sums=('0747959b0dbacbb5a35bfb57de4b2736')
+b2sums=('bc6b7b4b3a9067fa097cf98bce19630bbd846297c762e33ce4c5d8d35b8d8352ac7b4d10a385d60841713d1212bb9124cdaa0479e3a1941e1b4ed06ccfe12f3b')
 
 build() {
   mkdir build
@@ -155,4 +174,7 @@ build() {
 package() {
   install -d "$pkgdir/usr/lib/R/library"
   cp -a --no-preserve=ownership "build/$_pkgname" "$pkgdir/usr/lib/R/library"
+
+  install -d "$pkgdir/usr/share/licenses/$pkgname"
+  ln -s "/usr/lib/R/library/$_pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname"
 }
