@@ -5,6 +5,7 @@ nvchecker:
 build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
-  # The default ctan.org redirector sometimes lands on a mirror with a broken TLS chain.
-  echo 'export MIKTEX_REPOSITORY=https://mirrors.aliyun.com/CTAN/systems/win32/miktex/tm/packages/' >> PKGBUILD
+  # Uncomment the upstream CTAN mirror override: the ctan.org redirector can
+  # land on a mirror with a broken TLS chain during bootstrapping downloads.
+  sed -i 's|^    #export MIKTEX_REPOSITORY=|    export MIKTEX_REPOSITORY=|' PKGBUILD
 post_build: aur-post-build
