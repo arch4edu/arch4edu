@@ -1,7 +1,7 @@
 # Maintainer: Carlos Aznarán <caznaranl@uni.pe>
 # Contributor: Ciappi <marco.scopesi@gmail.com>
 pkgname=lfortran
-pkgver=0.69.0
+pkgver=0.71.0
 pkgrel=1
 pkgdesc="Modern interactive LLVM-based Fortran compiler"
 arch=(x86_64)
@@ -12,7 +12,7 @@ makedepends=(llvm cmake cppzmq zstd libunwind pandoc-cli re2c)
 checkdepends=()
 optdepends=()
 source=(${pkgname}-${pkgver}.tar.gz::https://github.com/${pkgname}/${pkgname}/releases/download/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
-sha512sums=('4574b4624590e1e9833c2fd4dbfa33cc0d7483c8412be44c58a23beb37f0d4cd8f21a9098ae6ddf4fb0d62e2b60d70d893ee7c11736b4c4d34261c565f04c796')
+sha512sums=('9f8e39a8ee8deecff0522ad39933de600dc4ec3a9dad0cb655d6bc543c397da46259ed52b84393c767168589259ad088518e62c31ead964319bdfaedbe903994')
 
 build() {
   cmake \
@@ -43,3 +43,5 @@ package() {
   install -Dm 644 ${pkgname}-${pkgver}/LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}"
 }
 checkdepends+=("python-tomli")
+makedepends+=("lld")
+options+=("!lto")
