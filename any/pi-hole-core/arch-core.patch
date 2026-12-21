@@ -1,6 +1,6 @@
-diff -uprN pi-hole-6.3/advanced/Scripts/database_migration/gravity-db.sh pi-hole-6.3.cust/advanced/Scripts/database_migration/gravity-db.sh
---- pi-hole-6.3/advanced/Scripts/database_migration/gravity-db.sh	2025-11-27 19:10:51.000000000 +0100
-+++ pi-hole-6.3.cust/advanced/Scripts/database_migration/gravity-db.sh	2025-11-27 23:02:14.735460514 +0100
+diff -uprN pi-hole-6.7/advanced/Scripts/database_migration/gravity-db.sh pi-hole-6.7.cust/advanced/Scripts/database_migration/gravity-db.sh
+--- pi-hole-6.7/advanced/Scripts/database_migration/gravity-db.sh	2026-12-20 15:20:03.000000000 +0000
++++ pi-hole-6.7.cust/advanced/Scripts/database_migration/gravity-db.sh	2026-12-20 16:35:35.787105598 +0000
 @@ -10,7 +10,7 @@
  # This file is copyright under the latest version of the EUPL.
  # Please see LICENSE file for your rights under this license.
@@ -10,81 +10,99 @@ diff -uprN pi-hole-6.3/advanced/Scripts/database_migration/gravity-db.sh pi-hole
  
  upgrade_gravityDB(){
      local database version
-diff -uprN pi-hole-6.3/advanced/Scripts/piholeLogFlush.sh pi-hole-6.3.cust/advanced/Scripts/piholeLogFlush.sh
---- pi-hole-6.3/advanced/Scripts/piholeLogFlush.sh	2025-11-27 19:10:51.000000000 +0100
-+++ pi-hole-6.3.cust/advanced/Scripts/piholeLogFlush.sh	2025-11-27 23:02:14.748381267 +0100
-@@ -31,7 +31,7 @@ fi
+diff -uprN pi-hole-6.7/advanced/Scripts/piholeLogFlush.sh pi-hole-6.7.cust/advanced/Scripts/piholeLogFlush.sh
+--- pi-hole-6.7/advanced/Scripts/piholeLogFlush.sh	2026-12-20 15:20:03.000000000 +0000
++++ pi-hole-6.7.cust/advanced/Scripts/piholeLogFlush.sh	2026-12-20 16:35:35.787227519 +0000
+@@ -24,7 +24,7 @@ source "${utilsfile}"
  # Determine log file location
  LOGFILE=$(getFTLConfigValue "files.log.dnsmasq")
- if [ -z "$LOGFILE" ]; then
+ if [ -z "${LOGFILE}" ]; then
 -    LOGFILE="/var/log/pihole/pihole.log"
 +    LOGFILE="/run/log/pihole/pihole.log"
  fi
  FTLFILE=$(getFTLConfigValue "files.log.ftl")
- if [ -z "$FTLFILE" ]; then
---- pi-hole-6.3/advanced/Scripts/updatecheck.sh	2026-09-17 21:24:04.695634438 +0200
-+++ pi-hole-6.3.cust/advanced/Scripts/updatecheck.sh	2026-09-17 21:24:23.221678486 +0200
-@@ -91,38 +91,26 @@
-
+ if [ -z "${FTLFILE}" ]; then
+diff -uprN pi-hole-6.7/advanced/Scripts/updatecheck.sh pi-hole-6.7.cust/advanced/Scripts/updatecheck.sh
+--- pi-hole-6.7/advanced/Scripts/updatecheck.sh	2026-12-20 15:20:03.000000000 +0000
++++ pi-hole-6.7.cust/advanced/Scripts/updatecheck.sh	2026-12-20 16:35:35.788938323 +0000
+@@ -95,67 +95,39 @@ if [[ "$1" == "reboot" ]]; then
+     sleep 30
+ fi
+ 
+-# The remote lookups are network bound. Start all of them now, in the background,
+-# so they run concurrently instead of one after another, and collect their
+-# results (file descriptors 3 to 8) when the values are needed below.
+-CORE_BRANCH="$(get_local_branch /etc/.pihole)"
+-WEB_BRANCH="$(get_local_branch "${ADMIN_INTERFACE_DIR}")"
+-FTL_BRANCH="$(pihole-FTL branch)"
+-exec 3< <(get_remote_version pi-hole "${CORE_BRANCH}")
+-exec 4< <(get_remote_hash pi-hole "${CORE_BRANCH}")
+-exec 5< <(get_remote_version web "${WEB_BRANCH}")
+-exec 6< <(get_remote_hash web "${WEB_BRANCH}")
+-exec 7< <(get_remote_version FTL "${FTL_BRANCH}")
+-exec 8< <(get_remote_hash FTL "${FTL_BRANCH}")
+-
  # get Core versions
-
+ 
 -CORE_VERSION="$(get_local_version /etc/.pihole)"
 +CORE_VERSION="$(pacman -Q pi-hole-core | awk '{print $2}' | cut -d- -f1)"
  addOrEditKeyValPair "${VERSION_FILE_TMP}" "CORE_VERSION" "${CORE_VERSION}"
-
--CORE_BRANCH="$(get_local_branch /etc/.pihole)"
+ 
 +CORE_BRANCH="master"
  addOrEditKeyValPair "${VERSION_FILE_TMP}" "CORE_BRANCH" "${CORE_BRANCH}"
-
+ 
 -CORE_HASH="$(get_local_hash /etc/.pihole)"
 +CORE_HASH="builtfromreleasetarball"
  addOrEditKeyValPair "${VERSION_FILE_TMP}" "CORE_HASH" "${CORE_HASH}"
-
--GITHUB_CORE_VERSION="$(get_remote_version pi-hole "${CORE_BRANCH}")"
+ 
+-GITHUB_CORE_VERSION="$(cat <&3)"
 -addOrEditKeyValPair "${VERSION_FILE_TMP}" "GITHUB_CORE_VERSION" "${GITHUB_CORE_VERSION}"
 -
--GITHUB_CORE_HASH="$(get_remote_hash pi-hole "${CORE_BRANCH}")"
+-GITHUB_CORE_HASH="$(cat <&4)"
 -addOrEditKeyValPair "${VERSION_FILE_TMP}" "GITHUB_CORE_HASH" "${GITHUB_CORE_HASH}"
 -
  # get Web versions
-
+ 
 -WEB_VERSION="$(get_local_version "${ADMIN_INTERFACE_DIR}")"
 +WEB_VERSION="$(pacman -Q pi-hole-web | awk '{print $2}' | cut -d- -f1)"
  addOrEditKeyValPair "${VERSION_FILE_TMP}" "WEB_VERSION" "${WEB_VERSION}"
-
--WEB_BRANCH="$(get_local_branch "${ADMIN_INTERFACE_DIR}")"
+ 
 +WEB_BRANCH="master"
  addOrEditKeyValPair "${VERSION_FILE_TMP}" "WEB_BRANCH" "${WEB_BRANCH}"
-
+ 
 -WEB_HASH="$(get_local_hash "${ADMIN_INTERFACE_DIR}")"
 +WEB_HASH="builtfromreleasetarball"
  addOrEditKeyValPair "${VERSION_FILE_TMP}" "WEB_HASH" "${WEB_HASH}"
-
--GITHUB_WEB_VERSION="$(get_remote_version web "${WEB_BRANCH}")"
+ 
+-GITHUB_WEB_VERSION="$(cat <&5)"
 -addOrEditKeyValPair "${VERSION_FILE_TMP}" "GITHUB_WEB_VERSION" "${GITHUB_WEB_VERSION}"
 -
--GITHUB_WEB_HASH="$(get_remote_hash web "${WEB_BRANCH}")"
+-GITHUB_WEB_HASH="$(cat <&6)"
 -addOrEditKeyValPair "${VERSION_FILE_TMP}" "GITHUB_WEB_HASH" "${GITHUB_WEB_HASH}"
 -
  # get FTL versions
-
+ 
  FTL_VERSION="$(pihole-FTL version)"
-@@ -134,12 +122,6 @@
+ addOrEditKeyValPair "${VERSION_FILE_TMP}" "FTL_VERSION" "${FTL_VERSION}"
+ 
++FTL_BRANCH="$(pihole-FTL branch)"
+ addOrEditKeyValPair "${VERSION_FILE_TMP}" "FTL_BRANCH" "${FTL_BRANCH}"
+ 
  FTL_HASH="$(pihole-FTL --hash)"
  addOrEditKeyValPair "${VERSION_FILE_TMP}" "FTL_HASH" "${FTL_HASH}"
-
--GITHUB_FTL_VERSION="$(get_remote_version FTL "${FTL_BRANCH}")"
+ 
+-GITHUB_FTL_VERSION="$(cat <&7)"
 -addOrEditKeyValPair "${VERSION_FILE_TMP}" "GITHUB_FTL_VERSION" "${GITHUB_FTL_VERSION}"
 -
--GITHUB_FTL_HASH="$(get_remote_hash FTL "${FTL_BRANCH}")"
+-GITHUB_FTL_HASH="$(cat <&8)"
 -addOrEditKeyValPair "${VERSION_FILE_TMP}" "GITHUB_FTL_HASH" "${GITHUB_FTL_HASH}"
 -
  # get Docker versions
-
+ 
  if [[ "${DOCKER_TAG}" ]]; then
-diff -uprN pi-hole-6.3/advanced/Templates/logrotate pi-hole-6.3.cust/advanced/Templates/logrotate
---- pi-hole-6.3/advanced/Templates/logrotate	2025-11-27 19:10:51.000000000 +0100
-+++ pi-hole-6.3.cust/advanced/Templates/logrotate	2025-11-27 23:02:14.747450448 +0100
+diff -uprN pi-hole-6.7/advanced/Templates/logrotate pi-hole-6.7.cust/advanced/Templates/logrotate
+--- pi-hole-6.7/advanced/Templates/logrotate	2026-12-20 15:20:03.000000000 +0000
++++ pi-hole-6.7.cust/advanced/Templates/logrotate	2026-12-20 16:35:35.787321556 +0000
 @@ -1,4 +1,4 @@
 -/var/log/pihole/pihole.log {
 +/run/log/pihole/pihole.log {
@@ -94,7 +112,7 @@ diff -uprN pi-hole-6.3/advanced/Templates/logrotate pi-hole-6.3.cust/advanced/Te
 @@ -13,8 +13,8 @@
      endscript
  }
-
+ 
 -/var/log/pihole/FTL.log
 -/var/log/pihole/webserver.log {
 +/run/log/pihole/FTL.log
@@ -102,10 +120,10 @@ diff -uprN pi-hole-6.3/advanced/Templates/logrotate pi-hole-6.3.cust/advanced/Te
      # su #
      weekly
      create 640 pihole pihole
-diff -uprN pi-hole-6.3/gravity.sh pi-hole-6.3.cust/gravity.sh
---- pi-hole-6.3/gravity.sh	2025-11-27 19:10:51.000000000 +0100
-+++ pi-hole-6.3.cust/gravity.sh	2025-11-27 23:02:14.734281312 +0100
-@@ -22,10 +22,10 @@ coltable="${PI_HOLE_SCRIPT_DIR}/COL_TABL
+diff -uprN pi-hole-6.7/gravity.sh pi-hole-6.7.cust/gravity.sh
+--- pi-hole-6.7/gravity.sh	2026-12-20 15:20:03.000000000 +0000
++++ pi-hole-6.7.cust/gravity.sh	2026-12-20 16:35:35.788779993 +0000
+@@ -30,19 +30,19 @@ coltable="${PI_HOLE_SCRIPT_DIR}/COL_TABL
  # shellcheck source=./advanced/Scripts/COL_TABLE
  . "${coltable}"
  # shellcheck source=./advanced/Scripts/database_migration/gravity-db.sh
@@ -118,21 +136,22 @@ diff -uprN pi-hole-6.3/gravity.sh pi-hole-6.3.cust/gravity.sh
  
  piholeDir="/etc/${basename}"
  
-@@ -41,8 +41,8 @@ adListFile="${piholeDir}/adlists.list"
  piholeGitDir="/etc/.pihole"
  GRAVITYDB=$(getFTLConfigValue files.gravity)
  GRAVITY_TMPDIR=$(getFTLConfigValue files.gravity_tmp)
 -gravityDBschema="${piholeGitDir}/advanced/Templates/gravity.db.sql"
 -gravityDBcopy="${piholeGitDir}/advanced/Templates/gravity_copy.sql"
+-gravityDBresync="${piholeGitDir}/advanced/Templates/gravity_resync.sql"
 +gravityDBschema="/opt/pihole/gravity.db.sql"
 +gravityDBcopy="/opt/pihole/gravity_copy.sql"
++gravityDBresync="/opt/pihole/gravity_resync.sql"
  
  domainsExtension="domains"
  curl_connect_timeout=10
-diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
---- pi-hole-6.3/pihole	2025-11-27 19:10:51.000000000 +0100
-+++ pi-hole-6.3.cust/pihole	2025-11-27 23:02:14.736381542 +0100
-@@ -111,25 +111,6 @@ networkFlush() {
+diff -uprN pi-hole-6.7/pihole pi-hole-6.7.cust/pihole
+--- pi-hole-6.7/pihole	2026-12-20 15:20:03.000000000 +0000
++++ pi-hole-6.7.cust/pihole	2026-12-20 16:35:35.871084724 +0000
+@@ -97,25 +97,6 @@ networkFlush() {
    exit 0
  }
  
@@ -158,7 +177,7 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
  updateGravityFunc() {
    exec "${PI_HOLE_SCRIPT_DIR}"/gravity.sh "$@"
  }
-@@ -146,15 +127,6 @@ chronometerFunc() {
+@@ -132,15 +113,6 @@ chronometerFunc() {
  }
  
  
@@ -174,7 +193,7 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
  versionFunc() {
    exec "${PI_HOLE_SCRIPT_DIR}"/version.sh
    exit 0
-@@ -289,9 +261,9 @@ Example: 'pihole logging on'
+@@ -272,9 +244,9 @@ Example: 'pihole logging on'
  Specify whether the Pi-hole log should be used
  
  Options:
@@ -187,7 +206,7 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
      exit 0
    elif [[ "${1}" == "off" ]]; then
      # Disable logging
-@@ -419,60 +391,6 @@ tailFunc() {
+@@ -420,60 +392,6 @@ tailFunc() {
    exit 0
  }
  
@@ -248,7 +267,7 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
  
  updateCheckFunc() {
    "${PI_HOLE_SCRIPT_DIR}"/updatecheck.sh "$@"
-@@ -499,11 +417,7 @@ Domain Options:
+@@ -500,11 +418,7 @@ Domain Options:
                          Add '-h' for more info on allow/deny usage
  
  Debugging Options:
@@ -260,7 +279,7 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
    -t, tail [arg]      View the live output of the Pi-hole log.
                        Add an optional argument to filter the log
                        (regular expressions are supported)
-@@ -521,10 +435,8 @@ Options:
+@@ -522,10 +436,8 @@ Options:
                          Add '-h' for more info on logging usage
    -q, query           Query the adlists for a specified domain
                          Add '-h' for more info on query usage
@@ -271,7 +290,7 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
    status              Display the running status of Pi-hole subsystems
    enable              Enable Pi-hole subsystems
                          Add '-h' for more info on enable usage
-@@ -532,8 +444,6 @@ Options:
+@@ -533,8 +445,6 @@ Options:
                          Add '-h' for more info on disable usage
    reloaddns           Update the lists and flush the cache without restarting the DNS server
    reloadlists         Update the lists WITHOUT flushing the cache or restarting the DNS server
@@ -280,7 +299,7 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
    networkflush        Flush information stored in Pi-hole's network tables
                          Add '--arp' to additionally flush the ARP table ";
    exit 0
-@@ -551,7 +461,6 @@ case "${1}" in
+@@ -552,7 +462,6 @@ case "${1}" in
    "-c" | "chronometer"            ) chronometerFunc "$@";;
    "-q" | "query"                  ) queryFunc "$@";;
    "status"                        ) statusFunc "$2";;
@@ -288,7 +307,7 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
    "allow" | "allowlist"           ) listFunc "$@";;
    "deny" | "denylist"             ) listFunc "$@";;
    "--wild" | "wildcard"           ) listFunc "$@";;
-@@ -564,16 +473,11 @@ case "${1}" in
+@@ -565,16 +474,11 @@ case "${1}" in
  
    # we need to add all arguments that require sudo power to not trigger the * argument
    "-f" | "flush"                  ) need_root=true;;
@@ -303,8 +322,8 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
    "setpassword"                   ) need_root=true;;
 -  "checkout"                      ) need_root=true;;
    "updatechecker"                 ) need_root=true;;
-   "arpflush"                      ) need_root=true;; # Deprecated, use networkflush instead
    "networkflush"                  ) need_root=true;;
+   "-t" | "tail"                   ) need_root=true;;
 @@ -598,17 +502,12 @@ fi
  
  # Handle redirecting to specific functions based on arguments
@@ -321,5 +340,5 @@ diff -uprN pi-hole-6.3/pihole pi-hole-6.3.cust/pihole
    "setpassword"                   ) SetWebPassword "$@";;
 -  "checkout"                      ) piholeCheckoutFunc "$@";;
    "updatechecker"                 ) shift; updateCheckFunc "$@";;
-   "arpflush"                      ) arpFunc "$@";; # Deprecated, use networkflush instead
    "networkflush"                  ) networkFlush "$@";;
+   "-t" | "tail"                   ) tailFunc "$2";;

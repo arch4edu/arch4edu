@@ -4,7 +4,7 @@
 
 pkgname=pi-hole-core
 _pkgname=pi-hole
-pkgver=6.6
+pkgver=6.7
 pkgrel=1
 pkgdesc='The Pi-hole is an advertising-aware DNS/Web server. Arch adaptation for lan wide DNS server.'
 arch=('any')
@@ -25,8 +25,8 @@ source=($pkgname-$pkgver.tar.gz::https://github.com/$_pkgname/$_pkgname/archive/
 	    mimic_basic-install.sh
 	    piholeDebug.sh
 )
-sha256sums=('0d2b8eafd888a59a16f08f9cef7b3ab6e55a7a5adc4878fd12126f7c61602c4a'
-            '6dd5182c1b744a76a93a4eb959e5faa15b8d68e825eae4ff8ad2a1e13deb52df'
+sha256sums=('6a2c2ff7b1abbd26c0d308ff3a03d73f786f346163a799b21124d5aaf57d6105'
+            'd8ace41245017bdff12ee01c1370ade0a4f85c413e743cff8c7367bff0a9d5cd'
             'd09f9d10ebdfb6db24d4e1abff8cd09519a7b3f3878ef3974c26aa6838f74e7e'
             'b8f93892c98f8e7cac4890dc510e38e0aa471387868a416fbb01f35576ab0c6f'
             '4cf95831215536bea184468d3dc7a43e88e86c550516b7d12381d37cf30adf9b'
@@ -56,6 +56,7 @@ package() {
 
   install -Dm644 $_pkgname-$pkgver/advanced/Templates/gravity.db.sql "$pkgdir"/opt/pihole/gravity.db.sql
   install -Dm644 $_pkgname-$pkgver/advanced/Templates/gravity_copy.sql "$pkgdir"/opt/pihole/gravity_copy.sql
+  install -Dm644 $_pkgname-$pkgver/advanced/Templates/gravity_resync.sql "$pkgdir"/opt/pihole/gravity_resync.sql
 
   install -Dm755 piholeDebug.sh "$pkgdir"/opt/pihole/piholeDebug.sh
   install -Dm755 mimic_basic-install.sh "$pkgdir"/opt/pihole/basic-install.sh
