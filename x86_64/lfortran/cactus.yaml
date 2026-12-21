@@ -13,4 +13,7 @@ pre_build: |
   add checkdepends python-tomli
   # 0.71.0 requires the LLD CMake package at configure time; PKGBUILD omits it.
   add makedepends lld
+  # LTO makes GNU ld drop weak inline symbols from the static LLVM archive
+  # group ("undefined reference" in libLLVMSupport.a).
+  add options "!lto"
 post_build: aur-post-build
