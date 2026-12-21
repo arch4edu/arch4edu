@@ -8,13 +8,13 @@
 pkgname=pi-hole-ftl
 _pkgname=FTL
 _servicename=pihole-FTL
-pkgver=6.9
-pkgrel=3
+pkgver=6.9.1
+pkgrel=1
 
 # Upstream release metadata, used to stamp the version into the binary.
 # Update both with every version bump.
-_commit='2a0fcb7421d84d065f4501eb226d2775d3767011'
-_commit_date='2026-11-11 18:30:30 +0000'
+_commit='c7990ff1a8668670d64315e00875e6111fb554fa'
+_commit_date='2026-12-20 15:16:40 +0000'
 
 arch=('i686' 'x86_64' 'arm' 'armv6h' 'armv7h' 'aarch64')
 pkgdesc="The Pi-hole FTL engine"
@@ -34,20 +34,14 @@ backup=('etc/pihole/dhcp.leases')
 source=("$pkgname-v$pkgver.tar.gz::https://github.com/pi-hole/FTL/archive/v$pkgver.tar.gz"
         "$pkgname.tmpfile"
         "$pkgname.sysuser"
-        "$pkgname.service"
-        "cve-2026-149676.patch")
-sha256sums=('e7733980cbb5659e0a66046eb3e6832a639f60c639025b837d104a4931eb3bc2'
+        "$pkgname.service")
+sha256sums=('7698705feac1eb69f25ed69f374cfe5e84428bd13bfd0c2e8da262c87835d3bd'
             '0feb4597a4afd9054553505d305b0feb7e1f6e1705b092561648ff37d0a2893c'
             'dd1d2a341e774d4e549373ae75604031b9af0ee44debcd71a89259d9110d2a77'
-            'b8e81784ff08d3df0dd2b78303be8e9e4f84e8f143443e2e1661d9fa47da1976'
-            'd2d47c3345be970648fcaa98f2bf42dbe6b601ce7562ee1658f60ae4e430b54e')
+            'b8e81784ff08d3df0dd2b78303be8e9e4f84e8f143443e2e1661d9fa47da1976')
 
 prepare() {
   cd "$srcdir"/"$_pkgname"-"$pkgver"
-  # CVE-2026-149676: race on the TCP worker to parent pipe in the embedded
-  # dnsmasq 2.93 (only reachable with dns.dnssec = true). Upstream dnsmasq
-  # commit 295d546. Drop once an FTL release contains it (pipe_hold_alarm).
-  patch -Np1 -i "$srcdir"/cve-2026-149676.patch
   # The "Update Gravity" API action hardcodes /usr/local/bin/pihole, but
   # pi-hole-core installs /usr/bin/pihole on Arch (web UI gravity update fails
   # with "server_error" otherwise).
@@ -58,9 +52,15 @@ prepare() {
   # those names are already project-relative, so an empty prefix is correct.
   grep -q 'SOURCE_ROOT="${CMAKE_SOURCE_DIR}/"' src/CMakeLists.txt
   sed -i 's|SOURCE_ROOT="${CMAKE_SOURCE_DIR}/"|SOURCE_ROOT=""|' src/CMakeLists.txt
-  # x509.c targets the mbedtls 2.x API; mbedtls3 needs the extra RNG arguments
-  sed -i 's/mbedtls_x509write_crt_pem(\([^,]*\), \([^,]*\), sizeof(\([^)]*\)))/mbedtls_x509write_crt_pem(\1, \2, sizeof(\3), NULL, NULL)/g' src/webserver/x509.c
-  sed -i 's/mbedtls_pk_parse_keyfile(\([^,]*\), \([^,]*\), NULL);/mbedtls_pk_parse_keyfile(\1, \2, NULL, NULL, NULL);/g' src/webserver/x509.c
+  # x509.c targets the mbedtls 4.x API, where PSA supplies the randomness. With
+  # mbedtls3, writing and parsing need an RNG (signing, blinding): pass PSA's.
+  # NULL here made every certificate generation fail, and with it the web
+  # server on installs that have no /etc/pihole/tls.pem yet.
+  grep -q '# include <mbedtls/oid.h>' src/webserver/x509.c
+  sed -i 's|# include <mbedtls/oid.h>|&\n# include <mbedtls/psa_util.h>|' src/webserver/x509.c
+  sed -i 's/mbedtls_x509write_crt_pem(\([^,]*\), \([^,]*\), sizeof(\([^)]*\)))/mbedtls_x509write_crt_pem(\1, \2, sizeof(\3), mbedtls_psa_get_random, MBEDTLS_PSA_RANDOM_STATE)/g' src/webserver/x509.c
+  sed -i 's/mbedtls_pk_parse_keyfile(\([^,]*\), \([^,]*\), NULL);/mbedtls_pk_parse_keyfile(\1, \2, NULL, mbedtls_psa_get_random, MBEDTLS_PSA_RANDOM_STATE);/g' src/webserver/x509.c
+  test "$(grep -c 'mbedtls_psa_get_random, MBEDTLS_PSA_RANDOM_STATE' src/webserver/x509.c)" -eq 3
 }
 
 build() {
