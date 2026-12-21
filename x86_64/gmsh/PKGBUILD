@@ -2,17 +2,17 @@
 # Maintainer: Carlos Aznarán <caznaranl@uni.pe>
 # Contributor: mickele <mimocciola@yahoo.com>
 pkgname=(gmsh gmsh-docs)
-pkgver=4.15.2
-pkgrel=3
+pkgver=5.0.0
+pkgrel=1
 pkgdesc="An automatic 3D finite element mesh generator with pre and post-processing facilities"
 arch=(x86_64)
 url="https://gmsh.info"
 license=(GPL-2.0-or-later)
-makedepends=(cmake desktop-file-utils alglib cairo cgns fltk1.3
-  glu lapack med-openmpi metis opencascade swig texlive-meta voro++)
+makedepends=(cmake desktop-file-utils alglib cairo cgns fltk glu
+  lapack med-openmpi metis opencascade swig texlive-meta voro++)
 options=(!emptydirs)
 source=("${url}/src/${pkgname}-${pkgver}-source.tgz" gmsh.desktop gmsh.completion)
-sha256sums=('be3f66f225d27ba9fa014f07e83169285da8a051b0e8ab7103d88066b39bdd3e'
+sha256sums=('53c52947240ef56edd82ca568f82345a0b4b7814e6090bb473233dab32b56851'
             '43a8ca33ac917ee7196fdae305ff2c8cb9ae1072569ee546c0ce8ff580c966ae'
             '11605e97636a56cf51e445e65019526ee253bd2e0553fb71ba6d94488dcd34ef')
 
@@ -28,24 +28,20 @@ prepare() {
 }
 
 build() {
-  cmake \
+  CXXFLAGS+=" -I/usr/include/cairo" cmake \
     -S ${srcdir}/${pkgname}-${pkgver}-source \
     -B build \
-    -DCMAKE_CXX_FLAGS="-I/usr/include/cairo" \
     -DBUILD_TESTING=OFF \
     -DCMAKE_BUILD_TYPE=None \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DENABLE_SYSTEM_CONTRIB=ON \
     -DENABLE_3M=OFF \
-    -DENABLE_ALGLIB=ON \
-    -DENABLE_ANN=OFF \
     -DENABLE_BAMG=ON \
+    -DENABLE_BOUNDARY_LAYERS=./gmsh/gmsh-5.0.0-sourceON \
     -DENABLE_BLAS_LAPACK=ON \
     -DENABLE_BLOSSOM=ON \
     -DENABLE_BUILD_SHARED=ON \
-    -DENABLE_CAIRO=ON \
     -DENABLE_CGNS=ON \
-    -DENABLE_DINTEGRATION=ON \
     -DENABLE_DOMHEX=ON \
     -DENABLE_EIGEN=OFF \
     -DENABLE_FLTK=ON \
@@ -55,7 +51,6 @@ build() {
     -DENABLE_GMP=ON \
     -DENABLE_GRAPHICS=OFF \
     -DENABLE_HXT=ON \
-    -DENABLE_KBIPACK=ON \
     -DENABLE_MATHEX=ON \
     -DENABLE_MED=ON \
     -DENABLE_MESH=ON \
