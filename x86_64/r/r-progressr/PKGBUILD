@@ -3,7 +3,7 @@
 # Contributor: Viktor Drobot (aka dviktor) linux776 [at] gmail [dot] com
 
 _pkgname=progressr
-_pkgver=1.1.0
+_pkgver=1.2.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -36,8 +36,8 @@ optdepends=(
   r-shiny
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('5f24f376361e248fdef987d096c4a270')
-b2sums=('99f7662f7744f0ea4550cb355c6d64fbe4af54e76e8508e0b1a1cfb5973fe0588c7e2ab7d32ee0dc8718a794ba1229781ec3a09bb1456d38ca18ef05cfa73f65')
+md5sums=('c8cca82aba657c43b5a53ddba90a1311')
+b2sums=('07221adb861c3ebe3e58e2bcc9538447f4d77714dc8f5a2fb51fab024ffb651781ef3a34a0306644935b534377bd9b3ed939afe59c9ffe85e0e4ba75fd3ecaf9')
 
 build() {
   mkdir build
