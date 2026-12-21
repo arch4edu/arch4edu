@@ -8,8 +8,8 @@
 
 pkgname=python-pypdfium2
 _name=${pkgname#python-}
-pkgver=5.15.2
-pkgrel=2
+pkgver=5.16.0
+pkgrel=1
 pkgdesc='Python bindings to PDFium (community package)'
 arch=(x86_64)
 url='https://github.com/pypdfium2-team'
@@ -40,24 +40,19 @@ checkdepends=(
 )
 _ctypesgen_commit=4f5d6e46aa40bb6bc55c5377434eee75ec0ef346
 source=("${_name}::git+${url}/${_name}.git#tag=${pkgver}"
-        "${_name}-ctypesgen::git+${url}/ctypesgen.git#commit=${_ctypesgen_commit}"
-        sys-pdfium-ver-fix.patch)
-sha256sums=('7b408a70826eb9854d9724ff25b791221edfdc55449623de442190d71999e464'
-            'ecd369d9dd6d640030c0088d8645afb1adede7117f9c4f46d48c431b9a93763b'
-            '605bd13795cb2ca3bc112002983e7993c2add5dbf8ab6925b6e0b991f2dd91de')
+        "${_name}-ctypesgen::git+${url}/ctypesgen.git#commit=${_ctypesgen_commit}")
+sha256sums=('4e8ec7a83c884acc46e10bb3ccaba530fff96e6dadc1400ae4c7a4d3b502d589'
+            'ecd369d9dd6d640030c0088d8645afb1adede7117f9c4f46d48c431b9a93763b')
 
 prepare() {
   cd "${_name}"
 
   ln -sfn "${srcdir}/${_name}-ctypesgen" deps/ctypesgen
-
-  patch -Np1 -i "${srcdir}/sys-pdfium-ver-fix.patch"
 }
 
 build() {
   cd "${_name}"
 
-  export CPP='gcc -E -std=gnu17'
 
   python -m build --wheel --no-isolation
 }
