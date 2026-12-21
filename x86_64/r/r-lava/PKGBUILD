@@ -3,7 +3,7 @@
 # Contributor: Alex Branham <branham@utexas.edu>
 
 _pkgname=lava
-_pkgver=1.11
+_pkgver=1.12
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -45,8 +45,8 @@ optdepends=(
   r-visnetwork
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('756ce1cbda5c8285881c77a85ff19587')
-b2sums=('ea875139bd4d51625bfabf9411277be99305173db49e2f4fb6c3bae3b6a73dc6d3928f4ebe8c59660af8c4440c61ea4031d6bb235b338371a65f7e008689797a')
+md5sums=('120fa5a506afa0dcfb2ea8667fe29e45')
+b2sums=('0cfcd2e69e706e213e13b4f0f0f08478c38b5c28ddf8e585dc87e4c863aab5c7237106060e38c781f7a7f1a95221a210c2c3527af91561dddd83ca7e13c075e7')
 
 build() {
   mkdir build
