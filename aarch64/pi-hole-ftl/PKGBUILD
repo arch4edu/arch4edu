@@ -9,22 +9,26 @@ pkgname=pi-hole-ftl
 _pkgname=FTL
 _servicename=pihole-FTL
 pkgver=6.9.1
-pkgrel=1
+pkgrel=2
 
 # Upstream release metadata, used to stamp the version into the binary.
 # Update both with every version bump.
 _commit='c7990ff1a8668670d64315e00875e6111fb554fa'
 _commit_date='2026-12-20 15:16:40 +0000'
 
+# Bundled mbedTLS, 4.1 LTS branch: bump for every security release.
+_mbedtlsver=4.1.2
+
 arch=('i686' 'x86_64' 'arm' 'armv6h' 'armv7h' 'aarch64')
 pkgdesc="The Pi-hole FTL engine"
 url="https://github.com/pi-hole/FTL"
-license=('EUPL-1.2')
-# mbedtls3: Arch's mbedtls 4.x is built without MBEDTLS_THREADING_C, which
-# civetweb's mod_mbedtls.inl requires (#error otherwise).
+license=('EUPL-1.2' 'Apache-2.0')
+# mbedTLS is linked statically: Arch's mbedtls 4.x is built without
+# MBEDTLS_THREADING_C, which civetweb's mod_mbedtls.inl requires (#error
+# otherwise).
 # libnetfilter_conntrack and nftables: CMake links them whenever their headers
 # are present, so they must be installed at build time and at run time.
-depends=('nettle' 'gmp' 'mbedtls3' 'libidn2' 'dbus' 'libnetfilter_conntrack'
+depends=('nettle' 'gmp' 'libidn2' 'dbus' 'libnetfilter_conntrack'
          'nftables' 'pi-hole-web')
 makedepends=('cmake' 'xxd')
 conflicts=('dnsmasq')
@@ -32,10 +36,12 @@ provides=('dnsmasq')
 install=$pkgname.install
 backup=('etc/pihole/dhcp.leases')
 source=("$pkgname-v$pkgver.tar.gz::https://github.com/pi-hole/FTL/archive/v$pkgver.tar.gz"
+        "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-$_mbedtlsver/mbedtls-$_mbedtlsver.tar.bz2"
         "$pkgname.tmpfile"
         "$pkgname.sysuser"
         "$pkgname.service")
 sha256sums=('7698705feac1eb69f25ed69f374cfe5e84428bd13bfd0c2e8da262c87835d3bd'
+            '392215e5e4846df04e2f4c4516079303bd73edde837d8f3e68fb4d4d7ddf0126'
             '0feb4597a4afd9054553505d305b0feb7e1f6e1705b092561648ff37d0a2893c'
             'dd1d2a341e774d4e549373ae75604031b9af0ee44debcd71a89259d9110d2a77'
             'b8e81784ff08d3df0dd2b78303be8e9e4f84e8f143443e2e1661d9fa47da1976')
@@ -52,23 +58,32 @@ prepare() {
   # those names are already project-relative, so an empty prefix is correct.
   grep -q 'SOURCE_ROOT="${CMAKE_SOURCE_DIR}/"' src/CMakeLists.txt
   sed -i 's|SOURCE_ROOT="${CMAKE_SOURCE_DIR}/"|SOURCE_ROOT=""|' src/CMakeLists.txt
-  # x509.c targets the mbedtls 4.x API, where PSA supplies the randomness. With
-  # mbedtls3, writing and parsing need an RNG (signing, blinding): pass PSA's.
-  # NULL here made every certificate generation fail, and with it the web
-  # server on installs that have no /etc/pihole/tls.pem yet.
-  grep -q '# include <mbedtls/oid.h>' src/webserver/x509.c
-  sed -i 's|# include <mbedtls/oid.h>|&\n# include <mbedtls/psa_util.h>|' src/webserver/x509.c
-  sed -i 's/mbedtls_x509write_crt_pem(\([^,]*\), \([^,]*\), sizeof(\([^)]*\)))/mbedtls_x509write_crt_pem(\1, \2, sizeof(\3), mbedtls_psa_get_random, MBEDTLS_PSA_RANDOM_STATE)/g' src/webserver/x509.c
-  sed -i 's/mbedtls_pk_parse_keyfile(\([^,]*\), \([^,]*\), NULL);/mbedtls_pk_parse_keyfile(\1, \2, NULL, mbedtls_psa_get_random, MBEDTLS_PSA_RANDOM_STATE);/g' src/webserver/x509.c
-  test "$(grep -c 'mbedtls_psa_get_random, MBEDTLS_PSA_RANDOM_STATE' src/webserver/x509.c)" -eq 3
+
+  # Both are needed for a thread-safe mbedTLS (see depends above).
+  cd "$srcdir"/mbedtls-"$_mbedtlsver"
+  sed -i -E 's,^//(#define MBEDTLS_THREADING_(C|PTHREAD))$,\1,' tf-psa-crypto/include/psa/crypto_config.h
+  test "$(grep -cE '^#define MBEDTLS_THREADING_(C|PTHREAD)$' tf-psa-crypto/include/psa/crypto_config.h)" -eq 2
 }
 
 build() {
+  # Static mbedTLS, installed into $srcdir/mbedtls only
+  cd "$srcdir"
+  rm -rf mbedtls mbedtls-build
+  CFLAGS+=" -ffile-prefix-map=$srcdir/=" \
+    cmake -S mbedtls-"$_mbedtlsver" -B mbedtls-build -Wno-dev \
+      -DCMAKE_BUILD_TYPE=None \
+      -DCMAKE_INSTALL_PREFIX="$srcdir/mbedtls" \
+      -DCMAKE_INSTALL_LIBDIR=lib \
+      -DENABLE_PROGRAMS=OFF \
+      -DENABLE_TESTING=OFF
+  cmake --build mbedtls-build
+  cmake --install mbedtls-build
+
   cd "$srcdir"/"$_pkgname"-"$pkgver"
 
-  # mbedtls3 lives in a parallel include tree. -isystem keeps FTL's -Werror
-  # from turning warnings inside the mbedTLS headers into build failures.
-  CFLAGS+=" -isystem /usr/include/mbedtls3"
+  # -isystem keeps FTL's -Werror from turning warnings inside the mbedTLS
+  # headers into build failures.
+  CFLAGS+=" -isystem $srcdir/mbedtls/include"
 
   # Keep the build directory out of the binary (__FILE__ strings, debug info):
   # paths become project-relative ("src/args.c").
@@ -86,11 +101,13 @@ build() {
   # USE_READLINE=OFF: only the embedded Lua prompt would use it, and the
   # detection needs libtermcap, which Arch does not ship. Off on purpose rather
   # than by accident.
+  # clean: a CMake cache left in $srcdir by an earlier build would keep its old
+  # include paths.
   STATIC=false ./build.sh \
     "-DUSE_READLINE=OFF \
-     -DLIBMBEDTLS=/usr/lib/mbedtls3/libmbedtls.so \
-     -DLIBMBEDX509=/usr/lib/mbedtls3/libmbedx509.so \
-     -DLIBMBEDCRYPTO=/usr/lib/mbedtls3/libmbedcrypto.so"
+     -DLIBMBEDTLS=$srcdir/mbedtls/lib/libmbedtls.a \
+     -DLIBMBEDX509=$srcdir/mbedtls/lib/libmbedx509.a \
+     -DLIBMBEDCRYPTO=$srcdir/mbedtls/lib/libmbedcrypto.a" clean
 }
 
 package() {
