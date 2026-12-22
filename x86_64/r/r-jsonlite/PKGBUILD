@@ -6,10 +6,10 @@
 # Contributor: Alex Branham <branham@utexas.edu>
 
 _pkgname=jsonlite
-_pkgver=2.0.0
+_pkgver=2.1.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
-pkgrel=2
+pkgrel=1
 pkgdesc="A Simple and Robust JSON Parser and Generator for R"
 arch=(x86_64)
 url="https://cran.r-project.org/package=$_pkgname"
@@ -18,17 +18,15 @@ depends=(
   r
 )
 optdepends=(
-  r-httr
   r-knitr
-  r-r.rsp
   r-rmarkdown
   r-sf
   r-testthat
   r-vctrs
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('3e54e6fbc0c9063936e3d01e91419c14')
-b2sums=('b847ecd3c72a99c4732e00b5c9137f64f7267fda0ecde08f83f4759675d8c27b9655abab7060e9cb6d65f6cf066c909028fcec71e08b23ae1dad5ab8f987488d')
+md5sums=('2881ab02d89c84670f0abd6fcb95a0a8')
+b2sums=('99fadfad6fea478b185bd0a177bfd3fc84af7f65c8642e4897d732252fec12c01f569e51b940179ffe85d3020286561f34b34a057b9adfdf535a869c84a3953a')
 
 build() {
   mkdir build
