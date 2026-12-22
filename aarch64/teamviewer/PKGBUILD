@@ -1,5 +1,5 @@
 pkgname=teamviewer
-pkgver=15.84.7
+pkgver=15.85.6
 pkgrel=1
 pkgdesc='All-In-One Software for Remote Support and Online Meetings'
 arch=('x86_64' 'aarch64')
@@ -30,8 +30,8 @@ install=teamviewer.install
 source_x86_64=("https://dl.teamviewer.com/download/linux/version_${pkgver%%.*}x/teamviewer_${pkgver}_amd64.deb")
 source_armv7h=("https://dl.teamviewer.com/download/linux/version_${pkgver%%.*}x/teamviewer_${pkgver}_armhf.deb")
 source_aarch64=("https://dl.teamviewer.com/download/linux/version_${pkgver%%.*}x/teamviewer_${pkgver}_arm64.deb")
-sha256sums_x86_64=('93dcba29c0930b1ce5b0b335e0e08150fb2e0da23f4f99c21c4346c0ecc817ca')
-sha256sums_aarch64=('857c55b1e623258778362448226d49387cba59f2bc72f9a994035906d4f6daf2')
+sha256sums_x86_64=('c5c2822d18da91e98e18715f976adbb9a3ad1db7816b1a76f7dcb831c5eeaf09')
+sha256sums_aarch64=('8205f9b1e20572efef57a3b4abb35ddd5b673cdecb2de934aa455538eae7a33d')
 
 prepare() {
 	warning "If the install fails, you need to uninstall previous major version of Teamviewer"
