@@ -2,7 +2,7 @@
 # Contributor: Robert Greener <me@r0bert.dev>
 
 _pkgname=slam
-_pkgver=0.1-57
+_pkgver=0.1-58
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -15,8 +15,8 @@ depends=(
   r
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('40804072b9b4d8a12dca118fac9608ae')
-b2sums=('00201ca488d6d6b36fa5a08ecdccf49a39376eaa4c6b34bf1fdebae1690142ac637b6ea15fbff36d586afc2ec552682da09cfb4b457434f4c931cc9dda154930')
+md5sums=('7b64521f4dc2c3493bb22e70803177b3')
+b2sums=('99f40f94fd0a4a71cd4c4fa1a045ac200a62861e48d0a240bcdf9b575198f783e53d3fea7b758151007abbb0219e800a8acddedfa47ca7c3cdca7d845fb1d696')
 
 build() {
   mkdir build
