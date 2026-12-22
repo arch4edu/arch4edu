@@ -6,7 +6,7 @@
 # Contributor: Léo <aur@salut-c-leo.fr>
 
 pkgname=unityhub
-pkgver=4.0.3
+pkgver=4.0.4
 pkgrel=1
 pkgdesc="The Unity Hub is a standalone application that streamlines the way you find, download, and manage your Unity Projects and installations."
 arch=('x86_64')
@@ -33,7 +33,7 @@ options=('!strip' '!debug')
 source=(
   "$pkgname-$pkgver.deb::https://hub-dist.unity3d.com/artifactory/hub-debian-prod-local/pool/main/u/unity/unityhub_amd64/UnityHubSetup-$pkgver-amd64.deb"
 )
-sha256sums=('82715af6df49e75053b5b6755b3a67b118138ceba0fe5dbe5b19de842de975fc')
+sha256sums=('83e7ecf87b628e1dccab1e3f09090ef0d7dd777d705f61ff8430e57189d24009')
 
 package() {
   tar -xf "$srcdir/data.tar.zst" -C "$pkgdir/"
