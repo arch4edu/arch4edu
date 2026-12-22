@@ -7,7 +7,7 @@
 # Contributor: Alex Branham <branham@utexas.edu>
 
 _pkgname=rmarkdown
-_pkgver=2.32
+_pkgver=2.33
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -54,8 +54,8 @@ optdepends=(
   r-xml2
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('01b497e82b287a2269a965119ed59271')
-b2sums=('ee574cdd3c3a1e0643740df56ff1815d630d041ae5b8714486957d5130d5fcd72c9e857245c31c4e558c6b5f7260e602e0d38a90426171d5d938417fdffd8c59')
+md5sums=('00a0fc8eb8f4ea1eac480b7579eb9bb8')
+b2sums=('a0cf344fbc7ed580f3f83f1821c6499ebc036722a5e374665acf44412a932543e3e114258456bb0e4a17afb4255f584e442d6f663f12fc8f48a48d324ebf1221')
 
 prepare() {
   # Skip a test that might fail depending on environment
