@@ -5,7 +5,7 @@
 # Contributor: portaloffreedom
 
 _pkgname=gdtools
-_pkgver=0.6.0
+_pkgver=0.6.1
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -14,12 +14,13 @@ arch=(x86_64)
 url="https://cran.r-project.org/package=$_pkgname"
 license=('GPL-3.0-only')
 depends=(
-  cairo
-  freetype2
+  r-cli
   r-fontquiver
   r-htmltools
   r-rcpp
   r-systemfonts
+  cairo
+  freetype2
 )
 checkdepends=(
   r-gfonts
@@ -31,8 +32,8 @@ optdepends=(
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('a13f49fbca3517c2a82f5f9a7f0b18db')
-b2sums=('841fbe5651165f343bd84b0aec57825f3942741894ab9bbeda904a09d8f501e04d645a12d73debbc3e80ff6d6b64c76212a6b339af27349b5275cbd6dcc40d10')
+md5sums=('f4885a96ad3eab8841e3cdf9fc62b0b9')
+b2sums=('d5fabaf8d3a4d9797f6303e23e4890f5cc5953a78486f771344f3add590dc4f2aaf49557901ab712c78bd7715f34047e11ea97c79013a417ecc0e57d6fd4305b')
 
 build() {
   mkdir build
