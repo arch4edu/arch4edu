@@ -1,7 +1,7 @@
 # maintainer: Ricardo Band <email@ricardo.band>
 
 pkgname=cephadm
-pkgver=21.2.1
+pkgver=21.2.2
 pkgrel=1
 pkgdesc='Cephadm deploys and manages a Ceph cluster by connection to hosts from the manager daemon via SSH to add, remove, or update Ceph daemon containers'
 arch=('any')
@@ -15,7 +15,7 @@ optdepends=('podman: container backend'
 provides=('cephadm')
 conflicts=('cephadm-git')
 source=("https://github.com/ceph/ceph/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('251a9534e87e2a08a8a6a422e28f932fecadb4d9e96701c51601870ec980c116')
+sha256sums=('9980cb12ff9d0b4ecee1c7184be47c22b072beffb05a82a0dcbc138854d7e4dd')
 
 package() {
     cd $srcdir/ceph-${pkgver}/src/cephadm/
