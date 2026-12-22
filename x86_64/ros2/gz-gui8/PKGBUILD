@@ -2,7 +2,7 @@
 
 pkgname=gz-gui8
 pkgver=8.5.0
-pkgrel=4
+pkgrel=5
 _pkgmaj=${pkgver%%.*}
 _pkgbase=${pkgname::-${#_pkgmaj}}
 pkgdesc="Graphical interfaces for robotics applications"
