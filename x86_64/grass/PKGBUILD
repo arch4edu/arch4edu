@@ -3,15 +3,15 @@
 # Contributor: Maciej Sieczka <msieczka at sieczka dot org>
 
 pkgname=grass
-pkgver=8.5.0
-pkgrel=2
+pkgver=8.6.0
+pkgrel=1
 _shortver=${pkgver%.*}; _shortver=${_shortver/./}
 pkgdesc='Geospatial data management and analysis, image processing, graphics/maps production, spatial modeling and visualization'
 arch=('i686' 'x86_64')
 url='http://grass.osgeo.org/'
 license=('GPL')
 depends=('bzip2' 'cairo' 'fftw' 'fontconfig' 'freetype2' 'gcc-libs' 'gdal' 'geos' 'glibc' 'glu'
-         'libpng' 'libsvm' 'libtiff' 'libx11' 'libgl' 'netcdf' 'openblas' 'pdal' 'proj'
+         'libpng' 'libsvm' 'libtiff' 'libx11' 'libgl' 'netcdf' 'openblas' 'pdal' 'proj' 'openmp'
          'python-gdal' 'python-numpy' 'python-pillow' 'python-wxpython' 'readline' 'zlib' 'zstd')
 makedepends=('libxt' 'postgresql-libs')
 optdepends=('postgresql: PostgreSQL database interface'
@@ -19,7 +19,7 @@ optdepends=('postgresql: PostgreSQL database interface'
 source=("$pkgname-$pkgver.tar.gz::https://github.com/OSGeo/$pkgname/archive/refs/tags/$pkgver.tar.gz"
         "wxgui.py::https://raw.githubusercontent.com/kikislater/grass/85ffbe3cefc63fb3ca813f254d5e958aa40d9d6e/gui/wxpython/wxgui.py"
 )
-sha256sums=('c40cb6e741e92a253a44ddd38c7b665d0b44726495f0b8422ef205c0d33ca998'
+sha256sums=('fa89606e35840664b25762638959968f9e68ba34bebb17c4e86984553f9a9b73'
             'c0db1bb0c5193ff8ddb74932690e39c72d63a1098594f1f7640cd3197d320135')
 
 build() {
