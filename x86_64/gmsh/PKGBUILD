@@ -3,7 +3,7 @@
 # Contributor: mickele <mimocciola@yahoo.com>
 pkgname=(gmsh gmsh-docs)
 pkgver=5.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="An automatic 3D finite element mesh generator with pre and post-processing facilities"
 arch=(x86_64)
 url="https://gmsh.info"
@@ -37,7 +37,7 @@ build() {
     -DENABLE_SYSTEM_CONTRIB=ON \
     -DENABLE_3M=OFF \
     -DENABLE_BAMG=ON \
-    -DENABLE_BOUNDARY_LAYERS=./gmsh/gmsh-5.0.0-sourceON \
+    -DENABLE_BOUNDARY_LAYERS=ON \
     -DENABLE_BLAS_LAPACK=ON \
     -DENABLE_BLOSSOM=ON \
     -DENABLE_BUILD_SHARED=ON \
