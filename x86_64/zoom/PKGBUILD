@@ -2,8 +2,8 @@
 # Maintainer: Christian Heusel <christian@heusel.eu>
 
 pkgname=zoom
-pkgver=7.2.5
-_subver=6661
+pkgver=7.3.0
+_subver=7663
 pkgrel=1
 pkgdesc="Video Conferencing and Web Conferencing Service"
 arch=('x86_64')
@@ -24,7 +24,7 @@ optdepends=('pulseaudio-alsa: audio via PulseAudio'
 )
 options=(!strip)
 source=("${pkgname}-${pkgver}.${_subver}_orig_x86_64.pkg.tar.xz"::"https://zoom.us/client/${pkgver}.${_subver}/zoom_x86_64.pkg.tar.xz")
-sha512sums=('7f71d2ac6ab3e70365f596cdb9436ce61eb68d1070a42471b1ff1b758acc1906c73071843565887fef3a3190aeb64837ef8ad5293fad447b984a8e7aeb1f0a58')
+sha512sums=('b020d8ee48c5410f715fc35fcb0bb0eee9d81de0be5b86379fc3323a8c5a7ab4b4025dd82050403bd1d3d56fc87c2b0d03e3815a96287baab1670d2ad765f2bf')
 
 package() {
 	cp -dpr --no-preserve=ownership opt usr "${pkgdir}"
