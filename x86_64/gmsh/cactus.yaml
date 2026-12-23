@@ -9,5 +9,7 @@ depends:
 build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
+  # The bundled texinfo.tex needs lcircle10.tfm from texlive-latex to build the PDF docs.
+  add makedepends texlive-latex
   add options "!lto"
 post_build: aur-post-build
