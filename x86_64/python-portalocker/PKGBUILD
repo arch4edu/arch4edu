@@ -2,7 +2,7 @@
 # Contributor: Carlos Aznarán <caznaranl@uni.pe>
 pkgname=('python-portalocker')
 _pkgname=portalocker
-pkgver=4.4.2
+pkgver=4.5.0
 pkgrel=1
 pkgdesc='Easy, portable file locking API.'
 arch=('any')
@@ -14,7 +14,7 @@ makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-uv-bu
 #              'python-pytest-cov' 'python-pytest-rerunfailures' 'python-pytest-timeout' 'python-redis')
 optdepends=('python-redis: redis lock support')
 source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/${_pkgname//-/_}/${_pkgname//-/_}-$pkgver.tar.gz")
-sha256sums=('7ac85bb2aa3c7873bf2ac72586fc6154afa4671ac786994a16617a6b7ccb3e5e')
+sha256sums=('80a98b111507da89685729816248e2d52e29fa78fd2523ae1b64b55817690fce')
 
 build() {
     cd "${srcdir}/${_pkgname}-${pkgver}"
