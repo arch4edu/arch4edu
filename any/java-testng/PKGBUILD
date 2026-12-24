@@ -6,7 +6,7 @@
 # Contributor: Alucryd <alucryd at gmail dot com>
 _base=testng
 pkgname=java-${_base}
-pkgver=7.12.0
+pkgver=7.13.0
 pkgrel=1
 arch=(any)
 pkgdesc="A testing framework inspired by JUnit and NUnit"
@@ -14,8 +14,8 @@ url="https://${_base}.org"
 license=(Apache-2.0)
 depends=('java-runtime-openjdk=17')
 makedepends=(java-environment-openjdk=17)
-source=(${_base}-${pkgver}.tar.gz::https://github.com/${_base}-team/${_base}/archive/${pkgver}.tar.gz)
-sha512sums=('6ec78fb5e43657431162f25cb9e1f4d8f687d7b84ae2882c95eb8dfc5b1d4237346f868c4028fac1be616aa0ace6c203804e8ccfc98191a277465c62d16c5967')
+source=(${_base}-${pkgver}.tar.gz::https://github.com/${_base}-team/${_base}/archive/v${pkgver}.tar.gz)
+sha512sums=('afaeb9735dea8271c36dce60de03798e6e8e611e51925bbb3740bae249f622dd6b31e14d0ea77c8a7bb1a1bcad66fc48a236c3a728fec3a6d14c8c2154a7064b')
 
 prepare() {
   echo "It's recommended to build in a clean chroot"
@@ -39,3 +39,4 @@ package() {
 
   install -Dm 644 ${srcdir}/${_base}-${pkgver}/LICENSE.txt -t "${pkgdir}/usr/share/licenses/${pkgname}"
 }
+makedepends+=("git")
