@@ -3,13 +3,13 @@
 # Contributor: mickele <mimocciola@yahoo.com>
 pkgname=(gmsh gmsh-docs)
 pkgver=5.0.0
-pkgrel=3
+pkgrel=5
 pkgdesc="An automatic 3D finite element mesh generator with pre and post-processing facilities"
 arch=(x86_64)
 url="https://gmsh.info"
 license=(GPL-2.0-or-later)
-makedepends=(cmake desktop-file-utils cairo cgns fltk glu
-  lapack med-openmpi metis opencascade swig texlive-plaingeneric tinyxml2 voro++)
+makedepends=(cmake desktop-file-utils cairo cgns fltk glu lapack med-openmpi
+  metis opencascade swig texlive-latex texlive-plaingeneric tinyxml2 voro++)
 options=(!emptydirs)
 source=("${url}/src/${pkgname}-${pkgver}-source.tgz" gmsh.desktop gmsh.completion)
 sha256sums=('53c52947240ef56edd82ca568f82345a0b4b7814e6090bb473233dab32b56851'
@@ -44,6 +44,7 @@ build() {
     -DENABLE_CGNS=ON \
     -DENABLE_DOMHEX=ON \
     -DENABLE_EIGEN=OFF \
+    -DENABLE_FFMPEG=OFF \
     -DENABLE_FLTK=ON \
     -DENABLE_GEOMETRYCENTRAL=OFF \
     -DENABLE_GETDP=OFF \
