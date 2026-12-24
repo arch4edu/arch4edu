@@ -2,8 +2,8 @@
 # Contributor: Javier Tiá <javier dot tia at gmail dot com>
 
 # options
-: ${_ver_clang=21}
-: ${_ver_jdk:=21}
+: ${_ver_clang=22}
+: ${_ver_jdk:=25}
 
 : ${_install_path:=usr/lib}
 
@@ -11,7 +11,7 @@ _llvm_ver_maj=$(LC_ALL=C pacman -Si "llvm${_ver_clang:-}" | grep -Pom1 '^Version
 
 _pkgname="sourcetrail"
 pkgname="$_pkgname"
-pkgver=2026.10
+pkgver=2026.12
 pkgrel=1
 pkgdesc='Interactive source explorer for C/C++ and Java'
 url="https://github.com/petermost/Sourcetrail"
@@ -50,7 +50,7 @@ optdepends=(
 
 _pkgsrc="petermost.sourcetrail"
 source=("$_pkgsrc"::"git+$url.git#tag=$pkgver")
-sha256sums=('ce04e805adbfe54628223e0379948d3a198c65245a090e1c965f3735f0d7635e')
+sha256sums=('effb423223e6699cba2da9fc79f979d559abbdd9767bcb18dffc6dc2acc9f72c')
 
 prepare() {
   cd "$_pkgsrc"
@@ -61,14 +61,23 @@ prepare() {
   # prevent failure from checkVersionRange
   sed -e 's/FATAL_ERROR/WARNING/' -i cmake/Sourcetrail.cmake
 
+  # let build system control compiler options
+  sed -e '/INTERPROCEDURAL/d' -e '/add_compile_options/d' -i CMakeLists.txt
+
   # allow any boost version
   sed -E -e '/set\(BOOST_MAX_VERSION/s&^.*$&set(BOOST_MAX_VERSION 99.99)&' -i CMakeLists.txt
+
+  # fix missing language for try_compile
+  sed -E -e 's&(LANGUAGES) (CXX)$&\1 C \2&' -i CMakeLists.txt
+
+  # fix linker failure from undefined symbol
+  sed -e '8a #include <clang/AST/NestedNameSpecifier.h>' -i src/lib_cxx/data/parser/cxx/name_resolver/CxxSpecifierNameResolver.cpp
 }
 
 build() (
   export CC=clang
   export CXX=clang++
-  export LDFLAGS="$(sed -E -e 's/\S*fuse-ld\S*//g' <<< "$LDFLAGS") -fuse-ld=lld"
+  export LDFLAGS+=" -fuse-ld=lld"
 
   export PATH="/usr/lib/llvm${_ver_clang:-}/bin:$PATH"
   export LD_LIBRARY_PATH="/usr/lib/llvm${_ver_clang:-}/lib"
@@ -83,13 +92,14 @@ build() (
     -S "$_pkgsrc"
     -G Ninja
     -DCMAKE_BUILD_TYPE=None
+    -Wno-author
+
     -DBUILD_CXX_LANGUAGE_PACKAGE=ON
     -DBUILD_JAVA_LANGUAGE_PACKAGE=ON
     -DBUILD_PYTHON_LANGUAGE_PACKAGE=OFF # prebuilt modules don't work on Arch
     -DBUILD_UNIT_TESTS_PACKAGE=OFF
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     -DCMAKE_VERBOSE_MAKEFILE=OFF
-    -Wno-dev
   )
 
   cmake "${_cmake_options[@]}"
@@ -106,7 +116,7 @@ package() {
 
   # data
   local _path="$pkgdir/$_install_path/$_pkgname"
-  install -dm755 "$_path"
+  mkdir -pm755 "$_path"
   cp -a "$_pkgsrc/bin/app"/{data,user} "$_path/"
   cp -a "build/app/data"/{cxx,java} "$_path/data/"
 
