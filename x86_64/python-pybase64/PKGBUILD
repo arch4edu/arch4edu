@@ -5,7 +5,7 @@
 
 pkgname=python-pybase64
 _pkgname=pybase64
-pkgver=1.5.3
+pkgver=1.5.4
 pkgrel=1
 pkgdesc="Fast Base64 encoding/decoding in Python"
 arch=(x86_64)
