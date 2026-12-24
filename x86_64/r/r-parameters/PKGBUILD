@@ -1,14 +1,14 @@
 # Maintainer: Hu Butui <hot123tea123@gmail.com>
 
 _pkgname=parameters
-_pkgver=0.31.0
+_pkgver=0.32.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
 pkgdesc="Processing of Model Parameters"
 arch=(any)
 url="https://cran.r-project.org/package=$_pkgname"
-license=('GPL-3.0-only')
+license=('MIT')
 depends=(
   r-bayestestr
   r-datawizard
@@ -35,10 +35,12 @@ optdepends=(
   r-car
   r-cardata
   r-cgam
+  r-circular
   r-classdiscovery
   r-clubsandwich
   r-cobalt
   r-coda
+  r-complmrob
   r-correlation
   r-coxme
   r-cplm
@@ -63,11 +65,13 @@ optdepends=(
   r-fpc
   r-gam
   r-gamlss
+  r-gamsel
   r-gee
   r-geepack
   r-ggplot2
   r-glmmadaptive
   r-glmmtmb
+  r-glmpca
   r-glmtoolbox
   r-gparotation
   r-gt
@@ -133,6 +137,7 @@ optdepends=(
   r-sandwich
   r-see
   r-serp
+  r-spamm
   r-sparsepca
   r-survey
   r-svylme
@@ -149,8 +154,8 @@ optdepends=(
   r-wrs2
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('3db6949ea7ab2c8afd4c7383b2fbf5c3')
-b2sums=('a077c0494cd5d18829931944beef077ec08a753918a93754b90f91fd828031ff842834b6cb0d69c674d674ef96016a9dbce2aa40f2f6d27bccb5e0c5875ca426')
+md5sums=('a2790b5f6970673589349088da25c520')
+b2sums=('8aa6f1d6e4badfabe150723059dbd23ea1cbfbbe0342fb380b1aa5583e1b7b423e6f9c37f411e3d9f5c17de8299f147b4a49bb206f430ec2bb3adfd9be47c229')
 
 build() {
   mkdir build
@@ -160,4 +165,7 @@ build() {
 package() {
   install -d "$pkgdir/usr/lib/R/library"
   cp -a --no-preserve=ownership "build/$_pkgname" "$pkgdir/usr/lib/R/library"
+
+  install -d "$pkgdir/usr/share/licenses/$pkgname"
+  ln -s "/usr/lib/R/library/$_pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname"
 }
