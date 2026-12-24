@@ -10,4 +10,6 @@ pre_build: |
   sed -i 's/makedepends=(gradle)/makedepends=(java-environment-openjdk=17)/' PKGBUILD
   sed -i '/VERSION_CATALOGS/a\  find . -name '"'"'*.gradle.kts'"'"' -exec sed -i '"'"'s/listOf(21, 11)/listOf(21, 17, 11)/'"'"' {} +' PKGBUILD
   sed -i 's|gradle --daemon clean build \|\| true|JAVA_HOME=/usr/lib/jvm/java-17-openjdk ./gradlew clean build|' PKGBUILD
+  # 7.13.0's GitChangesTest shells out to git, which the clean chroot lacks.
+  add makedepends git
 post_build: aur-post-build
