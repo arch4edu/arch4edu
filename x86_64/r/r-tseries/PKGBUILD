@@ -1,9 +1,9 @@
 # Maintainer: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=tseries
-_pkgver=0.10-63
+_pkgver=0.10-64
 pkgname=r-${_pkgname,,}
-pkgver=0.10.63
+pkgver=0.10.64
 pkgrel=1
 pkgdesc='Time Series Analysis and Computational Finance'
 arch=('x86_64')
@@ -20,7 +20,7 @@ makedepends=(
   gcc-fortran
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('b99eba075d8dedef20cffb89a185be247f8f87ffeb65af96e2487d36a6f5cae2')
+sha256sums=('f9fe242e038cc9c6cd9e961300543f4bfeff5ccce990da10e3b43f46ca4f31fd')
 
 build() {
   R CMD INSTALL ${_pkgname}_${_pkgver}.tar.gz -l "${srcdir}"
@@ -31,3 +31,4 @@ package() {
   cp -a --no-preserve=ownership "${_pkgname}" "${pkgdir}/usr/lib/R/library"
 }
 # vim:set ts=2 sw=2 et:
+makedepends+=("libquadmath")
