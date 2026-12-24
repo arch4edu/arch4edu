@@ -7,5 +7,8 @@ depends:
   - x86_64/r/r-zoo
 build_prefix: extra-x86_64
 makepkg_args: --nocheck
-pre_build: aur-pre-build
+pre_build: |
+  aur-pre-build
+  # gfortran links -lquadmath, which gcc-fortran no longer pulls in after the gcc-libs split.
+  add makedepends libquadmath
 post_build: aur-post-build
