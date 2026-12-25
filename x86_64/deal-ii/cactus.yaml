@@ -9,4 +9,16 @@ build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
   sed 's/cmake_configuration_flags+=" -DCMAKE_POLICY_VERSION_MINIMUM=3.5"/cmake_configuration_flags+=" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDEAL_II_COMPONENT_PYTHON_BINDINGS=ON"/' -i PKGBUILD
+  cat >> PKGBUILD <<'CACTUSEOF'
+
+  prepare() {
+    cd "${srcdir}/dealii-${pkgver}"
+    # Boost 1.93 wraps the Boost::iostreams link dependencies in a
+    # $<$<CONFIG:release>:...> generator expression when
+    # CMAKE_CONFIGURATION_TYPES is set, which deal.II's CMake macros reject.
+    # Clear it while locating Boost so BoostConfig uses its plain link list.
+    sed -i 's/^set(Boost_NO_WARN_NEW_VERSIONS TRUE)$/set(_deal_ii_saved_configuration_types "${CMAKE_CONFIGURATION_TYPES}")\nunset(CMAKE_CONFIGURATION_TYPES)\nset(Boost_NO_WARN_NEW_VERSIONS TRUE)/' cmake/modules/FindDEAL_II_BOOST.cmake
+    sed -i '/^if(Boost_FOUND)$/i set(CMAKE_CONFIGURATION_TYPES "${_deal_ii_saved_configuration_types}")' cmake/modules/FindDEAL_II_BOOST.cmake
+  }
+  CACTUSEOF
 post_build: aur-post-build
