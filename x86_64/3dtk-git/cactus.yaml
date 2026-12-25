@@ -3,6 +3,7 @@ nvchecker:
     aur:
   - source: github
     github: JMUWRobotics/3DTK
+  - alias: boost
 depends:
   - x86_64/apriltag
   - x86_64/ann

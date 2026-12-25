@@ -2,6 +2,7 @@ nvchecker:
   - source: aur
     aur:
   - alias: octomap
+  - alias: boost
 depends:
   - x86_64/eigenpy
   - x86_64/octomap

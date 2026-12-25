@@ -1,6 +1,7 @@
 nvchecker:
   - source: aur
     aur:
+  - alias: boost
 makedepends:
   - any/jrl-cmakemodules
 makepkg_args: --nocheck
