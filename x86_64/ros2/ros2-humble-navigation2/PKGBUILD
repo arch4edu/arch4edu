@@ -51,7 +51,7 @@ pkgname=(
   'ros2-humble-nav2-system-tests'
 )
 pkgver=1.1.20
-pkgrel=2
+pkgrel=3
 pkgdesc="ROS 2 Navigation2 stack - full batch (all ~39 packages)"
 arch=('any')
 url="https://github.com/ros-navigation/navigation2"
