@@ -3,7 +3,7 @@
 _pkgname=slam_toolbox
 pkgname=ros2-jazzy-slam_toolbox
 pkgver=2.8.5
-pkgrel=2
+pkgrel=3
 pkgdesc="Slam Toolbox for lifelong mapping and localization in potentially massive maps with ROS 2 Jazzy"
 url="https://github.com/SteveMacenski/slam_toolbox"
 arch=('x86_64')
