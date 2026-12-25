@@ -15,7 +15,7 @@
 #   symlink-vs-copy pitfall).
 
 pkgname=omniroute
-pkgver=3.8.55
+pkgver=3.8.56
 pkgrel=1
 pkgdesc='Unified AI router with 160+ providers, RTK+Caveman compression, auto fallback, MCP/A2A, desktop, PWA, and OpenAI-compatible APIs.'
 arch=('x86_64')
@@ -28,7 +28,7 @@ optdepends=(
 )
 makedepends=('npm')
 source=("https://registry.npmjs.org/${pkgname}/-/${pkgname}-${pkgver}.tgz")
-sha256sums=('419036b6fb8e9861eaa9d1400bdb133df671686e2c94cfc7c5a52bf5dc930b76')
+sha256sums=('4387dbcbff2ff0f8d7b703dd8488a2aebbf166d482b13cf6d8dd63f57adf6b49')
 
 build() {
   cd "${srcdir}"
