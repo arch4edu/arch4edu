@@ -9,5 +9,15 @@ depends:
 makedepends:
   - any/jrl-cmakemodules
 build_prefix: extra-x86_64
-pre_build: aur-pre-build
+pre_build: |
+  aur-pre-build
+  # octomap 2.0 fails the 1.8.0 version pin (SameMinorVersion), silently
+  # disabling Octomap and the serialization headers coal consumers need.
+  cat >> PKGBUILD <<'CACTUSEOF'
+
+  prepare() {
+    cd "${srcdir}/${pkgbase}-${pkgver}"
+    sed -i 's/ADD_PROJECT_DEPENDENCY(octomap [0-9.]* /ADD_PROJECT_DEPENDENCY(octomap /' CMakeLists.txt
+  }
+  CACTUSEOF
 post_build: aur-post-build
