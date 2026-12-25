@@ -7,7 +7,7 @@ pkgname=(
     'ros2-jazzy-vision_opencv'
 )
 pkgver=4.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="ROS 2 interface between ROS and OpenCV (cv_bridge, image_geometry)"
 url="https://index.ros.org/p/vision_opencv/"
 arch=('x86_64')
