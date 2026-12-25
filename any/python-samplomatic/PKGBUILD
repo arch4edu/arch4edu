@@ -1,15 +1,15 @@
 # Maintainer: Iyán Méndez Veiga <me (at) iyanmv (dot) com>
 _name=samplomatic
 pkgname=python-${_name}
-pkgver=0.21.0
-pkgrel=2
+pkgver=0.22.0
+pkgrel=1
 pkgdesc="A library that helps you sample randomizations of your quantum circuits"
 arch=(any)
 url=https://github.com/Qiskit/samplomatic
 license=(Apache-2.0)
 depends=(
+    python-meteorjson
     python-numpy
-    python-orjson
     python-pybase64
     python-qiskit
     python-rustworkx
@@ -37,7 +37,7 @@ optdepends=(
     "python-pylatexenc: LaTeX"
 )
 source=($_name::git+https://github.com/Qiskit/$_name.git#tag=$pkgver)
-b2sums=('57077ff005a7a43f69032dc3e059e122879cad3be777b53f86801076ab100c2453e2e0a9bcf1257884807dc5e245602605ce065a7f8312a6578200c111afcdfe')
+b2sums=('4a774b56418bcb00085da715dbec2c66669f452e82037a39dd1f8ae0f6e5060b0e8a2e37b238eb631a5d6caa1830f38f9bb40641d34fdf8e0671d50c8fdc37ce')
 
 build() {
     cd $_name
