@@ -49,7 +49,7 @@ pkgname=(
     'ros2-jazzy-opennav_following'
 )
 pkgver=1.3.13
-pkgrel=2
+pkgrel=3
 pkgdesc="Navigation2 framework for ROS 2 Jazzy"
 url="https://github.com/ros-navigation/navigation2"
 arch=('x86_64')
