@@ -12,7 +12,7 @@ _llvm_ver_maj=$(LC_ALL=C pacman -Si "llvm${_ver_clang:-}" | grep -Pom1 '^Version
 _pkgname="sourcetrail"
 pkgname="$_pkgname"
 pkgver=2026.12
-pkgrel=1
+pkgrel=2
 pkgdesc='Interactive source explorer for C/C++ and Java'
 url="https://github.com/petermost/Sourcetrail"
 license=('GPL-3.0-only')
@@ -31,7 +31,7 @@ depends=(
   'tinyxml'
 )
 makedepends=(
-  "java-environment=${_ver_jdk:?}"
+  "jdk${_ver_jdk:?}-openjdk"
   "lld${_ver_clang:-}"
   "llvm${_ver_clang:-}"
 
@@ -45,7 +45,7 @@ makedepends=(
   'patchelf'
 )
 optdepends=(
-  'java-runtime'
+  "jre${_ver_jdk}-openjdk"
 )
 
 _pkgsrc="petermost.sourcetrail"
@@ -72,6 +72,9 @@ prepare() {
 
   # fix linker failure from undefined symbol
   sed -e '8a #include <clang/AST/NestedNameSpecifier.h>' -i src/lib_cxx/data/parser/cxx/name_resolver/CxxSpecifierNameResolver.cpp
+
+  # missing header for std::shared_ptr
+  sed -e '4a #include <memory>' -i src/lib/utility/interprocess/SharedMemory.h
 }
 
 build() (
@@ -85,7 +88,8 @@ build() (
   export Clang_DIR="/usr/lib/llvm${_ver_clang:-}/cmake/clang"
   export LLVM_DIR="/usr/lib/llvm${_ver_clang:-}/cmake/llvm"
 
-  export JAVA_HOME="/usr/lib/jvm/java-${_ver_jdk}-openjdk"
+  local _jdk_home="$(archlinux-java status | grep -Eom1 "\\S*${_ver_jdk}\\S*")"
+  export JAVA_HOME="/usr/lib/jvm/${_jdk_home:?}"
 
   local _cmake_options=(
     -B build
@@ -147,6 +151,11 @@ export QT_XKB_CONFIG_ROOT="/usr/share/X11/xkb:\$QT_XKB_CONFIG_ROOT"
 export QT_QPA_FONTDIR="\$SOURCETRAIL_PATH/data/fonts:\$QT_QPA_FONTDIR"
 export SOURCETRAIL_VIA_SCRIPT=1
 export OPENSSL_CONF=/etc/ssl/
+
+_jdk_home="\$(archlinux-java status | grep -Eom1 "\\S*${_ver_jdk}\\S*")"
+if [ -n "\$_jdk_home" ]; then
+  export JAVA_HOME="/usr/lib/jvm/\$_jdk_home"
+fi
 
 exec \$SOURCETRAIL_PATH/$_pkgname "\$@"
 END
