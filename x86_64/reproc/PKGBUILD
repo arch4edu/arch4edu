@@ -3,12 +3,12 @@
 
 pkgname=reproc
 pkgver=14.2.8
-pkgrel=1
+pkgrel=2
 pkgdesc='Cross-platform library that simplifies working with external CLI applications from C and C++'
 arch=('x86_64')
 url='https://github.com/DaanDeMeyer/reproc'
 license=('MIT')
-depends=('gcc-libs' 'glibc')
+depends=('libgcc' 'libstdc++' 'glibc')
 makedepends=('cmake')
 # Upstream tagged 14.2.8 without the historical "v" prefix; the source path
 # tracks the bare tag name (nvchecker strips the prefix, so ${pkgver} matches).
