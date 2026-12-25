@@ -1,7 +1,7 @@
 # Maintainer: Iyán Méndez Veiga <me (at) iyanmv (dot) com>
 pkgname=python-yfinance
 _name=${pkgname#python-}
-pkgver=1.8.0
+pkgver=1.9.0
 pkgrel=1
 pkgdesc="Yahoo! Finance market data downloader (+faster Pandas Datareader)"
 arch=(any)
@@ -39,7 +39,7 @@ checkdepends=(
     python-scipy
 )
 source=($_name::git+https://github.com/ranaroussi/$_name.git#tag=$pkgver)
-b2sums=('24f89a0258326bbc9729c2f03613ff8473bd18188802fd1bab3922976ea413a370954524cb66186602432e8cc298643f3c758698ef69bf5ecc6afd55c5530321')
+b2sums=('80904cfca5cf4430eb612ddf7f666641cf898e8323359b4a41be2f67fa7279b439a2aef626f37f44d30ebecf22058fcd8afbe53beb0e208bedbaaf6aee26e69c')
 
 build() {
     cd $_name
