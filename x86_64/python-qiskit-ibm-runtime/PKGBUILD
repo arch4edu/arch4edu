@@ -1,7 +1,7 @@
 # Maintainer: Iyán Méndez Veiga <me (at) iyanmv (dot) com>
 _pkgname=qiskit-ibm-runtime
 pkgname=python-${_pkgname}
-pkgver=0.52.1
+pkgver=0.53.0
 pkgrel=1
 pkgdesc="IBM Client for Qiskit Runtime"
 arch=(any)
@@ -41,7 +41,7 @@ checkdepends=(
     python-responses
 )
 source=($_pkgname::git+https://github.com/Qiskit/$_pkgname.git#tag=$pkgver)
-b2sums=('601faacd129b4213ad121cfb6db381bdcaf23e5e1f60041f396c36ab0de550ffed20af8179798068c294e9367af767746fcc0f299633ac63ea73b9d3206bbd53')
+b2sums=('0e51f0879595a8a26494a5a36b39bb9ef2fa0395fdbd665727d50e57d7c1f81f9c2fa49deba3524481cfabcd676cd061e7f0a9417596ed24f909dec3b56b734b')
 
 build() {
     cd $_pkgname
