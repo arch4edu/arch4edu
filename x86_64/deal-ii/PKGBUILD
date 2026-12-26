@@ -4,7 +4,7 @@
 pkgname=deal-ii
 _realname=dealii
 pkgver=9.8.0
-pkgrel=2
+pkgrel=3
 pkgdesc="An Open Source Finite Element Differential Equations Analysis Library"
 arch=("i686" "x86_64")
 url="https://www.dealii.org/"
@@ -158,4 +158,14 @@ package() {
 
   install -D -m755 "${srcdir}/build/deal-ii.sh" "${pkgdir}/etc/profile.d/deal-ii.sh"
   install -D -m644 "${srcdir}/${_realname}-$pkgver/LICENSE.md" "${pkgdir}/usr/share/licenses/${_realname}-$pkgver/LICENSE.md"
+}
+
+prepare() {
+  cd "${srcdir}/dealii-${pkgver}"
+  # Boost 1.93 wraps the Boost::iostreams link dependencies in a
+  # $<$<CONFIG:release>:...> generator expression when
+  # CMAKE_CONFIGURATION_TYPES is set, which deal.II's CMake macros reject.
+  # Clear it while locating Boost so BoostConfig uses its plain link list.
+  sed -i 's/^set(Boost_NO_WARN_NEW_VERSIONS TRUE)$/set(_deal_ii_saved_configuration_types "${CMAKE_CONFIGURATION_TYPES}")\nunset(CMAKE_CONFIGURATION_TYPES)\nset(Boost_NO_WARN_NEW_VERSIONS TRUE)/' cmake/modules/FindDEAL_II_BOOST.cmake
+  sed -i '/^if(Boost_FOUND)$/i set(CMAKE_CONFIGURATION_TYPES "${_deal_ii_saved_configuration_types}")' cmake/modules/FindDEAL_II_BOOST.cmake
 }
