@@ -1,0 +1,26 @@
+nvchecker:
+  - source: aur
+    aur:
+  - alias: python
+  - alias: opencv
+depends:
+  - x86_64/ros2/ros2-arch-deps
+  - x86_64/ros2/zenoh-cpp
+  - x86_64/ros2/orocos-kdl
+build_prefix: extra-x86_64
+pre_build: |
+  aur-pre-build
+  # AUR ros2-lyrical omits several official build/runtime dependencies.
+  add makedepends pybind11 nlohmann-json yaml-cpp libyaml freetype2
+  add depends yaml-cpp
+  # Wrap package() to rewrite the colcon build tree paths baked into the
+  # installed .pc/.cmake files.
+  sed -i '/^package() *{/,/^}/ s/^package()/_package()/' PKGBUILD
+  cat >> PKGBUILD <<'CACTUSEOF'
+
+  package() {
+      _package
+      grep -rIl "/build/ros2-lyrical" "$pkgdir/opt/ros/lyrical" | xargs -r -n 10 -- sed -i "s|/build/ros2-lyrical/src/build/[^/]*/[^/]*_install|/opt/ros/lyrical|g; s|/build/ros2-lyrical/src/install|/opt/ros/lyrical|g"
+  }
+  CACTUSEOF
+post_build: aur-post-build

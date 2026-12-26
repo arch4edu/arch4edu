@@ -1,0 +1,11 @@
+nvchecker:
+  - source: aur
+    aur:
+  - alias: boost
+depends:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bond
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+build_prefix: extra-x86_64
+pre_build: aur-pre-build
+post_build: aur-post-build

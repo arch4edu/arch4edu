@@ -1,0 +1,20 @@
+nvchecker:
+  - source: aur
+    aur:
+depends:
+  - x86_64/ros2/ros2-lyrical
+makedepends:
+  - x86_64/ros2/ros2-lyrical-angles
+build_prefix: extra-x86_64
+pre_build: aur-pre-build
+post_build: aur-post-build
+
+depends_ros2-lyrical-geographic_msgs:
+  - x86_64/ros2/ros2-lyrical
+depends_ros2-lyrical-geodesy:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-geographic_info: ros2-lyrical-geographic_msgs
+depends_ros2-lyrical-geographic_info:
+  - x86_64/ros2/ros2-lyrical-geographic_info: ros2-lyrical-geographic_msgs
+  - x86_64/ros2/ros2-lyrical-geographic_info: ros2-lyrical-geodesy

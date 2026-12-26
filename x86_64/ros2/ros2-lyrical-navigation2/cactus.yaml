@@ -1,0 +1,481 @@
+nvchecker:
+  - source: aur
+    aur:
+  - alias: boost
+depends:
+  - x86_64/ros2/ros2-lyrical
+makedepends:
+  - x86_64/ros2/python-colcon-common-extensions
+  - x86_64/nanoflann
+  - x86_64/ompl
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-behaviortree_cpp
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bond
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+  - x86_64/ros2/ros2-lyrical-vision_opencv: ros2-lyrical-cv_bridge
+  - x86_64/ros2/ros2-lyrical-diagnostics: ros2-lyrical-diagnostic_updater
+  - x86_64/ros2/ros2-lyrical-geographic_info: ros2-lyrical-geographic_msgs
+  - x86_64/ros2/ros2-lyrical-robot_localization
+build_prefix: extra-x86_64
+pre_build: aur-pre-build
+post_build: aur-post-build
+
+depends_ros2-lyrical-costmap_queue:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+
+depends_ros2-lyrical-dwb_core:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_utils
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-dwb_critics:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-costmap_queue
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_utils
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_msgs
+
+depends_ros2-lyrical-dwb_msgs:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_msgs
+
+depends_ros2-lyrical-dwb_plugins:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_utils
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_msgs
+
+depends_ros2-lyrical-nav2_amcl:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+  - x86_64/ros2/orocos-kdl
+
+depends_ros2-lyrical-nav2_behavior_tree:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-behaviortree_cpp
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+
+depends_ros2-lyrical-nav2_behaviors:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_behavior_tree
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_bringup:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-navigation2
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-slam_toolbox
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_loopback_sim
+
+depends_ros2-lyrical-nav2_bt_navigator:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-behaviortree_cpp
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_behavior_tree
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_collision_monitor:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+  - x86_64/ros2/orocos-kdl
+
+depends_ros2-lyrical-nav2_common:
+  - x86_64/ros2/ros2-lyrical
+
+depends_ros2-lyrical-nav2_constrained_smoother:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-nav2_controller:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_utils
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_core:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_behavior_tree
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+
+depends_ros2-lyrical-nav2_costmap_2d:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_voxel_grid
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/orocos-kdl
+
+depends_ros2-lyrical-nav2_dwb_controller:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-costmap_queue
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_critics
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-dwb_plugins
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_utils
+
+depends_ros2-lyrical-nav2_graceful_controller:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_utils
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/orocos-kdl
+
+depends_ros2-lyrical-nav2_lifecycle_manager:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+  - x86_64/ros2/ros2-lyrical-diagnostics: ros2-lyrical-diagnostic_updater
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+
+depends_ros2-lyrical-nav2_loopback_sim:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_simple_commander
+  - any/python-transforms3d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_map_server:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_mppi_controller:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-nav2_msgs:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-geographic_info: ros2-lyrical-geographic_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+
+depends_ros2-lyrical-nav2_navfn_planner:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-nav2_planner:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_regulated_pure_pursuit_controller:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-nav2_rotation_shim_controller:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_controller
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-nav2_ros_common:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bond
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_route:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/nanoflann
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_rviz_plugins:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_lifecycle_manager
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_route
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-nav2_simple_commander:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+
+depends_ros2-lyrical-nav2_smac_planner:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ompl
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-nav2_smoother:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_utils
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_system_tests:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_bringup
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_map_server
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_lifecycle_manager
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_navfn_planner
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_behavior_tree
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_amcl
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-navigation2
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_planner
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+
+depends_ros2-lyrical-nav2_theta_star_planner:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-nav2_util:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bond
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/orocos-kdl
+
+depends_ros2-lyrical-nav2_velocity_smoother:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav2_voxel_grid:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+
+depends_ros2-lyrical-nav2_waypoint_follower:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-vision_opencv: ros2-lyrical-cv_bridge
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-robot_localization
+  - x86_64/ros2/ros2-lyrical-geographic_info: ros2-lyrical-geographic_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+
+depends_ros2-lyrical-nav_2d_msgs:
+  - x86_64/ros2/ros2-lyrical
+
+depends_ros2-lyrical-nav_2d_utils:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav_2d_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+
+depends_ros2-lyrical-navigation2:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_amcl
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_behavior_tree
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_bt_navigator
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_collision_monitor
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_constrained_smoother
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_controller
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_dwb_controller
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_graceful_controller
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_lifecycle_manager
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_map_server
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_mppi_controller
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_navfn_planner
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_planner
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_behaviors
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_smoother
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_regulated_pure_pursuit_controller
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_route
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_rotation_shim_controller
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_rviz_plugins
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_simple_commander
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_smac_planner
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_theta_star_planner
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_velocity_smoother
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_voxel_grid
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_waypoint_follower
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-opennav_docking
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-opennav_docking_bt
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-opennav_docking_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_loopback_sim
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-opennav_following
+
+depends_ros2-lyrical-opennav_docking:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_graceful_controller
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-opennav_docking_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-backward_ros
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_costmap_2d
+  - x86_64/ros2/orocos-kdl
+
+depends_ros2-lyrical-opennav_docking_bt:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_behavior_tree
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-behaviortree_cpp
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-opennav_docking_core:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+
+depends_ros2-lyrical-opennav_following:
+  - x86_64/ros2/ros2-lyrical
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_msgs
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_util
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-opennav_docking
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-opennav_docking_core
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_common
+  - x86_64/ros2/ros2-lyrical-angles
+  - x86_64/ros2/ros2-lyrical-navigation2: ros2-lyrical-nav2_ros_common
+  - x86_64/ros2/ros2-lyrical-bond_core: ros2-lyrical-bondcpp
+  - x86_64/ros2/orocos-kdl
