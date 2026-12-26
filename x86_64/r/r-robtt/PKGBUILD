@@ -2,10 +2,10 @@
 # Contributor: sukanka <su975853527@gmail.com>
 
 _pkgname=RoBTT
-_pkgver=1.3.1
+_pkgver=1.4.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
-pkgrel=4
+pkgrel=1
 pkgdesc="Robust Bayesian T-Test"
 arch=(x86_64)
 url="https://cran.r-project.org/package=$_pkgname"
@@ -38,14 +38,9 @@ optdepends=(
   r-vdiffr
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('cf5a7ebd9eabf9b2c1e754dc901991be')
-b2sums=('92e684d87027aa735bbf2d150bf9acd1c6bcf9152d7cd26b23ba355c4be34cee8099a274dbe891267047a9106e7ef5fdb7e3ceabdc5aacedde5ecf7cb4b83e6b')
+md5sums=('90fab13b0a15df4f00bf82a9ff3a7ee1')
+b2sums=('edaf59d8248f31db89e8d23339a71b49943e4ff567eb8c4de2d13226967c0d202f2eee005d4b91fd53a63860f8e39bd9d7f8da1fbe82506ee885f0533e0df292')
 
-prepare() {
-  # skip test that requires external files
-  sed -i '1a skip("Requires external files")' \
-      "$_pkgname/tests/testthat/test-4-diagnostics.R"
-}
 
 build() {
   mkdir build
