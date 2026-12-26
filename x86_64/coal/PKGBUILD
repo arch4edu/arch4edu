@@ -4,7 +4,7 @@ _org='coal-library'
 _pkgname='coal'
 pkgname=("$_pkgname" "$_pkgname-docs")
 pkgver=3.0.4
-pkgrel=7
+pkgrel=8
 pkgdesc="Detection Library, previously known as hpp-fcl"
 arch=('i686' 'x86_64')
 url="https://github.com/$_org/$_pkgname"
@@ -44,4 +44,9 @@ package_coal-docs() {
     DESTDIR="$pkgdir/" cmake --build "build-$pkgver" -t install
     rm -rf "$pkgdir"/usr/{lib,include,share/{"$_pkgname",ament_index}}
     install -Dm644 "$pkgbase-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+prepare() {
+  cd "${srcdir}/${pkgbase}-${pkgver}"
+  sed -i 's/ADD_PROJECT_DEPENDENCY(octomap [0-9.]* /ADD_PROJECT_DEPENDENCY(octomap /' CMakeLists.txt
 }
