@@ -17,5 +17,9 @@ makedepends:
   - x86_64/r/r-stanheaders
 build_prefix: extra-x86_64
 makepkg_args: --nocheck
-pre_build: aur-pre-build
+pre_build: |
+  aur-pre-build
+  replace -u '1.3.1' '1.4.0'
+  # 1.4.0 removed the test file this prepare() patches.
+  sed -i '/^prepare() {$/,/^}$/d' PKGBUILD
 post_build: aur-post-build
