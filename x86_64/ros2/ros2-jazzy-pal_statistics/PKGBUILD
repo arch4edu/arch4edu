@@ -6,7 +6,7 @@ pkgname=(
     'ros2-jazzy-pal_statistics'
 )
 pkgver=2.8.2
-pkgrel=1
+pkgrel=2
 pkgdesc="Statistics messages and utilities for ROS 2 Jazzy"
 url="https://github.com/pal-robotics/pal_statistics"
 arch=('x86_64')
@@ -47,14 +47,14 @@ build() {
 }
 
 package_ros2-jazzy-pal_statistics_msgs() {
-    depends=('ros2-jazzy')
+    depends=('ros2-jazzy' 'libgcc' 'libstdc++')
     cp -a "$srcdir/stage-pal_statistics_msgs/." "$pkgdir/"
     install -Dm644 "$srcdir/$_srcname/pal_statistics_msgs/LICENSE" \
         "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
 
 package_ros2-jazzy-pal_statistics() {
-    depends=('ros2-jazzy' 'ros2-jazzy-pal_statistics_msgs' 'boost' 'gcc-libs')
+    depends=('ros2-jazzy' 'ros2-jazzy-pal_statistics_msgs' 'boost' 'libgcc' 'libstdc++')
     cp -a "$srcdir/stage-pal_statistics/." "$pkgdir/"
     install -Dm644 "$srcdir/$_srcname/pal_statistics/LICENSE" \
         "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
