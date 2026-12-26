@@ -5,18 +5,18 @@
 
 pkgname=lammps
 pkgver=20260930
-_pkgver="stable_30Sep2026"
-pkgrel=1
+_pkgver="stable_30Sep2026_update2"
+pkgrel=2
 pkgdesc="Public development project of the LAMMPS MD software package"
 url="https://github.com/lammps/lammps"
 arch=('x86_64')
 license=('GPL')
 depends=('fftw' 'openmpi' 'libpng' 'python')
-makedepends=('cmake>=3.1' 'python-pip' 'python-build' 'ffmpeg')
+makedepends=('cmake>=3.1' 'python-pip' 'python-build' 'python-setuptools>=42' 'python-wheel' 'ffmpeg')
 conflicts=('lammps-git')
 provides=('lammps')
 source=("https://github.com/${pkgname}/${pkgname}/archive/refs/tags/${_pkgver}.zip")
-sha256sums=('89c39076d492b155fd9849cb022eb30dcf125460426e3318bd8854bb44cc7cd9')
+sha256sums=('7ce5a21c27e652d794d72235dde8053b503cbdcc2def1750d9927a0d53e5fd27')
 optdepends=(
     'ffmpeg: required for dump movie video output'
     'clang' 'python-mpi4py'
@@ -54,7 +54,7 @@ build() {
     # python lib
     cd ../python/
     rm -rf dist
-    python -m build
+    python -m build --wheel --no-isolation
 
 
     # phana
@@ -78,6 +78,6 @@ package() {
     install -Dm755 "../tools/phonon/build/phana" "${pkgdir}/usr/bin/phana"
 
     # python lib
-    PIP_CONFIG_FILE=/dev/null pip install --isolated --root="$pkgdir" --ignore-installed --no-deps ../python/dist/*.whl
+    PIP_CONFIG_FILE=/dev/null python -m pip install --isolated --no-index --root="$pkgdir" --ignore-installed --no-deps ../python/dist/*.whl
 
 }
