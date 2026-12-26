@@ -3,7 +3,7 @@
 _name=kernels
 pkgname=python-$_name
 pkgver=0.19.3
-pkgrel=1
+pkgrel=2
 pkgdesc="Download compute kernels from the Hugging Face Hub."
 arch=('x86_64' 'aarch64')
 _repo='https://github.com/huggingface/kernels'
@@ -26,7 +26,8 @@ checkdepends=('python-mktestdocs'
               'python-apache-tvm-ffi'
               'python-matplotlib'
               'python-numpy'
-              'python-tabulate')
+              'python-tabulate'
+              'python-sigstore')
 optdepends=('python-matplotlib: benchmark'
             'python-numpy: benchmark'
             'python-tabulate: benchmark'
@@ -64,7 +65,6 @@ check() {
   local pytest_options=(
     -vv
     --disable-warnings
-    --ignore=tests/test_validate.py
     --deselect tests/test_basic.py::test_trust_remote_code_flag_allows_untrusted
     --deselect tests/test_basic.py::test_trust_remote_code_allowlist_allows_untrusted
     --deselect tests/test_layer.py::test_missing_kernel_build_falls_back
