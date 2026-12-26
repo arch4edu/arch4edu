@@ -4,7 +4,7 @@
 _name=cloup
 
 pkgname=python-cloup
-pkgver=4.1.0
+pkgver=4.1.2
 pkgrel=1
 pkgdesc="Cloup (= Click + groups) contains a set of Click extensions for multiple purposes."
 
@@ -13,7 +13,7 @@ license=("MIT")
 url="https://github.com/janLuke/cloup"
 
 source=("https://github.com/janLuke/$_name/archive/refs/tags/v$pkgver.tar.gz")
-sha512sums=('78d63028ec5f8376e6a7420e8af64bf4728eaa1c68cc273aa36e6b94795e5cb016ee45f5aa195dc9911eb1d25e0ba1fcca71e122623cd718d975b1e9a4ddde7e')
+sha512sums=('968860b6a61f8d59a525ffe5a2fe40b004ee2f7d1070f7b1367af5aa60aede80fae272940411d1a38058e1f09351941e8bfe5a2f0c7cf03f489088e81456c22f')
 
 depends=(
     "python"
