@@ -9,7 +9,7 @@ pkgbase=netron
 pkgname=(netron)
 ##pkgname+=(netron-cli)
 pkgdesc='Visualizer for neural network, deep learning, and machine learning models'
-pkgver=9.4.1
+pkgver=9.4.2
 pkgrel=1
 url='https://netron.app/'
 arch=(x86_64)
@@ -21,7 +21,7 @@ optdepends=(
   'python-pytorch: serializing PyTorch models'
 )
 source=("https://github.com/lutzroeder/netron/archive/v${pkgver}/netron-${pkgver}.tar.gz")
-sha256sums=('6620968c822e5232615d57adaf1c7b7c7f0d87c543c8b39bfd5266887827ed68')
+sha256sums=('a5c11536f07a9ae566dfa953539f436071796ab9586397e196e811c4ef1804f0')
 
 prepare() {
   cd "${pkgbase}-${pkgver}"
