@@ -3,7 +3,7 @@ _cranname=bgms
 _pkgver=0.2.0.0
 pkgname=r-bgms
 pkgver=${_pkgver//-/.}
-pkgrel=4
+pkgrel=5
 pkgdesc="Bayesian Analysis of Networks of Binary and/or Ordinal Variables"
 arch=(x86_64)
 url="https://cran.r-project.org/package=${_cranname}"
@@ -22,3 +22,4 @@ package() {
   cp -a --no-preserve=ownership "${_cranname}" "${pkgdir}/usr/lib/R/library"
 }
 sha256sums=('43d137985febf5956bab707ea4cab53bccb5cd13007496d16454a4af2da257d2')
+makedepends+=("libquadmath")
