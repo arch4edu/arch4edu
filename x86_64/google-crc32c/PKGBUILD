@@ -5,13 +5,13 @@
 
 pkgname=google-crc32c
 pkgver=1.1.2
-pkgrel=6
+pkgrel=7
 pkgdesc="CRC32C implementation with support for CPU-specific acceleration instructions"
 arch=(x86_64)
 url="https://github.com/google/crc32c"
 license=(BSD-3-Clause)
 depends=(
-  gcc-libs
+  libstdc++
 )
 makedepends=(
   cmake
