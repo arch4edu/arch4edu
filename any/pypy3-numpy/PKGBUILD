@@ -2,7 +2,7 @@
 
 pkgname=pypy3-numpy
 pkgver=2.4.1
-pkgrel=3
+pkgrel=4
 pkgdesc="Scientific tools for Python"
 arch=('x86_64')
 license=('custom')
