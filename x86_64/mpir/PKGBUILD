@@ -4,12 +4,12 @@
 # Contributor: Alessandro "jakedust" Andrioni <jakedust@gmail.com>
 pkgname=mpir
 pkgver=3.0.0
-pkgrel=5
+pkgrel=6
 pkgdesc="Library for multiple precision integers and rationals"
 arch=('i686' 'x86_64' 'aarch64')
 url="https://www.mpir.org/"
 license=('LGPL')
-depends=('gcc-libs')
+depends=('libgcc' 'libstdc++')
 makedepends=('yasm')
 source=("$pkgname-$pkgver.tar.gz::https://www.github.com/wbhart/mpir/archive/refs/tags/mpir-$pkgver.tar.gz"
         "get_d.patch::https://patch-diff.githubusercontent.com/raw/wbhart/mpir/pull/296.patch")
