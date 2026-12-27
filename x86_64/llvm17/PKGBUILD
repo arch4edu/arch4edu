@@ -6,7 +6,7 @@
 
 pkgname=('llvm17' 'llvm17-libs')
 pkgver=17.0.6
-pkgrel=3
+pkgrel=4
 arch=('x86_64')
 url="https://llvm.org/"
 license=('custom:Apache 2.0 with LLVM Exception')
@@ -137,7 +137,7 @@ package_llvm17() {
 
 package_llvm17-libs() {
   pkgdesc="LLVM 17 runtime libraries"
-  depends=('gcc-libs' 'zlib' 'libffi' 'libedit' 'ncurses' 'libxml2')
+  depends=('libgcc' 'libstdc++' 'zlib' 'libffi' 'libedit' 'ncurses' 'libxml2')
 
   install -d "$pkgdir/usr/lib/llvm17/lib"
   cp -P "$srcdir"/libLLVM-{17,$pkgver}.so "$pkgdir/usr/lib/"
