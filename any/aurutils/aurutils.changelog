@@ -1,3 +1,286 @@
+## 23.6
+
+* `aur`
+  + variables in the user environment take precedence over the environment file
+
+* `aur-fetch`
+  + `AUR_FETCH_USE_MIRROR`: do not take branch names as options of `git`
+
+* `aur-format`
+  + do not run file names as a command (`cmd|`)
+
+* `aur-pkglist`
+  + do not print a warning of `curl`
+  + exit if the server sends no data for 60 seconds
+
+* `aur-repo-filter`
+  + do not split names at spaces
+
+* `aur-srcver`
+  + stop `makepkg` on Ctrl+C
+
+* `aur-view`
+  + print control characters as `?`, in diffs and in the preview of `vifm`
+  + ignore color settings of `git` (see `aur-view(1)` for colors in `vifm`)
+  + `--format log`: compare merge commits with every parent
+
+* `examples`
+  + `sync-asroot`: exit on unknown options
+  + `view-delta`: replace escape characters, show long lines and files with a
+    NUL byte, and support packages named `*.log` and `*.diff`
+
+* `man1`
+  + `aur-chroot`: list all `sudoers` rules which are equivalent to root
+
+* `tests`
+  + `make test`: use the built `aur`
+  + add `env`
+
+## 23.5
+
+* `aur-build`
+  + do not skip new packages with an unsupported architecture or
+    `arch=("$CARCH")`, if debug packages are disabled
+  + exit 13 if the repository or pool directory is not writable
+
+* `aur-fetch`
+  + `AUR_FETCH_USE_MIRROR`: keep the package list if the mirror is not available
+
+* `aur-pkglist`
+  + `--ttl`: exit 1 on an invalid number, use the cached list if negative
+  + support patterns which start with `-`
+  + wait for other `aur-pkglist` processes
+
+* `aur-query`, `aur-search`, `aur-depends`
+  + support requests larger than 128 KiB
+
+* `aur-srcver`
+  + exit 1 if a directory is no longer accessible after `makepkg`
+
+* `aur-view`
+  + print the usage for an invalid option
+
+* `completions`
+  + `bash`: add missing options if `make` is run as root
+  + `make` fails if the options of a command can not be printed
+
+* `man1`
+  + correct `aur-fetch --discard` and `aur-pkglist --ttl`
+
+* `tests`
+  + add `build-repo` and `pkglist`
+
+## 23.4
+
+* `aur-depends`
+  + `AUR_DEPENDS_CALLBACK_MAX`: allow this number of requests (was: one less)
+
+* `aur-fetch`
+  + exit 1 if the path of `--results` is not valid
+
+* `aur-query`, `aur-search`
+  + support search terms with a slash
+
+* `aur-query`
+  + `--by`: exit 1 for types other than `search`
+
+* `aur-repo`
+  + use the first `file://` server of a repository
+
+* `aur-srcver`
+  + source the `PKGBUILD` in its own directory
+  + exit 2 if the file given with `--arg-file` can not be read
+
+* `aur-sync`
+  + support comments in the ignore file, as documented
+  + print an error if `aur-build --status` fails
+  + use `pcre2grep` instead of `pcregrep`
+
+* `aur-view`
+  + `--exclude FILE` leaves out `FILE`; before, only `FILE` was shown. If you
+    use `--exclude ':!FILE'` as a workaround, change it to `--exclude FILE`.
+  + show changes to files with a NUL byte. Changes to binary files are
+    printed as well.
+  + `--format=log`: show changes made in merge commits
+
+* `completions`
+  + `zsh`: add `aur-format`, `aur-repo-parse` and missing options, remove
+    invalid options
+
+* `docker`
+  + install `trurl`, required by `aur-fetch`
+
+* `examples`
+  + `sync-rebuild`: only run `aur-srcver` with `--pkgver`, increment `pkgrel`
+    as an integer (1.9 to 1.10), exit 1 if a build fails
+  + `sync-rebuild`: with `--user`, change the `PKGBUILD` as that user
+  + `sync-rebuild`, `sync-devel`, `vercmp-devel`: support split packages
+  + `sync-asroot`: exit with the status of `ninja`
+  + `view-delta`: show all files of new packages
+
+* `man1`
+  + correct options, defaults and examples
+
+* `tests`
+  + add `completion-zsh`, `repo`, `srcver`, `view-changes` and `view-delta`
+  + correct checks which could not fail
+
+## 23.3
+
+* `aur-chroot`
+  + mount `file://` repositories read-only. Use `--bind-rw` if a build has
+    to write to a repository.
+
+* `aur-fetch`
+  + clone with `git --attr-source`: attributes of the package were read if
+    the repository has a different object format
+  + do not take package names which start with `-` as options of `git-clone`
+
+* `aur-sync`
+  + `--allan`: do not run the package name as shell code
+
+* `examples`
+  + `view-delta`: do not run directory names as shell code
+
+## 23.2
+
+* `aur-fetch`
+  + set `attr.tree` in package repositories, such that `git` does not read
+    attributes (`.gitattributes`) from the package (requires `git` 2.43)
+
+* `aur-query`, `aur-search`, `aur-depends`
+  + exit 2 on a response of multiple lines (was 255)
+  + print `AUR::Query: curl failed (exit status <n>)` if `curl` fails
+
+* `aur-view`
+  + do not read attributes from the package; with `-diff`, changes were
+    shown as `Binary files differ`
+
+* `perl`
+  + `AUR::Exception`: `new` croaks on exit codes outside 1..255
+  + `AUR::Json`: `parse_json_aur` throws an `AUR::Exception` (exit code 4)
+    instead of calling `exit`
+  + `AUR::Query`: throw an `AUR::Exception` (exit code 2) if `curl` is not
+    found, fails or prints multiple lines, instead of calling `exit` or `die`
+
+* `tests`
+  + add `exit-code`, `fetch-attributes` and `view-attributes`
+  + `completion-bash`: only print failures and a summary
+  + `repo-parse`: do not read standard input
+
+## 23.1
+
+* `aur-fetch`
+  + `--auto`: no message for packages without `aurutils.rebase`
+  + `--auto`: exit on an invalid `aurutils.rebase` value; the package
+    was skipped without an error
+
+* `aur-sync`
+  + `sync--ninja`: exit on input which is not a package name
+
+* `tests`
+  + add `fetch-auto` and `fetch-mirror`
+  + `sync-ninja`: check package names
+
+## 23
+
+* `aur`
+  + require perl 5.40 (`use v5.40`, `try`/`catch`)
+  + exit if a temporary file cannot be created (`aur-build`, `aur-sync`,
+    `aur-view`, `build--sync`)
+
+* `aur-build`
+  + pass package files to `gpg` and `repo-add` after `--`
+    - `AUR_GPG` and `AUR_REPO_ADD` must take `--` as the end of options
+  + remove the directory in `/tmp` if the package directory is not created
+
+* `aur-depends`
+  + keep targets which are provided by another package (#1255)
+  + resolve dependencies on names which only exist as `provides`
+  + leave out packages which are replaced by a provider
+    - `--table`: print the provider as the dependency
+    - `--all`: do not print them as reverse dependencies
+  + `--assume-installed`: also apply to repository packages
+  + `--verify`: a `provides` without a version does not fulfill a
+    versioned dependency
+  + do not select a provider which is replaced itself
+
+* `aur-format`
+  + exit 4 on input that is not a JSON object or array (was 255)
+  + reject text after the first JSON value on a line (`{...}{...}`, `{...},`);
+    only the first value was formatted before
+
+* `aur-sync`
+  + exit if the ninja directory cannot be created
+
+* `examples`
+  + `sync-devel`, `sync-list`, `vercmp-devel`: exit if a temporary file
+    cannot be created
+
+* `perl`
+  + `AUR::Exception`: exceptions are always true and can be compared with `eq`
+  + `AUR::Json`
+    - `parse_json`: decode with `decode()`; a failed parse no longer breaks
+      later calls
+    - `parse_json`: die on scalars and on text after the first JSON value
+    - `parse_json_aur`: exit 4 on invalid input
+  + `AUR::Options`: `dump_options` dies on `!`, `+` and `<>` specs
+  + `AUR::Vercmp`: `vercmp` is false if the first version is undefined
+
+* `tests`
+  + answer AUR requests from files (`tests/bin/curl`): `depends`, `query`
+    and `issue-test`
+  + move tests of `aur` programs to `tests/lib`, issue tests to
+    `tests/issue/<issue>/run`
+  + add unit tests for `AUR::Exception`, `AUR::Json`, `AUR::Options`,
+    `AUR::Query`, `AUR::Vercmp`
+
+## 22.2
+
+* `aur`
+  + create temporary files directly in `TMPDIR` (`aur-build`, `aur-srcver`,
+    `aur-sync`, `aur-vercmp`, `aur-view`)
+
+* `aur-build`
+  + only move package files (`*.pkg.tar*`) to the local repository
+  + `build--sync`: exit if no terminal is available, unless `--no-confirm` is specified
+    - `pactrans` takes end-of-file as confirmation
+
+* `aur-sync`
+  + check `pkgbase` in `.SRCINFO` against the retrieved packages
+  + `sync--ninja`: quote the build directory, escape `$` in the build command
+
+* `examples`
+  + `sync-asroot`
+    - require a build user (`-U`)
+    - drop privileges with `setpriv --no-new-privs`
+    - use the home directory of the build user
+    - keep ninja files in a directory owned by root
+    - do not pass an argument with `-f`
+  + `sync-devel`, `vercmp-devel`: create temporary files directly in `TMPDIR`
+  + correct sudoers option and source of cached credentials (`README.md`)
+
+* `make`
+  + add `issue-test` and `test-shell` targets (#1231)
+
+* `man1`
+  + containers are not a security boundary (`aur-chroot.1`)
+  + describe the transaction run by `build--sync`, add warning on the
+    sudoers policy for a build user (`aur-build.1`)
+
+* `tests`
+  + add `build-sync`, `sync-ninja` and `tmpdir`
+  + `issue-test`: exit 1 if a test fails
+
+## 22.1
+
+* `aur-format`
+  + read `%%` as a literal `%` (#1279)
+
+* `tests`
+  + one directory for each test, with `run` and `data`
+  + check the order of `aur-view` and `aur-graph` in `aur-sync`
+
 ## 22
 
 * `aur-build`
