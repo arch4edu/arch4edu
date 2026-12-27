@@ -2,13 +2,13 @@
 
 pkgname=clipper2
 pkgver=2.0.1
-pkgrel=1
+pkgrel=2
 pkgdesc='Polygon Clipping and Offsetting'
 arch=(x86_64)
 url="https://github.com/AngusJohnson/${pkgname^}"
 license=(BSL-1.0)
 depends=(glibc
-         gcc-libs)
+         libgcc libstdc++)
 makedepends=(cmake)
 provides=(libClipper2Z.so
           libClipper2.so)
