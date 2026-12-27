@@ -2,7 +2,7 @@
 
 pkgname=gz-math7
 pkgver=7.7.0
-pkgrel=1
+pkgrel=2
 _pkgmaj=${pkgver%%.*}
 _pkgbase=${pkgname::-${#_pkgmaj}}
 pkgdesc="General purpose math library for robot applications."
@@ -41,4 +41,4 @@ build() {
 package() {
   DESTDIR="$pkgdir" cmake --install build
 }
-depends+=("python" "ruby" "gcc-libs" "glibc")
+depends+=("python" "ruby" "libgcc" "libstdc++" "glibc")
