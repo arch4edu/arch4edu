@@ -8,7 +8,7 @@
 
 pkgname=python-pypdfium2
 _name=${pkgname#python-}
-pkgver=5.16.0
+pkgver=5.16.1
 pkgrel=1
 pkgdesc='Python bindings to PDFium (community package)'
 arch=(x86_64)
@@ -41,7 +41,7 @@ checkdepends=(
 _ctypesgen_commit=4f5d6e46aa40bb6bc55c5377434eee75ec0ef346
 source=("${_name}::git+${url}/${_name}.git#tag=${pkgver}"
         "${_name}-ctypesgen::git+${url}/ctypesgen.git#commit=${_ctypesgen_commit}")
-sha256sums=('4e8ec7a83c884acc46e10bb3ccaba530fff96e6dadc1400ae4c7a4d3b502d589'
+sha256sums=('a65d6247da210fe09d3578ece6df6d005bab3080a4fc68d3af9a30123a71929d'
             'ecd369d9dd6d640030c0088d8645afb1adede7117f9c4f46d48c431b9a93763b')
 
 prepare() {
