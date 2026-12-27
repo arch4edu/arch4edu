@@ -23,4 +23,6 @@ pre_build: |
   aur-pre-build
   # gcc-libs was split into minimal runtime libraries; migrate the recipe at build time.
   sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?'/'libgcc\1' 'libstdc++'/g; s/\"gcc-libs(>=[^\"]*)?\"/\"libgcc\1\" \"libstdc++\"/g; s/(^|[ (])gcc-libs([ )]|\$)/\1libgcc libstdc++\2/g" PKGBUILD
+  # Keep PyPy first in PATH so meson resolves python3/setuptools_scm from the PyPy environment.
+  sed -i '/^build() {$/a\  export PATH="/opt/pypy3/bin:${PATH}"' PKGBUILD
 post_build: aur-post-build
