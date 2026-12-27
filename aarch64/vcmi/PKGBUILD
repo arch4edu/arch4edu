@@ -3,8 +3,8 @@
 # Contributor: Sandy Carter <bwrsandman@gmail.com>
 
 pkgname=vcmi
-pkgver=1.7.5
-pkgrel=3
+pkgver=1.8.0
+pkgrel=1
 pkgdesc="Open-source engine for Heroes of Might and Magic III"
 arch=('x86_64' 'armv6h' 'armv7h' 'aarch64')
 url="https://github.com/vcmi/vcmi"
@@ -12,25 +12,38 @@ license=(
   'GPL-2.0-or-later' # program
   'CC-BY-SA-4.0' # assets
 )
-depends=('boost-libs' 'ffmpeg' 'sdl2_image' 'sdl2_mixer' 'sdl2_ttf' 'qt6-base' 'libxkbcommon-x11'
-         'hicolor-icon-theme' 'onetbb' 'fuzzylite' 'luajit' 'libsquish' 'qt6-svg' 'minizip')
-optdepends=('innoextract: required by vcmibuilder'
-            'unshield: required by vcmibuilder'
-            'unzip: required by vcmibuilder'
-            'onnxruntime: ML-powered combat AI')
-makedepends=('boost' 'cmake' 'qt6-tools' 'ninja')
+depends=(
+  'boost-libs'
+  'curl'
+  'ffmpeg'
+  'hicolor-icon-theme'
+  'libsquish'
+  'luajit'
+  'minizip'
+  'onetbb'
+  'qt6-base'
+  'qt6-svg'
+  'sdl3'
+  'sdl3_image'
+  'sdl3_mixer'
+  'sdl3_ttf'
+  'zlib'
+)
+makedepends=('boost' 'cmake' 'ninja' 'qt6-tools')
+optdepends=(
+  'innoextract: required by vcmibuilder'
+  'unshield: required by vcmibuilder'
+  'unzip: required by vcmibuilder'
+)
 _pkgsrc="${pkgname}-${pkgver}"
 source=("${_pkgsrc}.tar.gz::https://github.com/${pkgname}/${pkgname}/releases/download/${pkgver}/VCMI-Sources.tar.gz")
 noextract=("${_pkgsrc}.tar.gz")
-sha256sums=('e5822c193348534bb25d14e04ebec2d241058d12fa84beaa8234ee016710eb7a')
+sha256sums=('b6c70312d95e140cabbb7d744ae5c63b2953c26d190e6e47d634c6558f99a1b5')
 
 prepare() {
+  # release tarball has no top-level directory
   mkdir -p "$_pkgsrc"
   bsdtar -C "$_pkgsrc" -xf "$_pkgsrc.tar.gz"
-
-  # force qt6
-  sed -i 's/find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Network)/find_package(QT NAMES Qt6 REQUIRED COMPONENTS Widgets Network)/' "$_pkgsrc/CMakeLists.txt"
-  sed -i 's/set(BOOST_COMPONENTS .*)/set(BOOST_COMPONENTS date_time filesystem locale program_options)/' "$_pkgsrc/CMakeLists.txt"
 }
 
 build() {
@@ -40,11 +53,14 @@ build() {
     -G Ninja
     -DCMAKE_INSTALL_PREFIX='/usr'
     -DCMAKE_BUILD_TYPE='Release'
+    -DQT_DIR='/usr/lib/cmake/Qt6' # never pick up Qt5, even if it is installed
+    -DENABLE_SDL3=ON # fail instead of falling back to the deprecated SDL2 backend
+    -DENABLE_GOLDMASTER=ON # release mode, as upstream's own distro packages use
     -DENABLE_TEST=OFF
-    -DFORCE_BUNDLED_FL=OFF
     -DENABLE_INNOEXTRACT=OFF
     -DENABLE_DISCORD=OFF # would require network access during build (CPM fetches glaze/fmt)
-    -DENABLE_MMAI=OFF # requires optional onnxruntime
+    -DENABLE_MMAI=OFF # would make onnxruntime a hard dependency
+    -DVCMI_UPDATE_CHANNEL=none # updates come from pacman, not the launcher
     -Wno-dev
   )
 
