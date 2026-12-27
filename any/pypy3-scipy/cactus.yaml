@@ -15,4 +15,6 @@ makepkg_args: --nocheck --skippgpcheck
 pre_build: |
   aur-pre-build
   sed -i '/git submodule set-url/d' PKGBUILD
+  # gcc-libs was split into minimal runtime libraries; migrate the recipe at build time.
+  sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?'/'libgcc\1' 'libgfortran' 'libstdc++'/g; s/\"gcc-libs(>=[^\"]*)?\"/\"libgcc\1\" \"libgfortran\" \"libstdc++\"/g; s/(^|[ (])gcc-libs([ )]|\$)/\1libgcc libgfortran libstdc++\2/g" PKGBUILD
 post_build: aur-post-build

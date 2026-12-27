@@ -5,4 +5,6 @@ build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
   sed 's|http://isl.gforge.inria.fr/isl-${_islver}.tar.bz2|https://libisl.sourceforge.io/isl-${_islver}.tar.bz2|' -i PKGBUILD
+  # gcc-libs was split into minimal runtime libraries; migrate the recipe at build time.
+  sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?' *//g; s/\"gcc-libs(>=[^\"]*)?\" *//g; s/(^|[ (])gcc-libs([ )]|\$)/\1\2/g" PKGBUILD
 post_build: aur-post-build
