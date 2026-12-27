@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = rscode
+
+[Action]
+Description = [rscode-marketplace] Configuring extension store...
+Exec = /usr/share/rscode-marketplace/patch.py
+When = PostTransaction
