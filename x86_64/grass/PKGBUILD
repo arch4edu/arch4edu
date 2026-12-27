@@ -4,13 +4,13 @@
 
 pkgname=grass
 pkgver=8.6.0
-pkgrel=1
+pkgrel=2
 _shortver=${pkgver%.*}; _shortver=${_shortver/./}
 pkgdesc='Geospatial data management and analysis, image processing, graphics/maps production, spatial modeling and visualization'
 arch=('i686' 'x86_64')
 url='http://grass.osgeo.org/'
 license=('GPL')
-depends=('bzip2' 'cairo' 'fftw' 'fontconfig' 'freetype2' 'gcc-libs' 'gdal' 'geos' 'glibc' 'glu'
+depends=('bzip2' 'cairo' 'fftw' 'fontconfig' 'freetype2' 'libgcc' 'libstdc++' 'gdal' 'geos' 'glibc' 'glu'
          'libpng' 'libsvm' 'libtiff' 'libx11' 'libgl' 'netcdf' 'openblas' 'pdal' 'proj' 'openmp'
          'python-gdal' 'python-numpy' 'python-pillow' 'python-wxpython' 'readline' 'zlib' 'zstd')
 makedepends=('libxt' 'postgresql-libs')
