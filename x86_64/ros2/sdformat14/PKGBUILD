@@ -2,7 +2,7 @@
 
 pkgname=sdformat14
 pkgver=14.9.0
-pkgrel=1
+pkgrel=2
 _pkgmaj=${pkgver%%.*}
 _pkgbase=${pkgname::-${#_pkgmaj}}
 pkgdesc="Simulation Description Format (SDFormat) parser and description files."
@@ -41,4 +41,4 @@ build() {
 package() {
   DESTDIR="$pkgdir" cmake --install build
 }
-depends+=("python" "ruby" "gcc-libs" "glibc")
+depends+=("python" "ruby" "libgcc" "libstdc++" "glibc")
