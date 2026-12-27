@@ -5,13 +5,13 @@
 
 pkgname=fuzzylite
 pkgver=6.0
-pkgrel=8
+pkgrel=9
 pkgdesc="C++ fuzzy logic control library"
 arch=(x86_64 aarch64 i686)
 url="https://github.com/fuzzylite/fuzzylite"
 license=(GPL-3.0-only)
 depends=(
-  gcc-libs
+  libgcc libstdc++
   glibc
 )
 makedepends=(cmake)
