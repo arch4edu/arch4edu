@@ -2,7 +2,7 @@
 pkgname='python-mwclient'
 pkgdesc="A Python framework to interface with the MediaWiki API"
 pkgver=0.11.0
-pkgrel=2
+pkgrel=3
 arch=('any')
 url="https://github.com/mwclient/mwclient"
 license=('MIT')
@@ -11,6 +11,15 @@ makedepends=('python-build' 'python-installer' 'python-wheel' 'python-setuptools
 checkdepends=('python-pytest' 'python-pytest-cov' 'python-responses')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/mwclient/mwclient/archive/v${pkgver}.tar.gz")
 sha512sums=('ad62f32b720c8d994bcc05fef340f96afa122e2ada3ba15b322f0d97351174984549df51cf60595cf528d53e19de77da57e45c85bbb5d0a09d58cb55fccc5580')
+
+prepare() {
+  cd "$srcdir/mwclient-$pkgver"
+  # <https://github.com/mwclient/mwclient/commit/96ca94a17328d5ee3e3ffbe74b5f0d49fd9cb7f6>
+  sed -i \
+    -e 's/^import pkg_resources.*$/import importlib.metadata/' \
+    -e 's/pkg_resources\.require("mwclient")\[0\]\.version/importlib.metadata.version("mwclient")/' \
+    'test/test_client.py'
+}
 
 build() {
   cd "$srcdir/mwclient-$pkgver"
