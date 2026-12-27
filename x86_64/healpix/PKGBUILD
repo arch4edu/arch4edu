@@ -2,12 +2,12 @@
 pkgname=healpix
 pkgver='3.83'
 _pkgdate='2024Nov13'
-pkgrel=0
+pkgrel=1
 pkgdesc="Software for pixelization, hierarchical indexation, synthesis, analysis, and visualization of data on the sphere."
 arch=('x86_64')
 url="https://healpix.jpl.nasa.gov/"
 license=('GPL-2.0-or-later')
-depends=(glibc gcc-libs cfitsio)
+depends=(glibc libgcc libgomp libstdc++ cfitsio)
 makedepends=()
 provides=()
 conflicts=(libsharp)
