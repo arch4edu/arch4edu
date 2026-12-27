@@ -3,12 +3,12 @@
 _base=scipy
 pkgname=pypy3-${_base}
 pkgver=1.18.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Fundamental algorithms for scientific computing in Python"
 arch=(x86_64)
 url="https://${_base}.org"
 license=(BSD-3-Clause)
-depends=(blas gcc-libs glibc lapack pypy3-numpy) # pypy3-platformdirs pypy3-pooch
+depends=(blas libgcc libgfortran libstdc++ glibc lapack pypy3-numpy) # pypy3-platformdirs pypy3-pooch
 makedepends=(boost pypy3-cython gcc-fortran git meson-pypy3
   pypy3-pybind11 pypy3-build pypy3-installer pypy3-pythran)
 source=(${_base}-${pkgver}::git+https://github.com/${_base}/${_base}.git?signed#tag=v${pkgver}
@@ -44,3 +44,4 @@ package() {
   PYTHONPYCACHEPREFIX="${PWD}/.cache/cpython/" pypy3 -m installer --destdir="$pkgdir" dist/*.whl
   install -Dm644 LICENSE.txt -t "$pkgdir"/usr/share/licenses/pypy3-$pkgname
 }
+makedepends+=("libquadmath")
