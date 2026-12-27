@@ -2,7 +2,7 @@
 
 pkgname=gz-utils2
 pkgver=2.2.1
-pkgrel=2
+pkgrel=3
 _pkgmaj=${pkgver%%.*}
 _pkgbase=${pkgname::-${#_pkgmaj}}
 pkgdesc="Classes and functions for robot applications."
@@ -33,4 +33,4 @@ build() {
 package() {
   DESTDIR="$pkgdir" cmake --install build
 }
-depends+=("gcc-libs" "glibc")
+depends+=("libgcc" "libstdc++" "glibc")
