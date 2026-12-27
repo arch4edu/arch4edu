@@ -2,12 +2,12 @@
 # Contributor: Michel Zou <xantares09@hotmail.com>
 pkgname=codon
 pkgver=0.20.9
-pkgrel=1
+pkgrel=2
 pkgdesc="A high-performance, zero-overhead, extensible Python compiler using LLVM"
 license=(Apache-2.0)
 arch=(x86_64)
 url="https://github.com/exaloop/${pkgname}"
-depends=(llvm20-libs ncurses gcc-libs glibc fast_float tomlplusplus semver fmt python)
+depends=(llvm20-libs ncurses libatomic libstdc++ glibc fast_float tomlplusplus semver fmt python)
 makedepends=(cmake llvm20 compiler-rt20 gcc15 gcc15-fortran git openblas) # cpp-peglib
 source=(${pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz)
   # googletest.zip::https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
@@ -159,3 +159,4 @@ package() {
   # rm -r "$pkgdir"/usr/lib/cmake/fmt/
   # rm "$pkgdir"/usr/lib/pkgconfig/fmt.pc
 }
+makedepends+=("libquadmath")
