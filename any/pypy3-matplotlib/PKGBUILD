@@ -2,12 +2,12 @@
 _base=matplotlib
 pkgname=pypy3-${_base}
 pkgver=3.11.2
-pkgrel=1
+pkgrel=2
 pkgdesc="A fast implementation of the Cassowary constraint solver"
 arch=(x86_64)
 url="https://${_base}.org"
 license=(PSF-2.0)
-depends=(gcc-libs glibc freetype2 pypy3-contourpy pypy3-cycler
+depends=(libgcc libstdc++ glibc freetype2 pypy3-contourpy pypy3-cycler
   pypy3-fonttools pypy3-kiwisolver pypy3-numpy pypy3-packaging
   pypy3-pillow pypy3-pyparsing pypy3-dateutil qhull)
 makedepends=(git meson-pypy3 pypy3-build pypy3-installer pypy3-setuptools-scm pypy3-pybind11)
@@ -21,6 +21,7 @@ prepare() {
 }
 
 build() {
+  export PATH="/opt/pypy3/bin:${PATH}"
   cd ${_base}-${pkgver}
   export SETUPTOOLS_SCM_PRETEND_VERSION=${pkgver}
   PKG_CONFIG_PATH=$(/opt/pypy3/bin/pybind11-config --pkgconfigdir) \
