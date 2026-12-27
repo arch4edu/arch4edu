@@ -6,12 +6,12 @@
 
 pkgname=openfst
 pkgver=1.8.5
-pkgrel=1
+pkgrel=2
 pkgdesc='Library for constructing, combining, optimizing, and searching weighted finite-state transducers (FSTs)'
 arch=(x86_64)
 url='https://www.openfst.org'
 license=(Apache-2.0)
-depends=(gcc-libs glibc)
+depends=(libgcc libstdc++ glibc)
 options=(!libtool !lto)
 source=("${url}/twiki/pub/FST/FstDownload/${pkgname}-${pkgver}.tar.gz")
 sha256sums=('895f98d04e98815b6c5c6b94427d112300f2996f14687b2a2bd536d9bd0ff7ec')
