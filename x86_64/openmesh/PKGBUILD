@@ -6,13 +6,13 @@ _build_apps=ON
 _pkgname=OpenMesh
 pkgname=openmesh
 pkgver=11.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="A generic and efficient data structure for representing and manipulating polygonal meshes"
 arch=('i686' 'x86_64')
 url="http://www.openmesh.org"
 license=('BSD-3-Clause')
 depends=(
-	'gcc-libs'
+	'libgcc' 'libstdc++'
 	'glibc'
 	'libglvnd'
 	'qt5-base'
