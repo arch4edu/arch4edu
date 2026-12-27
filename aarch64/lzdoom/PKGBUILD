@@ -5,14 +5,14 @@ _name=gzdoom
 pkgname=lzdoom
 _pkgver=l4.14.3a
 pkgver=4.14.3a
-pkgrel=4
+pkgrel=5
 pkgdesc='Advanced Doom source port with OpenGL support (legacy version)'
 arch=('i686' 'x86_64')
 url='http://www.zdoom.org/'
 license=('BSD-3-Clause AND GPL-3.0-or-later AND LGPL-3.0-or-later AND bzip2-1.0.6 AND LicenseRef-DUMB AND LicenseRef-Lucent')
 conflicts=('lzdoom-bin')
 options=("!lto")
-depends=('hicolor-icon-theme' 'sdl2' 'zmusic' 'libvpx' 'bzip2' 'glibc' 'gcc-libs')
+depends=('hicolor-icon-theme' 'sdl2' 'zmusic' 'libvpx' 'bzip2' 'glibc' 'libgcc' 'libgomp' 'libstdc++')
 makedepends=('cmake' 'fluidsynth>=2' 'gtk3')
 optdepends=('blasphemer-wad: Blasphemer (free Heretic) game data'
 			'chexquest3-wad: Chex Quest 3 game data'
