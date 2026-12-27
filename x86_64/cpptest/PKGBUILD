@@ -3,12 +3,12 @@
 
 pkgname=cpptest
 pkgver=2.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc="C++ Unit Testing Framework"
 url="https://github.com/cpptest/cpptest"
 license=('LGPL')
 arch=('x86_64')
-depends=('gcc-libs')
+depends=('libgcc' 'libstdc++')
 source=($pkgname-$pkgver.tar.gz::${url}/archive/${pkgver}.tar.gz)
 md5sums=('3956c47d692f2dbdf22730a3f0c86310')
 
