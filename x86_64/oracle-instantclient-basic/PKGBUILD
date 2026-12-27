@@ -20,12 +20,12 @@ pkgver=23.26.3.0.0
 _pkgver_vendor_suffix=
 _urlver=2326300
 _unzippath=instantclient_23_26
-pkgrel=1
+pkgrel=2
 pkgdesc="Light replacement for the Oracle client (files to run OCI, OCCI and JDBC-OCI programs)"
 arch=('x86_64')
 url="https://www.oracle.com/at/database/technologies/instant-client/downloads.html"
 license=('custom:OTN')
-depends=('gcc-libs' 'libaio')
+depends=('libgcc' 'libstdc++' 'libaio')
 replaces=('instantclient-basic' 'instantclient-basiclite')
 options=(!strip)
 
