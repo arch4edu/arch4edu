@@ -2,7 +2,7 @@
 
 pkgname='libsaxonc'
 pkgver='12.9.0'
-pkgrel=2
+pkgrel=3
 pkgdesc='SaxonC-HE XSLT, XQuery and XPath processor library for C/C++'
 url='https://github.com/Saxonica/Saxon-HE'
 license=('MPL-2.0 AND Apache-2.0 AND BSD-3-Clause AND X11 AND W3C-20150513 AND 0BSD AND (GPL-2.0-only WITH Classpath-exception-2.0)')
@@ -11,7 +11,7 @@ arch=(
 	'aarch64'
 )
 depends=(
-	'gcc-libs'
+	'libgcc' 'libstdc++'
 	'glibc'
 	'zlib'
 )
