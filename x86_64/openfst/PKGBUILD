@@ -6,7 +6,7 @@
 
 pkgname=openfst
 pkgver=1.8.5
-pkgrel=2
+pkgrel=3
 pkgdesc='Library for constructing, combining, optimizing, and searching weighted finite-state transducers (FSTs)'
 arch=(x86_64)
 url='https://www.openfst.org'
