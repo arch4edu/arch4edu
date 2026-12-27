@@ -3,12 +3,12 @@
 
 pkgname=qucs
 pkgver=0.0.20
-pkgrel=2
+pkgrel=3
 pkgdesc="An integrated circuit simulator with a graphical user interface"
 arch=('x86_64')
 url="https://github.com/Qucs/qucs"
 license=('GPL')
-depends=('gcc-libs' 'qt4')
+depends=('libgcc' 'libstdc++' 'qt4')
 makedepends=('cmake')
 optdepends=('freehdl: to permit digital circuit simulation'
 #	    'asco: to enable circuit optimization'
