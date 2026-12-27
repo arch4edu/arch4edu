@@ -4,12 +4,12 @@
 # Contributor: Ramdambo <https://github.com/Ramdambo>
 pkgname=ignition-math
 pkgver=7.3.0
-pkgrel=4
+pkgrel=5
 pkgdesc="General purpose math library for robot applications."
 arch=('i686' 'x86_64')
 url="https://gazebosim.org/libs/math"
 license=('Apache')
-depends=('gcc-libs' 'swig')
+depends=('libgcc' 'libstdc++' 'swig')
 makedepends=('ignition-cmake>2' 'ignition-utils>1' 'eigen' 'python' 'pybind11')
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/gazebosim/gz-math/archive/gz-math7_${pkgver}.tar.gz")
 sha256sums=("320afb30f43727340718743c0f8d94e61e9c1083c17927701efe75087f9cc6d0")
