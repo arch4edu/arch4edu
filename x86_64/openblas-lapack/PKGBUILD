@@ -10,12 +10,12 @@ _pkgname=openblas
 pkgver=0.3.34
 _lapackver=3.12.0
 _blasver=3.12.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Optimized BLAS library based on GotoBLAS2 1.13 BSD (providing blas, lapack, and cblas)"
 arch=('x86_64')
 url="http://www.openblas.net/"
 license=('BSD')
-depends=('gcc-libs')
+depends=('libgcc' 'libgfortran' 'libgomp')
 makedepends=('perl' 'gcc-fortran')
 provides=('openblas' "blas=${_blasver}" "lapack=${_lapackver}" "cblas=${_blasver}" "lapacke=${_lapackver}")
 conflicts=('openblas' 'blas' 'lapack' 'cblas' 'lapacke')
@@ -59,4 +59,5 @@ package(){
   done
 }
 # vim:set ts=2 sw=2 et:
+makedepends+=("libquadmath")
 _config="${_config} DYNAMIC_ARCH=1"
