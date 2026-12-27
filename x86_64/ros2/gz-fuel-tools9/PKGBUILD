@@ -2,7 +2,7 @@
 
 pkgname=gz-fuel-tools9
 pkgver=9.1.1
-pkgrel=7
+pkgrel=8
 _pkgmaj=${pkgver%%.*}
 _pkgbase=${pkgname::-${#_pkgmaj}}
 pkgdesc="A client library and command line tools for interacting with Gazebo Fuel servers. "
@@ -46,4 +46,4 @@ build() {
 package() {
   DESTDIR="$pkgdir" cmake --install build
 }
-depends+=("abseil-cpp" "gcc-libs" "glibc")
+depends+=("abseil-cpp" "libgcc" "libstdc++" "glibc")
