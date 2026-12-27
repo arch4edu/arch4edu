@@ -20,4 +20,6 @@ pre_build: |
   sed -i '/patch -p1 -i/a\  sed -i '\''/^template<TYPE1, TYPE2>$/i %End'\'' python/PyQt6/core/conversions.sip' PKGBUILD
   sed -i '/patch -p1 -i/a\  sed -i '\''/^%Feature PYQT6$/a %Feature SIP_NEEDS_CONVERSION_QMAP_INT_INT'\'' python/PyQt6/core/core.sip.in' PKGBUILD
   sed -i '/patch -p1 -i/a\  sed -i '\''/set(SIP_DISABLE_FEATURES ${SIP_DISABLE_FEATURES} ARM)/a set(SIP_DISABLE_FEATURES ${SIP_DISABLE_FEATURES} SIP_NEEDS_CONVERSION_QMAP_INT_INT)'\'' python/CMakeLists.txt' PKGBUILD
+  # gcc-libs was split into minimal runtime libraries; migrate the recipe at build time.
+  sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?'/'libgcc\1' 'libstdc++'/g; s/\"gcc-libs(>=[^\"]*)?\"/\"libgcc\1\" \"libstdc++\"/g; s/(^|[ (])gcc-libs([ )]|\$)/\1libgcc libstdc++\2/g" PKGBUILD
 post_build: aur-post-build

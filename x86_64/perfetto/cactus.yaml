@@ -10,4 +10,6 @@ pre_build: |
   add makedepends gcc15
   git checkout HEAD -- gcc15-clang-wrapper.patch
   patch -Np1 < gcc15-clang-wrapper.patch
+  # gcc-libs was split into minimal runtime libraries; migrate the recipe at build time.
+  sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?'/'libgcc\1' 'libstdc++'/g; s/\"gcc-libs(>=[^\"]*)?\"/\"libgcc\1\" \"libstdc++\"/g; s/(^|[ (])gcc-libs([ )]|\$)/\1libgcc libstdc++\2/g" PKGBUILD
 post_build: aur-post-build

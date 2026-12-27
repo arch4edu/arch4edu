@@ -10,7 +10,7 @@ depends:
 build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
-  add depends python-protobuf gcc-libs glibc
+  add depends python-protobuf libgcc libstdc++ glibc
   # PR 499 is included in the 10.4.0 tag; applying it again fails.
   sed -i '/^prepare() *{/,/^}/d' PKGBUILD
   sed -i "s/^arch=('any')$/arch=('x86_64')/" PKGBUILD

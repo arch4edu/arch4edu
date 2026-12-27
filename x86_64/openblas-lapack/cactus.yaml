@@ -5,4 +5,6 @@ build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
   echo '_config="${_config} DYNAMIC_ARCH=1"' >> PKGBUILD
+  # gcc-libs was split into minimal runtime libraries; migrate the recipe at build time.
+  sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?'/'libgcc\1' 'libgfortran' 'libgomp'/g; s/\"gcc-libs(>=[^\"]*)?\"/\"libgcc\1\" \"libgfortran\" \"libgomp\"/g; s/(^|[ (])gcc-libs([ )]|\$)/\1libgcc libgfortran libgomp\2/g" PKGBUILD
 post_build: aur-post-build

@@ -7,6 +7,6 @@ depends:
 build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
-  add depends ruby gcc-libs
+  add depends ruby libgcc libstdc++
   sed -i "s/^arch=('any')$/arch=('x86_64')/" PKGBUILD
 post_build: aur-post-build

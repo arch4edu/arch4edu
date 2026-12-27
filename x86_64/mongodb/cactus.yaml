@@ -24,4 +24,6 @@ pre_build: |
       bazel shutdown >/dev/null 2>&1 || true
   }
   CACTUSEOF
+  # gcc-libs was split into minimal runtime libraries; migrate the recipe at build time.
+  sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?'/'libatomic\1' 'libgcc' 'libstdc++'/g; s/\"gcc-libs(>=[^\"]*)?\"/\"libatomic\1\" \"libgcc\" \"libstdc++\"/g; s/(^|[ (])gcc-libs([ )]|\$)/\1libatomic libgcc libstdc++\2/g" PKGBUILD
 post_build: aur-post-build
