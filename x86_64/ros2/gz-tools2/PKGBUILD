@@ -2,7 +2,7 @@
 
 pkgname=gz-tools2
 pkgver=2.0.4
-pkgrel=1
+pkgrel=2
 _pkgmaj=${pkgver%%.*}
 _pkgbase=${pkgname::-${#_pkgmaj}}
 pkgdesc="Command line tools for the Gazebo libraries"
@@ -32,4 +32,4 @@ build() {
 package() {
   DESTDIR="$pkgdir" cmake --install build
 }
-depends+=("ruby" "gcc-libs" "glibc")
+depends+=("ruby" "libgcc" "libstdc++" "glibc")
