@@ -12,7 +12,7 @@ pkgname=(
 pkgver=6.0.36.sdk428
 _runtimever=6.0.36
 _sdkver=6.0.428
-pkgrel=4
+pkgrel=5
 arch=('x86_64' 'armv7h' 'aarch64')
 url='https://www.microsoft.com/net/core'
 license=('MIT')
@@ -28,7 +28,7 @@ package_dotnet-runtime-6.0-bin() {
   pkgdesc='The .NET Core runtime (binary)'
   depends=(
   	"dotnet-host>=${_runtimever}"
-    'gcc-libs'
+    'libgcc' 'libstdc++'
     'glibc'
     'icu'
     'libgssapi_krb5.so'
@@ -60,7 +60,7 @@ package_dotnet-sdk-6.0-bin() {
   pkgdesc='The .NET Core SDK (binary)'
   depends=(
     'glibc'
-    'gcc-libs'
+    'libgcc' 'libstdc++'
     'dotnet-runtime-6.0-bin'
     'dotnet-targeting-pack-6.0-bin'
     'netstandard-targeting-pack')
