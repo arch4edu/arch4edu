@@ -6,7 +6,7 @@ pkgver='12.9.0'
 _pkgver_dashed="${pkgver//./-}"
 _releasever="${pkgver%.*}"
 _releasever_dashed="${_releasever//./-}"
-pkgrel=2
+pkgrel=3
 pkgdesc='Python bindings for libsaxonc (SaxonC-HE)'
 url='https://github.com/Saxonica/Saxon-HE'
 license=('MPL-2.0')
@@ -16,7 +16,7 @@ arch=(
 )
 depends=(
 	"libsaxonc=${pkgver}"
-	'gcc-libs'
+	'libgcc' 'libstdc++'
 	'glibc'
 	'python>=3.9'
 )
