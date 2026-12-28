@@ -1,7 +1,7 @@
 # Maintainer: Guoyi Zhang <guoyizhang at malacology dot net>
 
 _pkgname=dbscan
-_pkgver=1.3.1
+_pkgver=1.3.2
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -26,8 +26,8 @@ optdepends=(
   r-tidyverse
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('1b5b66495f83f95b4c1a00090d62b20b')
-b2sums=('73c3628b33cb96ac637a8736d867ad7db750c9d474e0702b4111ce876d23c97bd197b49e0d837371d7f2ed427ee7e3add2288a3505b1a0c3f2766b1ea74eae1f')
+md5sums=('7a4c4ca07ba769bef7f5a8adc692ac95')
+b2sums=('7ddb110c0ac45f38e2ddac5f57fd952adde0c9f9d3222694a02e1a25031b7bf10b7c3b7f03c7f2e782d382edd9fb5b12e4d6efb88a32ce9a2e0ba2587e41a246')
 
 build() {
   mkdir build
