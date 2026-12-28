@@ -3,7 +3,7 @@
 # Contributor: Robert Greener <me@r0bert.dev>
 
 _pkgname=reticulate
-_pkgver=1.47.0
+_pkgver=1.48.0
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -38,19 +38,20 @@ checkdepends=(
   r-testthat
 )
 optdepends=(
-  "ipython: IPython console app"
-  "python-numpy: translation between R matrices and NumPy arrays"
+  'ipython: IPython console app'
+  'python-numpy: translation between R matrices and NumPy arrays'
   r-callr
   r-cli
   r-glue
   r-knitr
   r-pillar
+  r-pkgload
   r-rmarkdown
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-md5sums=('1817969be3b4e43bcaabe22e4d3cecc1')
-b2sums=('c114a5bfe34a0db4789396883d1c6220a03add3fcdca568d7b8c49fe85b2ea6c835d15bbe111176cf5db055cabcc7987152eb4d9fa230a94649006ae00aa969e')
+md5sums=('d14572d40462d96255caf42dc8ac2d6e')
+b2sums=('4901953e0fd7098e1e6082a511ef161c5f09c77b97222c6c4713f93e516789cba9079d899425058fefffb1627469685084b04a3fe0192e245cfe118e1e49289b')
 
 build() {
   mkdir build
@@ -62,7 +63,9 @@ build() {
 
 check() {
   cd "$_pkgname/tests"
-  R_LIBS="$srcdir/build" NOT_CRAN=true Rscript --vanilla testthat.R
+  # uv's Python bundles an ncurses without versioned symbols, which makes sh and R print warnings
+  LD_PRELOAD=/usr/lib/libncursesw.so.6 \
+    R_LIBS="$srcdir/build" NOT_CRAN=true Rscript --vanilla testthat.R
 }
 
 package() {
