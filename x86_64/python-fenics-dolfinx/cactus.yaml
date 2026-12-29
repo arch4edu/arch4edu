@@ -3,6 +3,7 @@ nvchecker:
     aur:
   - alias: python
   - alias: petsc
+  - alias: adios2
 depends:
   - x86_64/dolfinx
 makedepends:

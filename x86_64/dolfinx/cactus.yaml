@@ -4,6 +4,7 @@ nvchecker:
   - alias: boost
   - alias: python
   - alias: petsc
+  - alias: adios2
 depends:
   - x86_64/kahip
   - x86_64/parmetis-git
