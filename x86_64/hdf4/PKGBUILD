@@ -4,47 +4,61 @@
 # Contributor: David Scholl <djscholl at gmail dot com>
 
 pkgname=hdf4
-pkgver=4.3.1
-pkgrel=3
+pkgver=4.4.0
+pkgrel=1
 pkgdesc="General purpose library and file format for storing scientific data"
 arch=('x86_64')
-url="https://portal.hdfgroup.org"
-license=('custom')
-depends=('libaec' 'zlib' 'libjpeg-turbo' 'libtirpc' 'netcdf')
-makedepends=('autoconf' 'automake')
-source=("https://github.com/HDFGroup/hdf4/archive/refs/tags/hdf${pkgver}.tar.gz")
-sha256sums=('6dc3b8af610526788bf78fb3982b25a80abfc94e37ce0c3ae2929b5e9c937093')
-
-prepare() {
-    cd "${pkgname}-hdf${pkgver}"
-    autoreconf -i
-}
+url="https://support.hdfgroup.org/hdf4/"
+license=('LicenseRef-HDF4')
+depends=('glibc' 'libaec' 'libjpeg-turbo' 'zlib')
+makedepends=('cmake' 'ninja')
+provides=('libhdf.so=11-64' 'libmfhdf.so=11-64')
+source=("https://github.com/HDFGroup/hdf4/releases/download/hdf${pkgver}/hdf${pkgver}.tar.gz")
+sha256sums=('f69afb6362529c606f05fb4c95279316497c68bea9ed7794683b31544163e286')
 
 build() {
-    cd "${pkgname}-hdf${pkgver}"
+    # HDF4 4.4.0 removed the NetCDF 2.3.2 API (the former --disable-netcdf
+    # / HDF4_ENABLE_NETCDF behavior is now unconditional), so the netcdf
+    # dependency and option are gone.
+    local cmake_args=(
+        -DCMAKE_BUILD_TYPE=None
+        -DCMAKE_INSTALL_PREFIX=/usr
+        -DCMAKE_INSTALL_LIBDIR=lib
+        -DCMAKE_SKIP_INSTALL_RPATH=ON
+        -DBUILD_SHARED_LIBS=ON
+        -DBUILD_STATIC_LIBS=OFF
+        -DBUILD_TESTING=ON
+        -DHDF4_BUILD_TOOLS=ON
+        -DHDF4_BUILD_UTILS=ON
+        -DHDF4_BUILD_EXAMPLES=OFF
+        -DHDF4_BUILD_FORTRAN=OFF
+        -DHDF4_BUILD_JAVA=OFF
+        -DHDF4_ENABLE_SZIP_SUPPORT=ON
+        -DHDF4_ENABLE_SZIP_ENCODING=ON
+        -DHDF4_ENABLE_DEPRECATED_SYMBOLS=ON
+        -DHDF4_USE_GNU_DIRS=ON
+        -DHDF4_INSTALL_CMAKE_DIR=lib/cmake/hdf4
+        -DHDF4_INSTALL_DATA_DIR=share/doc/hdf4
+        -DHDF4_INSTALL_DOC_DIR=share/doc/hdf4
+        -DHDF4_NO_PACKAGES=ON
+        -DHDF4_ALLOW_EXTERNAL_SUPPORT=NO
+    )
 
-    ./configure \
-        CFLAGS="${CFLAGS} -fPIC" \
-        CPPFLAGS="${CPPFLAGS} -I/usr/include/tirpc/" \
-        LDFLAGS="${LDFLAGS} -ltirpc" \
-        FFLAGS="${FFLAGS} -fPIC -ffixed-line-length-none" \
-        LIBS="${LIBS} -ljpeg -laec -lsz" \
-        --enable-shared \
-        --disable-static \
-        --disable-fortran \
-        --with-zlib \
-        --with-szlib=yes --enable-java \
-        --prefix=/opt/hdf4
-    make
+    CFLAGS+=" -ffile-prefix-map=${srcdir}=."
+
+    cmake -B build -S "hdf${pkgver}" -G Ninja "${cmake_args[@]}"
+    cmake --build build
+}
+
+check() {
+    ctest --test-dir build --output-on-failure --parallel "$(nproc)"
 }
 
 package() {
-    cd "${pkgname}-hdf${pkgver}"
-    make -j1 DESTDIR="${pkgdir}" install
-    install -dm 755 "${pkgdir}/usr/share/licenses/${pkgname}"
-    install -Dm 644 "COPYING" "${pkgdir}/usr/share/licenses/${pkgname}"
-    install -dm 755 "${pkgdir}/etc/ld.so.conf.d/"
-    echo "/opt/${pkgname}/lib" > "${pkgdir}/etc/ld.so.conf.d/${pkgname}.conf"
-}
+    DESTDIR="$pkgdir" cmake --install build
 
+    # Keep the build directory out of the installed configuration summary.
+    sed -i 's| -ffile-prefix-map=[^ ]*||' "${pkgdir}/usr/lib/libhdf4.settings"
+    install -Dm644 "hdf${pkgver}/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+}
 makedepends+=("java-environment")
