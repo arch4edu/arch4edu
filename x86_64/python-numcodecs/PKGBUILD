@@ -1,13 +1,13 @@
 # Maintainer: Philipp A. <flying-sheep@web.de>
 _name=numcodecs
 pkgname=python-numcodecs
-pkgver=0.17.1
+pkgver=0.18.0
 pkgrel=1
 pkgdesc='A Python package providing buffer compression and transformation codecs for use in data storage and communication applications'
 arch=(x86_64)
 url="https://github.com/zarr-developers/$_name"
 license=(MIT)
-depends=(python-numpy python-typing_extensions)
+depends=(python-numpy python-packaging python-typing_extensions)
 makedepends=(
 	cython
 	meson-python
@@ -19,7 +19,7 @@ makedepends=(
 )
 optdepends=(python-msgpack python-zfpy python-pcodec python-crc32c)
 source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
-sha256sums=('5069dc01b0087c6135cbb3b043707aaf927c992fcd325248d15d907c51dd3747')
+sha256sums=('bcb219b6adf54bfe01040bdcd80005c002070cc250e851e0e5e5a8640c468ab5')
 
 build() {
 	cd "$_name-$pkgver"
