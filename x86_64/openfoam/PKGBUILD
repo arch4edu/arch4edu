@@ -14,7 +14,7 @@ _pkgver="${pkgver%%.*}"
 _subver_and_commit="${pkgver#*.}"
 _subver="${_subver_and_commit%+*}"
 _commit="${pkgver#*+}"
-pkgrel=6
+pkgrel=7
 pkgdesc="The open source CFD toolbox (www.openfoam.org)"
 _distpkgbase=OpenFOAM
 _gitname="$_distpkgbase-$_pkgver"
@@ -26,7 +26,9 @@ url="https://www.openfoam.org"
 license=("GPL-3.0-or-later")
 depends=(
   glibc
-  gcc-libs
+  libgcc
+  libstdc++
+  libgomp
   boost
   zlib
   metis
