@@ -5,6 +5,8 @@ nvchecker:
 build_prefix: extra-x86_64
 pre_build: |
   aur-pre-build
+  # Drop the AUR pkgver() that queries GitHub's latest-release API; the source is already pinned to $pkgver.
+  sed -i '/^pkgver() {$/,/^}$/d' PKGBUILD
   # treescope 0.1.11 pins flit_core<4; relax it for python-flit-core 4.x.
   sed -i '/^build() {$/a\    sed -i "s/flit_core >=3.8,<4/flit_core >=3.8/" treescope-${pkgver}/pyproject.toml' PKGBUILD
 post_build: aur-post-build
