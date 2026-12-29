@@ -3,8 +3,8 @@
 
 pkgname=jellyfin-ffmpeg
 epoch=1
-pkgver=8.1.3p2
-pkgrel=8
+pkgver=8.1.4p1
+pkgrel=1
 pkgdesc='Jellyfin fork of ffmpeg'
 arch=(x86_64)
 url='https://github.com/jellyfin/jellyfin-ffmpeg'
@@ -76,8 +76,8 @@ optdepends=(
 )
 options=(!lto)
 source=("$pkgname::git+$url#tag=v${pkgver/p/-}")
-sha512sums=('0e5fca81cfbfea2440c72719e8155e50fb4aa6b9aae0dc334c5cdd0cbe693b8cfbb9ab94f6f8f156acd819c88daecec774cfa0d87b8ad928823b44a4370bf9af')
-b2sums=('9d6b289e25bfae5e16ad6fe4929c781edca01be77420461af1a20f23ce0c6f00ddab252aa14b1c43c327b0f87cf6354a76278976bc290ce263fd5f50497a42c5')
+sha512sums=('9c67b94c561f4275892b263c7166f268a298bd0b72eafa77b6932c193543e9ad09778620aa254fd387bde98050745bd587cfe7d1f351d5c87f151391b82548b6')
+b2sums=('36e1d33c92bfa049c9339af2ab45eabd9b263c513c71ca25874fc5dec22c40bdc76055c606ef51f9ce32d2a5c12bf5d793f7082efdf047f5bb1cba1aca518c0c')
 
 prepare() {
   cd "$pkgname"
