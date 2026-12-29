@@ -4,5 +4,14 @@ nvchecker:
   - alias: boost
 build_prefix: extra-x86_64
 makepkg_args: --nocheck
-pre_build: aur-pre-build
+pre_build: |
+  aur-pre-build
+  # Boost 1.93 JSON headers call into the compiled boost::charconv library;
+  # request the charconv component and link it into ceph-exporter.
+  cat > .cactusfix <<'FIX'
+    sed -i 's/^  atomic chrono thread system regex random program_options date_time$/& charconv/' CMakeLists.txt
+    sed -i '/^  ceph-common$/a\  Boost::charconv' src/exporter/CMakeLists.txt
+  FIX
+  awk 'BEGIN{while((getline l < ".cactusfix")>0) fix=fix l "\n"} /^  local cmake_options=\(/ && !done {printf "%s", fix; done=1} {print}' PKGBUILD > PKGBUILD.new && mv PKGBUILD.new PKGBUILD
+  rm -f .cactusfix
 post_build: aur-post-build
