@@ -4,12 +4,12 @@
 
 pkgname=herdr
 pkgver=0.9.5
-pkgrel=1
+pkgrel=2
 pkgdesc='Terminal workspace manager for AI coding agents'
 arch=('x86_64' 'aarch64')
 url='https://herdr.dev'
 license=('Apache-2.0')
-depends=('gcc-libs' 'glibc')
+depends=('libgcc' 'glibc')
 makedepends=('cargo' 'git' 'zig0.16')
 _zig=zig-0.16
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/herdrdev/herdr/archive/refs/tags/v${pkgver}.tar.gz")
