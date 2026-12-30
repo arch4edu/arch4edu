@@ -4,7 +4,7 @@
 pkgname=python-flax
 _pkgname=${pkgname#python-}
 pkgver=0.12.12
-pkgrel=1
+pkgrel=2
 pkgdesc='A neural network library and ecosystem for JAX designed for flexibility'
 arch=('any')
 url='https://github.com/google/flax'
@@ -23,9 +23,12 @@ depends=(
 )
 makedepends=('python-build' 'python-installer' 'python-setuptools'
              'python-setuptools-scm' 'python-wheel')
+checkdepends=('python-pytest' 'python-pytest-xdist')
 optdepends=(
     'python-matplotlib: Export to TensorBoard.'
     'tensorboard: TensorBoard visualization and logging.'
+    'python-tensorflow: tf.io.gfile IO backend and flax.metrics.tensorboard'
+    'ipython: notebook display of NNX modules'
 )
 source=("flax-$pkgver.tar.gz::https://github.com/google/flax/archive/refs/tags/v${pkgver}.tar.gz"
         'python-flax.diff')
@@ -43,7 +46,21 @@ build() {
 
 check() {
     cd $_pkgname-$pkgver
-    PYTHONPATH=$PWD python -c 'import flax'
+    python -m installer --destdir="$PWD/test-site" dist/$_pkgname-$pkgver*.whl
+    local _purelib=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    local pytest_options=(
+        -p xdist -n auto
+        # orbax-checkpoint uses jax.sharding.SingleDeviceSharding, deprecated in
+        # JAX 0.12; flax's pyproject turns warnings into errors
+        --deselect tests/checkpoints_test.py::CheckpointsTest::test_smaller_target0
+        --deselect tests/checkpoints_test.py::CheckpointsTest::test_auto_restore
+        --deselect tests/checkpoints_test.py::CheckpointsTest::test_complex_pytree0
+        --deselect tests/nnx/integration_test.py::TestIntegration::test_replace_by_pure_dict
+    )
+    # flax runs with filterwarnings=error: unrelated pytest plugins installed on
+    # the build host emit deprecation warnings at startup, so load only xdist
+    PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$PWD/test-site$_purelib" \
+        python -P -m pytest "${pytest_options[@]}" tests
 }
 
 package() {
