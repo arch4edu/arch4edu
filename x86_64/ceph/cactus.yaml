@@ -7,10 +7,10 @@ makepkg_args: --nocheck
 pre_build: |
   aur-pre-build
   # Boost 1.93 JSON headers call into the compiled boost::charconv library;
-  # request the charconv component and link it into ceph-exporter.
+  # request the charconv component and propagate it through ceph-common.
   cat > .cactusfix <<'FIX'
     sed -i 's/^  atomic chrono thread system regex random program_options date_time$/& charconv/' CMakeLists.txt
-    sed -i '/^  ceph-common$/a\  Boost::charconv' src/exporter/CMakeLists.txt
+    sed -i '/^  Boost::iostreams$/a\  Boost::charconv' src/CMakeLists.txt
   FIX
   awk 'BEGIN{while((getline l < ".cactusfix")>0) fix=fix l "\n"} /^  local cmake_options=\(/ && !done {printf "%s", fix; done=1} {print}' PKGBUILD > PKGBUILD.new && mv PKGBUILD.new PKGBUILD
   rm -f .cactusfix
