@@ -4,5 +4,8 @@ nvchecker:
 makedepends:
   - x86_64/zig0.16
 build_prefix: extra-x86_64
-pre_build: aur-pre-build
+pre_build: |
+  aur-pre-build
+  # gcc-libs was split into minimal runtime libraries; herdr links only libgcc_s.
+  sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?'/'libgcc\1'/g; s/\"gcc-libs(>=[^\"]*)?\"/\"libgcc\1\"/g; s/(^|[ (])gcc-libs([ )]|\$)/\1libgcc\2/g" PKGBUILD
 post_build: aur-post-build
