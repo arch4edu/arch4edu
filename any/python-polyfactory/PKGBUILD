@@ -3,7 +3,7 @@
 
 pkgname=python-polyfactory
 _pkgname=${pkgname#python-}
-pkgver=3.5.0
+pkgver=3.5.1
 pkgrel=1
 pkgdesc="Simple and powerful factories for mock data generation"
 arch=(any)
@@ -34,7 +34,7 @@ makedepends=(
 #   python-pytest-asyncio
 # )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
-sha256sums=('59ef7882be338915a8f2af721c3c7e70c13a001f6cca0da0d418edcef54aa613')
+sha256sums=('b05d2a535306c2f146a720105ea1a6731e0ddec7cf66fa02587d0dbb038ad471')
 
 _archive="$_pkgname-$pkgver"
 
