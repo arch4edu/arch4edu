@@ -1,0 +1,60 @@
+--- a/bin/omniroute.mjs
++++ b/bin/omniroute.mjs
+@@ -55,6 +55,12 @@
+ const __dirname = dirname(__filename);
+ const ROOT = join(__dirname, "..");
+ 
++// Arch package: use the pacman-managed Chromium (optdepends) for
++// Playwright-backed providers unless the caller set an explicit browser.
++if (!process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH && existsSync("/usr/bin/chromium")) {
++  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = "/usr/bin/chromium";
++}
++
+ const operatorAgyEnv = captureNativeAgyEnvironment(nativeAgyCommand);
+ 
+ // Fast-path a bare `--version`/`-V` query BEFORE the tsx/esm registration, the
+--- a/open-sse/utils/playwrightChromium.ts
++++ b/open-sse/utils/playwrightChromium.ts
+@@ -1,4 +1,4 @@
+-import { constants } from "node:fs";
++import { constants, existsSync } from "node:fs";
+ import { access, stat } from "node:fs/promises";
+ import * as nodeModule from "node:module";
+ import { join } from "node:path";
+@@ -14,7 +14,13 @@
+ }
+ 
+ export function resolveChromiumOverride(executablePath?: string): string | undefined {
+-  return executablePath || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
++  return (
++    executablePath ||
++    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
++    // Arch package: use the pacman-managed Chromium when no explicit override
++    // was given instead of requiring Playwright's private browser cache.
++    (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined)
++  );
+ }
+ 
+ export function resolveCloudflareChromiumOverride(executablePath?: string): string | undefined {
+--- a/open-sse/executors/gemini-web/browserLease.ts
++++ b/open-sse/executors/gemini-web/browserLease.ts
+@@ -1,3 +1,5 @@
++import { resolveChromiumOverride } from "../../utils/playwrightChromium.ts";
++
+ // #13382: one Chromium process, a fresh context per request. Contexts are
+ // not shared, so two accounts never type into the same page. The process
+ // closes after it has been idle.
+@@ -101,7 +103,12 @@
+   const key = chromium.launch;
+   let launcher = launchers.get(key);
+   if (!launcher) {
+-    launcher = (options) => chromium.launch(options) as Promise<GeminiBrowser>;
++    launcher = (options) => {
++      const executablePath = resolveChromiumOverride();
++      return chromium.launch(
++        executablePath ? { ...options, executablePath } : options
++      ) as Promise<GeminiBrowser>;
++    };
+     launchers.set(key, launcher);
+   }
+   return launcher;
