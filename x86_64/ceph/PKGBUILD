@@ -5,7 +5,7 @@
 pkgbase='ceph'
 pkgdesc='Distributed, fault-tolerant storage platform delivering object, block, and file system'
 pkgver=20.2.5
-pkgrel=2
+pkgrel=3
 url='https://ceph.com/'
 arch=('x86_64')
 license=('GPL-2.0-or-later' 'LGPL-2.1-or-later' 'LGPL-3.0-or-later')
@@ -208,6 +208,8 @@ prepare() {
   export CMAKE_BUILD_TYPE='RelWithDebInfo'
   export CMAKE_BUILD_PARALLEL_LEVEL=$(nproc --ignore=1 || echo "4")
 
+  sed -i 's/^  atomic chrono thread system regex random program_options date_time$/& charconv/' CMakeLists.txt
+  sed -i '/^  Boost::iostreams$/a\  Boost::charconv' src/CMakeLists.txt
   local cmake_options=(
     -DCMAKE_INSTALL_PREFIX=/usr
     -DCMAKE_INSTALL_SYSCONFDIR=/etc
