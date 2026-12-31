@@ -1,7 +1,7 @@
 # Maintainer: Jingbei Li <i@jingbei.li>
 
 _pkgname=watcher
-_pkgver=0.2.2
+_pkgver=0.2.3
 pkgname=r-${_pkgname,,}
 pkgver=${_pkgver//-/.}
 pkgrel=1
@@ -22,7 +22,7 @@ optdepends=(
   r-testthat
 )
 source=("https://cran.r-project.org/src/contrib/${_pkgname}_${_pkgver}.tar.gz")
-sha256sums=('4080b9aabbb3902cc39bf830fc9748239eafe54ddcded6c12f0bf0c237d8aa08')
+sha256sums=('1ffeadeed89bd64022762e8c585133b7efa6c9395e52b02c7acbbfca53b83e74')
 
 build() {
   mkdir build
