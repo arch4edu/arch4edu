@@ -5,7 +5,7 @@
 pkgbase='ceph'
 pkgdesc='Distributed, fault-tolerant storage platform delivering object, block, and file system'
 pkgver=20.2.5
-pkgrel=3
+pkgrel=4
 url='https://ceph.com/'
 arch=('x86_64')
 license=('GPL-2.0-or-later' 'LGPL-2.1-or-later' 'LGPL-3.0-or-later')
@@ -24,7 +24,7 @@ pkgname=(
 makedepends=(
   'bash'           'boost'           'boost-libs'   'cmake'           'coreutils'
   'cryptsetup'     'curl'            'cython'       'expat'           'fmt'
-  'fuse3'          'gawk'            'gcc-libs'     'git'             'glibc'
+  'fuse3'          'gawk'            'libgcc' 'libstdc++'     'git'             'glibc'
   'gperf'          'gperftools'      'jq'           'junit'           'keyutils'
   'libaio'         'libatomic_ops'   'libcap'       'libcap-ng'       'libcurl-compat'
   'libedit'        'libgudev'        'libnl'        'librabbitmq-c'   'librdkafka'
@@ -657,7 +657,7 @@ package_ceph-common() {
 package_ceph-compressor() {
   pkgdesc='Ceph Storage compressor libs'
   depends=(
-    'gcc-libs' 'lz4' 'snappy' 'zlib' 'zstd'
+    'libgcc' 'libstdc++' 'lz4' 'snappy' 'zlib' 'zstd'
   )
 
   mv __pkg__/$pkgname/* "$pkgdir"
@@ -667,7 +667,7 @@ package_ceph-compressor() {
 package_ceph-crypto() {
   pkgdesc='Ceph Storage crypto libs'
   depends=(
-    'gcc-libs' 'openssl-3'
+    'libgcc' 'libstdc++' 'openssl-3'
   )
 
   mv __pkg__/$pkgname/* "$pkgdir"
@@ -677,7 +677,7 @@ package_ceph-crypto() {
 package_ceph-erasure() {
   pkgdesc='Ceph Storage erasure coding libs'
   depends=(
-    'gcc-libs'
+    'libgcc' 'libstdc++'
   )
 
   mv __pkg__/$pkgname/* "$pkgdir"
@@ -704,7 +704,7 @@ package_ceph-rados() {
   depends=(
     "librados=${__version}"
 
-    'gcc-libs'
+    'libgcc' 'libstdc++'
   )
 
   mv __pkg__/$pkgname/* "$pkgdir"
