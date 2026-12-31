@@ -4,8 +4,8 @@
 
 pkgbase=devilutionx
 pkgname=("${pkgbase}" "${pkgbase}-fonts" "${pkgbase}-voices")
-pkgver=1.5.5 # renovate: datasource=github-tags depName=diasurgical/devilutionX
-pkgrel=3
+pkgver=1.5.6 # renovate: datasource=github-releases depName=diasurgical/devilutionX
+pkgrel=1
 pkgdesc="Diablo devolved for linux"
 arch=('armv6h' 'armv7h' 'arm' 'aarch64' 'x86_64')
 url="https://github.com/diasurgical/devilutionX"
@@ -18,17 +18,6 @@ source=("${url}/releases/download/${pkgver}/devilutionx-src.tar.xz"
   "${url}-assets/releases/download/v4/pl.mpq"
   "${url}-assets/releases/download/v4/ru.mpq"
 )
-
-prepare() {
-  # fmt 12: fmt/core.h no longer provides fmt::format
-  cd "${pkgbase}-src-${pkgver}"
-  grep -rlZ 'fmt/core\.h' Source dist/sdl_audiolib-src |
-    xargs -0 sed -i 's|<fmt/core\.h>|<fmt/format.h>|'
-
-  # integer scaling: avoid SIGFPE when the saved resolution exceeds the desktop
-  sed -i 's|int factor = std::min(mode.w / width, mode.h / height);|int factor = std::max(1, std::min(mode.w / width, mode.h / height));|' \
-    Source/utils/display.cpp
-}
 
 prepare() {
   cd "${pkgbase}-src-${pkgver}"
@@ -44,7 +33,7 @@ build() {
     -DCPACK=ON \
     -Bbuild
 
-  cmake --build build -j $(getconf _NPROCESSORS_ONLN)
+  cmake --build build -j "$(getconf _NPROCESSORS_ONLN)"
 }
 
 package_devilutionx() {
@@ -75,7 +64,7 @@ package_devilutionx-fonts() {
     "${pkgdir}/usr/share/diasurgical/devilutionx/fonts.mpq"
 }
 
-sha256sums=('dfe7894dd4dfa5fd2375d708aaa6837eef3986ccac248345a7988059a507de6a'
-  '551ecee2d95b4e7807737a7794a6bacf0b4a03a91634816277b91db35ce1e259'
-  '715763a7e35347fd42041b35d961189c932d9d320ee29b6929106e550b0e42de'
-  '48bfb5baeed370b565a61db5eab90214700121311a3c40e50d2671d5bac8778b')
+sha256sums=('e76ee07495d932ff2b9be749ce35f52aa937308004898c5c2dada871722a1854'
+            '551ecee2d95b4e7807737a7794a6bacf0b4a03a91634816277b91db35ce1e259'
+            '715763a7e35347fd42041b35d961189c932d9d320ee29b6929106e550b0e42de'
+            '48bfb5baeed370b565a61db5eab90214700121311a3c40e50d2671d5bac8778b')
