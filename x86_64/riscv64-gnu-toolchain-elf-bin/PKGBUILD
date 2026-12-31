@@ -1,6 +1,6 @@
 # Maintainer: Gilbert Gilb's <gilbsgilbert@gmail.com>
 pkgname=riscv64-gnu-toolchain-elf-bin
-pkgver=2026.12.25
+pkgver=2026.12.31
 pkgrel=1
 pkgdesc="GNU toolchain for riscv64 ELF, including GCC."
 arch=('x86_64')
@@ -15,10 +15,10 @@ optdepends=()
 makedepends=()
 options=(!strip)
 source=(
-  "riscv64-gnu-toolchain-elf-bin-2026.12.25-riscv64-elf-ubuntu-24.04-gcc.tar.xz::https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/2026.12.25/riscv64-elf-ubuntu-24.04-gcc.tar.xz"
+  "riscv64-gnu-toolchain-elf-bin-2026.12.31-riscv64-elf-ubuntu-24.04-gcc.tar.xz::https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/2026.12.31/riscv64-elf-ubuntu-24.04-gcc.tar.xz"
 )
 sha512sums=(
-  "948e949e142d0182df420c1996df7365f2e8002129add02047f0052b0ddb96089a8193142fd78c81c577333c86719105354fc1d7d63094309e363654e00ff7d5"
+  "28befbb49d721959dd6b0a27a97d092aa189889dc2aa24e58fac5d77ce021d3c9f4b84b216add76441df8d8a27a443f1ce4b96ee930083940c6e5a394660eacc"
 )
 
 package() {
@@ -50,6 +50,8 @@ package() {
     -name riscv64-unknown-elf \
     -type d \
     -exec /bin/sh -c 'ln -s riscv64-unknown-elf "$(dirname "$0")"/riscv64-unknown-unknown-elf' {} \;
+
+  
 
   # Strip
   find \
