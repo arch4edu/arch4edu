@@ -9,15 +9,15 @@
 pkgname=python-selenium
 _pkgname="${pkgname#python-}"
 pkgver=4.55.0
-pkgrel=2
+pkgrel=3
 pkgdesc="Python language bindings for Selenium WebDriver"
 arch=(x86_64 aarch64)
 url="https://github.com/SeleniumHQ/selenium"
 license=(Apache-2.0)
 depends=(
-  bzip2
-  libgcc
-  glibc
+  bzip2  # libbz2.so.1.0
+  glibc  # libc.so.6, libm.so.6
+  libgcc # libgcc_s.so.1
   python
   python-certifi
   python-trio
