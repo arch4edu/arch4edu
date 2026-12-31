@@ -1,7 +1,7 @@
 # Maintainer: peippo <christoph+aur@christophfink.com>
 
 _cranname=S7
-_cranver=1.0.0
+_cranver=1.0.1
 pkgname=r-${_cranname,,}
 pkgdesc="An Object Oriented System Meant to Become a Successor to S3 and S4"
 url="https://cran.r-project.org/package=${_cranname}"
@@ -27,7 +27,7 @@ checkdepends=(
 )
 
 source=("https://cran.r-project.org/src/contrib/${_cranname}_${_cranver}.tar.gz")
-b2sums=('fd4cc4a91cc528ca12e9da053138c2fe925a82c535e79f4aaa761e574f867aaca4e53533eaf9f5c869473f9cac9a69a1e9c52a15e2cf8b2f3f1077fba071bf0e')
+b2sums=('ede1af4731e6b1000586aacd5fad634c53779bd610ff0c6741ac2409015efcb9ccf52110e9fd30df4f1f25fd8f1649f832eaf9dcab28a36a2cee42b9fe56b1c8')
 
 build() {
     mkdir -p "${srcdir}/build/"
