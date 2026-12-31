@@ -14,13 +14,13 @@ pkgname=mongodb
 _pkgname=mongodb
 # #.<odd number>.# releases are unstable development/testing
 pkgver=9.0.8
-pkgrel=1
+pkgrel=2
 pkgdesc="A high-performance, open source, schema-free document-oriented database"
 arch=("x86_64")
 url="https://www.mongodb.com/"
 license=("SSPL-1.0")
 depends=('libstemmer' 'snappy' 'yaml-cpp' 'libunwind' 'curl' 'zstd' 'zlib'
-         'libsasl' 'openssl-3' 'glibc' 'gcc-libs')
+         'libsasl' 'openssl-3' 'glibc' 'libatomic' 'libgcc' 'libstdc++')
 makedepends=('python' 'python-psutil' 'python-setuptools' 'python-regex' 'python-cheetah3'
              'python-yaml' 'python-requests' 'python-pymongo' 'python-gitpython'
              'python-distro' 'python-retry' 'python-timeout-decorator' 'gcc' 'lld' 'onetbb'
