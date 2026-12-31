@@ -14,4 +14,6 @@ pre_build: |
   FIX
   awk 'BEGIN{while((getline l < ".cactusfix")>0) fix=fix l "\n"} /^  local cmake_options=\(/ && !done {printf "%s", fix; done=1} {print}' PKGBUILD > PKGBUILD.new && mv PKGBUILD.new PKGBUILD
   rm -f .cactusfix
+  # gcc-libs was split into minimal runtime libraries; migrate the recipe at build time.
+  sed -i -E "/^[[:space:]]*#/b; s/'gcc-libs(>=[^']*)?'/'libgcc\1' 'libstdc++'/g; s/\"gcc-libs(>=[^\"]*)?\"/\"libgcc\1\" \"libstdc++\"/g; s/(^|[ (])gcc-libs([ )]|\$)/\1libgcc libstdc++\2/g" PKGBUILD
 post_build: aur-post-build
