@@ -1,6 +1,6 @@
 # Maintainer: Gilbert Gilb's <gilbsgilbert@gmail.com>
 pkgname=riscv32-gnu-toolchain-elf-bin
-pkgver=2026.12.31
+pkgver=2027.01.01
 pkgrel=1
 pkgdesc="GNU toolchain for riscv32 ELF, including GCC."
 arch=('x86_64')
@@ -15,10 +15,10 @@ optdepends=()
 makedepends=()
 options=(!strip)
 source=(
-  "riscv32-gnu-toolchain-elf-bin-2026.12.31-riscv32-elf-ubuntu-24.04-gcc.tar.xz::https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/2026.12.31/riscv32-elf-ubuntu-24.04-gcc.tar.xz"
+  "riscv32-gnu-toolchain-elf-bin-2027.01.01-riscv32-elf-ubuntu-24.04-gcc.tar.xz::https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/2027.01.01/riscv32-elf-ubuntu-24.04-gcc.tar.xz"
 )
 sha512sums=(
-  "e8ba48c964f1f60dfe6358e999f6f9f4bbb9b0dcf1d9ed759a5fed6485cbad87501a47fc8641492b86235e54df92fd43740fd5b3e6e3dfe49170162c57f4eb8a"
+  "adf63f4e4004dadb59ab66b6befa2edfbba5d36cfd9a56ee824d0d807f785a1e01b17509d4cbf78d519be05678448b1af92b82022e75fc1d5f0a1e36c1abea79"
 )
 
 package() {
