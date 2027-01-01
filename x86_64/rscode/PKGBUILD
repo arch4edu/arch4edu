@@ -1,7 +1,7 @@
 # Maintainer: Nguyen Ky <nhktmdzhg at google mail>
 pkgname=rscode
 pkgver=1.151.0.6
-pkgrel=2
+pkgrel=3
 pkgdesc="Visual Studio Code rebuilt in Rust (native GPUI port)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/rokartur/rscode"
@@ -40,6 +40,7 @@ depends=(
     'zstd'
 )
 makedepends=(
+    'cargo'
     'clang'
     'cmake'
     'git'
@@ -47,7 +48,6 @@ makedepends=(
     'nodejs'
     'pnpm'
     'python'
-    'rustup'
     'unzip'
     'zig'
 )
@@ -82,8 +82,6 @@ build() {
 
     bun port/tools/build/build-exthost
 
-    rustup install stable
-    rustup default stable
     export RUSTUP_TOOLCHAIN=stable
 
     (
