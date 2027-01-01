@@ -1,1 +1,9 @@
-../../template/x86_64-simple.yaml
+nvchecker:
+  - source: aur
+    aur:
+build_prefix: extra-x86_64
+pre_build: |
+  aur-pre-build
+  # ECMWF Confluence attachment downloads currently return 403; use the mirrored source tarball.
+  replace 'https://confluence.ecmwf.int/download/attachments/${_attnum}/${pkgname}-${pkgver}-Source.tar.gz?api=v2' 'https://github.com/arch4edu/storage/releases/download/eccodes/eccodes-2.50.0-Source.tar.gz'
+post_build: aur-post-build
