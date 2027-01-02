@@ -1,0 +1,11 @@
+--- a/src/rayt/cs_rad_transfer_adf_models.cpp
++++ b/src/rayt/cs_rad_transfer_adf_models.cpp
+@@ -178,7 +178,7 @@
+     values[index++] = val;
+     ptr = endptr;
+     if (index == 256){
+-      bft_printf(line);
++      bft_printf("%s", line);
+       bft_printf("BOUCLE INFINIE");
+     }
+   }
