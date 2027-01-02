@@ -3,14 +3,14 @@
 pkgname=ds9-bin  
 _pkgname=ds9
 pkgver=8.8.1
-pkgrel=2
+pkgrel=3
 pkgdesc="SAOImage DS9: Astronomical Data Visualization Application"
 url="http://hea-www.harvard.edu/RD/ds9/"
 arch=('x86_64')
 license=('GPL-3.0-or-later')
 options=(!strip)
 provides=(${_pkgname})
-depends=(libgcc libstdc++ fontconfig libxft libx11 icu xz zlib glibc libxext libxss freetype2 libxml2-legacy)
+depends=(fontconfig libxft libx11 icu xz zlib glibc libxext libxss freetype2 libxml2 libgcc libstdc++)
 makedepends=('patchelf')
 conflicts=(ds9)
 replaces=()
