@@ -1,1 +1,9 @@
-../../template/x86_64-simple.yaml
+nvchecker:
+  - source: aur
+    aur:
+build_prefix: extra-x86_64
+pre_build: |
+  aur-pre-build
+  # AUR 3.8.57 bump left the 3.8.56 tarball checksum in place.
+  replace '4387dbcbff2ff0f8d7b703dd8488a2aebbf166d482b13cf6d8dd63f57adf6b49' 'fe4619b485b2a30b1fc1304718053005964940cdfaccc88c0da53d008a01fae6'
+post_build: aur-post-build
