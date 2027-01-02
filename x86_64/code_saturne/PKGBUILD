@@ -3,13 +3,13 @@
 # Contributor: Heavysink <winstonwu91@gmail.com>
 pkgname=code_saturne
 pkgver=9.3.0
-pkgrel=1
+pkgrel=2
 pkgdesc="An open source CFD software which solves the Navier-Stokes equations under different circumstances."
 arch=(x86_64)
 url="http://code-saturne.org"
 license=('GPL')
 depends=('libxml2' 'python-pyqt5' 'cgns' 'parmetis' 'scotch' 'med' 'hdf5')
-makedepends=('doxygen' 'graphviz' 'gcc-fortran' 'python-setuptools' 'python-pip' 'autoconf' 'automake' 'libtool')
+makedepends=('doxygen' 'graphviz' 'gcc-fortran' 'libquadmath' 'python-setuptools' 'python-pip' 'autoconf' 'automake' 'libtool')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/code-saturne/code_saturne/archive/refs/tags/v$pkgver.tar.gz"
         "fix-format-security.patch")
 sha512sums=('090f42728de9222094af6708b39b2098203cd9a05e273d02506ae29e354d1b2206afdb1d1d87b83971e3b3f3c7ed9b5d883ebf8ebe1be2d814bb7b7c209c1dd5'
@@ -31,4 +31,3 @@ package() {
 	cd "$pkgname-$pkgver"
 	make DESTDIR="$pkgdir/" install
 }
-makedepends+=("libquadmath")
